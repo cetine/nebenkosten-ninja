@@ -2,7 +2,7 @@ import type { UserInput, CheckResult, BenchmarkEntry } from '../types';
 import { findBenchmark } from '../benchmarks';
 import { de } from '../../i18n/de';
 
-export function perSqmCheck(input: UserInput, benchmarks: BenchmarkEntry[]): CheckResult[] {
+export function perSqmCheck(input: UserInput, _benchmarks: BenchmarkEntry[]): CheckResult[] {
   const results: CheckResult[] = [];
 
   for (const pos of input.positions) {
