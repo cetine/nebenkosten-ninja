@@ -268,7 +268,7 @@ nebencheck/
       |
       v
 [Input Form]
-  - Apartment data (m2, persons, year)
+  - Apartment data (m2, persons, billing period start/end)
   - Cost positions (add rows, select category, enter amount)
   - Optional: "PDF hochladen" drop zone
   - "Abrechnung prufen" button
