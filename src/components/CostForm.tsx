@@ -1,12 +1,7 @@
-import { BENCHMARKS } from '../engine/benchmarks';
 import { de } from '../i18n/de';
 import type { ValidationError } from '../engine/types';
-import {
-  Flame, Droplets, Waves, Landmark, Trash2, SprayCan,
-  TreePine, ArrowUpDown, Snowflake, Lightbulb, Wind,
-  Shield, Wrench, Tv, CircleDot, Plus, X,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { BENCHMARKS } from '../engine/benchmarks';
+import { Plus, X } from 'lucide-react';
 
 export type FormPosition = {
   id: string;
@@ -26,22 +21,22 @@ type Props = {
   errors: ValidationError[];
 };
 
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  'Heizkosten': Flame,
-  'Warmwasser': Droplets,
-  'Wasser/Abwasser': Waves,
-  'Grundsteuer': Landmark,
-  'Muellabfuhr': Trash2,
-  'Gebaeudereinigung': SprayCan,
-  'Gartenpflege': TreePine,
-  'Aufzug': ArrowUpDown,
-  'Strassenreinigung': Snowflake,
-  'Beleuchtung (Allgemeinflaechen)': Lightbulb,
-  'Schornsteinfeger': Wind,
-  'Versicherungen': Shield,
-  'Hausmeister': Wrench,
-  'Gemeinschaftsantenne/Kabel': Tv,
-  'Sonstige Betriebskosten': CircleDot,
+const CATEGORY_EMOJI: Record<string, string> = {
+  'Heizkosten': '\u{1F525}',
+  'Warmwasser': '\u{1F6BF}',
+  'Wasser/Abwasser': '\u{1F4A7}',
+  'Grundsteuer': '\u{1F3DB}',
+  'Muellabfuhr': '\u{1F5D1}',
+  'Gebaeudereinigung': '\u{1F9F9}',
+  'Gartenpflege': '\u{1F333}',
+  'Aufzug': '\u{1F6D7}',
+  'Strassenreinigung': '\u{1F6E3}',
+  'Beleuchtung (Allgemeinflaechen)': '\u{1F4A1}',
+  'Schornsteinfeger': '\u{1F32C}',
+  'Versicherungen': '\u{1F6E1}',
+  'Hausmeister': '\u{1F527}',
+  'Gemeinschaftsantenne/Kabel': '\u{1F4E1}',
+  'Sonstige Betriebskosten': '\u{1F4CB}',
 };
 
 function fieldError(errors: ValidationError[], field: string) {
@@ -58,7 +53,7 @@ export function CostForm({
 
   return (
     <div className="bg-white rounded-2xl border border-stone-200/80 p-6 sm:p-7 mb-5 shadow-sm">
-      <h3 className="font-heading text-lg font-bold text-stone-900 mb-2">
+      <h3 className="font-heading text-lg font-bold text-stone-900 mb-1.5">
         {de.form.positionsTitle}
       </h3>
       <p className="text-sm text-stone-400 font-body mb-5">
@@ -71,26 +66,24 @@ export function CostForm({
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {standardPositions.map((pos) => {
-          const Icon = CATEGORY_ICONS[pos.category] || CircleDot;
+          const emoji = CATEGORY_EMOJI[pos.category] || '\u{2754}';
           const benchmark = BENCHMARKS.find(b => b.category === pos.category);
           return (
             <div key={pos.id} className="flex flex-col">
               <button
                 type="button"
                 onClick={() => onToggle(pos.id)}
-                className={`cursor-pointer flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 text-center min-h-[100px] justify-center ${
+                className={`cursor-pointer flex flex-col items-center gap-1.5 p-4 rounded-xl border-2 transition-all duration-200 text-center min-h-[110px] justify-center ${
                   pos.enabled
-                    ? 'border-teal-600 bg-teal-50/60 shadow-sm'
-                    : 'border-stone-200 bg-white hover:border-stone-300 hover:bg-stone-50'
+                    ? 'border-teal-600 bg-teal-50/50 shadow-sm shadow-teal-600/10 scale-[1.02]'
+                    : 'border-stone-200 bg-white hover:border-stone-300 hover:bg-stone-50/50'
                 }`}
               >
-                <Icon
-                  size={22}
-                  className={pos.enabled ? 'text-teal-700' : 'text-stone-400'}
-                  strokeWidth={1.8}
-                />
-                <span className={`text-xs font-body font-medium leading-tight ${
-                  pos.enabled ? 'text-teal-800' : 'text-stone-500'
+                <span className={`text-2xl leading-none transition-transform duration-200 ${pos.enabled ? 'scale-110' : ''}`} role="img" aria-hidden="true">
+                  {emoji}
+                </span>
+                <span className={`text-xs font-body font-medium leading-tight mt-1 ${
+                  pos.enabled ? 'text-teal-800' : 'text-stone-600'
                 }`}>
                   {pos.category}
                 </span>
@@ -99,17 +92,20 @@ export function CostForm({
                 )}
               </button>
               {pos.enabled && (
-                <div className="mt-2 px-1">
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder={de.form.amount}
-                    value={pos.amount}
-                    onChange={e => onAmountChange(pos.id, e.target.value)}
-                    aria-label={`${pos.category} ${de.form.amount}`}
-                    className={inputClass}
-                  />
+                <div className="mt-2 px-1 animate-[fadeSlideIn_0.2s_ease-out]">
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder={de.form.amount}
+                      value={pos.amount}
+                      onChange={e => onAmountChange(pos.id, e.target.value)}
+                      aria-label={`${pos.category} ${de.form.amount}`}
+                      className={inputClass}
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400 pointer-events-none font-body">EUR</span>
+                  </div>
                   {fieldError(errors, `position.${pos.id}.amount`) && (
                     <p className="text-red-600 text-xs mt-1 font-body">{fieldError(errors, `position.${pos.id}.amount`)}</p>
                   )}
@@ -120,25 +116,30 @@ export function CostForm({
         })}
       </div>
 
+      {/* Custom positions */}
       {customPositions.length > 0 && (
         <div className="mt-6 pt-5 border-t border-stone-100 space-y-3">
+          <p className="text-xs text-stone-400 font-body font-medium uppercase tracking-wider mb-3">Weitere Positionen</p>
           {customPositions.map((pos) => (
-            <div key={pos.id} className="flex items-start gap-2">
+            <div key={pos.id} className="group flex items-start gap-2 bg-stone-50/50 rounded-xl p-3 border border-stone-100">
               <div className="flex-1 grid grid-cols-2 gap-2">
                 <input type="text" placeholder={de.form.customLabel} value={pos.customLabel}
                   onChange={e => onCustomLabelChange(pos.id, e.target.value)}
                   aria-label={de.form.customLabel} className={inputClass} />
-                <input type="number" min="0" step="0.01" placeholder={de.form.amount}
-                  value={pos.amount} onChange={e => onAmountChange(pos.id, e.target.value)}
-                  aria-label={`${pos.customLabel || 'Andere Position'} ${de.form.amount}`}
-                  className={inputClass} />
+                <div className="relative">
+                  <input type="number" min="0" step="0.01" placeholder={de.form.amount}
+                    value={pos.amount} onChange={e => onAmountChange(pos.id, e.target.value)}
+                    aria-label={`${pos.customLabel || 'Andere Position'} ${de.form.amount}`}
+                    className={inputClass} />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400 pointer-events-none font-body">EUR</span>
+                </div>
               </div>
               <button type="button" onClick={() => onRemoveCustom(pos.id)}
-                className="mt-2 text-stone-400 hover:text-red-500 transition-colors cursor-pointer" aria-label="Entfernen">
+                className="mt-2 text-stone-300 hover:text-red-500 transition-colors cursor-pointer" aria-label="Entfernen">
                 <X size={16} />
               </button>
               {fieldError(errors, `position.${pos.id}.amount`) && (
-                <p className="text-red-600 text-xs col-span-2">{fieldError(errors, `position.${pos.id}.amount`)}</p>
+                <p className="text-red-600 text-xs col-span-2 font-body">{fieldError(errors, `position.${pos.id}.amount`)}</p>
               )}
             </div>
           ))}
