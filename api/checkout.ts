@@ -1,5 +1,5 @@
-import { createCheckout } from './_lib/core';
-import { requestOrigin, type ApiRequest, type ApiResponse } from './_lib/http';
+import { createCheckout } from './_lib/core.js';
+import { requestOrigin, type ApiRequest, type ApiResponse } from './_lib/http.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (req.method !== 'POST') {

@@ -1,5 +1,5 @@
-import { verifySession } from './_lib/core';
-import type { ApiRequest, ApiResponse } from './_lib/http';
+import { verifySession } from './_lib/core.js';
+import type { ApiRequest, ApiResponse } from './_lib/http.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (req.method !== 'POST') {
