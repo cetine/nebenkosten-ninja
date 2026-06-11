@@ -23,7 +23,6 @@ const CATEGORY_EMOJI: Record<string, string> = {
 
 type StatusConfig = {
   border: string;
-  bgTint: string;
   icon: LucideIcon;
   iconColor: string;
   label: string;
@@ -32,28 +31,25 @@ type StatusConfig = {
 
 const STATUS_CONFIG: Record<string, StatusConfig> = {
   ok: {
-    border: 'border-l-emerald-500',
-    bgTint: 'bg-emerald-50/30',
+    border: 'border-l-[#34c759]',
     icon: CheckCircle2,
-    iconColor: 'text-emerald-500',
+    iconColor: 'text-[#34c759]',
     label: de.results.statusOk,
-    barColor: 'bg-emerald-500',
+    barColor: 'bg-[#34c759]',
   },
   warning: {
-    border: 'border-l-amber-500',
-    bgTint: 'bg-amber-50/30',
+    border: 'border-l-[#ff9f0a]',
     icon: AlertTriangle,
-    iconColor: 'text-amber-500',
+    iconColor: 'text-[#ff9f0a]',
     label: de.results.statusWarning,
-    barColor: 'bg-amber-500',
+    barColor: 'bg-[#ff9f0a]',
   },
   alert: {
-    border: 'border-l-red-500',
-    bgTint: 'bg-red-50/30',
+    border: 'border-l-[#ff375f]',
     icon: XCircle,
-    iconColor: 'text-red-500',
+    iconColor: 'text-[#ff375f]',
     label: de.results.statusAlert,
-    barColor: 'bg-red-500',
+    barColor: 'bg-[#ff375f]',
   },
 };
 
@@ -64,7 +60,7 @@ export function ResultCard({ result }: { result: CheckResult }) {
   const isFormal = result.category.startsWith('_');
 
   return (
-    <div className={`${config.bgTint} rounded-xl border border-stone-200/60 border-l-4 ${config.border} p-4 sm:p-5 shadow-sm transition-all duration-200 hover:shadow-md`}>
+    <div className={`bg-[#f5f5f7] rounded-2xl border border-transparent border-l-4 ${config.border} p-5 sm:p-6 transition-all duration-200 hover:bg-white hover:border-[#d2d2d7] hover:border-l-4 hover:${config.border} hover:shadow-md`}>
       <div className="flex items-start gap-3">
         {/* Emoji or icon */}
         <div className="flex-shrink-0 mt-0.5">
@@ -78,13 +74,13 @@ export function ResultCard({ result }: { result: CheckResult }) {
         <div className="flex-1 min-w-0">
           {/* Header row */}
           <div className="flex items-center justify-between gap-2 mb-1.5">
-            <h4 className="text-sm font-heading font-bold text-stone-800">
+            <h4 className="text-sm font-heading font-semibold text-[#1d1d1f]">
               {result.category === '_total' ? de.results.totalSummary : result.category}
             </h4>
-            <span className={`inline-flex items-center gap-1 text-[11px] font-body font-medium px-2.5 py-1 rounded-full ${
-              result.status === 'ok' ? 'bg-emerald-100/80 text-emerald-700' :
-              result.status === 'warning' ? 'bg-amber-100/80 text-amber-700' :
-              'bg-red-100/80 text-red-700'
+            <span className={`inline-flex items-center gap-1 text-[11px] font-body font-medium px-2.5 py-1 rounded-full bg-white ${
+              result.status === 'ok' ? 'text-[#34c759]' :
+              result.status === 'warning' ? 'text-[#ff9f0a]' :
+              'text-[#ff375f]'
             }`}>
               <Icon size={11} />
               {config.label}
@@ -92,26 +88,26 @@ export function ResultCard({ result }: { result: CheckResult }) {
           </div>
 
           {/* Message */}
-          <p className="text-sm text-stone-600 font-body leading-relaxed">{result.message}</p>
+          <p className="text-sm text-[#1d1d1f]/70 font-body leading-relaxed">{result.message}</p>
 
           {/* Details */}
           {result.details && (
-            <p className="text-xs text-stone-400 font-body mt-2 leading-relaxed">{result.details}</p>
+            <p className="text-xs text-[#86868b] font-body mt-2 leading-relaxed">{result.details}</p>
           )}
 
           {/* Benchmark comparison bar */}
           {result.actualPerSqm !== undefined && result.benchmarkPerSqm !== undefined && (
             <div className="mt-3 space-y-1.5">
               <div className="flex items-center justify-between text-xs font-body">
-                <span className="text-stone-500">
-                  {de.results.yourValue}: <span className="font-semibold text-stone-700">{result.actualPerSqm.toFixed(2)}</span> {de.results.perSqmLabel}
+                <span className="text-[#86868b]">
+                  {de.results.yourValue}: <span className="font-semibold text-[#1d1d1f]">{result.actualPerSqm.toFixed(2)}</span> {de.results.perSqmLabel}
                 </span>
-                <span className="text-stone-400">
+                <span className="text-[#86868b]">
                   {de.results.nationalAverage}: {result.benchmarkPerSqm.toFixed(2)}
                 </span>
               </div>
               {/* Visual comparison bar */}
-              <div className="relative h-1.5 bg-stone-100 rounded-full overflow-hidden">
+              <div className="relative h-1.5 bg-[#e5e5ea] rounded-full overflow-hidden">
                 <div
                   className={`absolute inset-y-0 left-0 rounded-full ${config.barColor} transition-all duration-700`}
                   style={{
@@ -120,13 +116,13 @@ export function ResultCard({ result }: { result: CheckResult }) {
                 />
                 {/* Average marker */}
                 <div
-                  className="absolute top-0 h-full w-0.5 bg-stone-400"
+                  className="absolute top-0 h-full w-0.5 bg-[#86868b]"
                   style={{ left: '50%' }}
                 />
               </div>
-              <div className="flex justify-between text-[10px] text-stone-400 font-body">
+              <div className="flex justify-between text-[10px] text-[#86868b] font-body">
                 <span>0</span>
-                <span className="text-stone-500 font-medium">\u2190 Durchschnitt</span>
+                <span className="text-[#86868b] font-medium">{'\u2190'} Durchschnitt</span>
                 <span>{(result.benchmarkPerSqm * 2).toFixed(2)}</span>
               </div>
             </div>
@@ -134,8 +130,8 @@ export function ResultCard({ result }: { result: CheckResult }) {
 
           {/* Legal reference */}
           {result.legalRef && (
-            <p className="text-[11px] text-stone-400 font-body mt-2.5 flex items-center gap-1">
-              <span className="inline-block w-1 h-1 rounded-full bg-stone-300" />
+            <p className="text-[11px] text-[#86868b] font-body mt-2.5 flex items-center gap-1">
+              <span className="inline-block w-1 h-1 rounded-full bg-[#d2d2d7]" />
               {result.legalRef}
             </p>
           )}

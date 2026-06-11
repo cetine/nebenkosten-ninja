@@ -8,7 +8,7 @@ import { validateInput, calculateMonths } from './engine/validate';
 import { BENCHMARKS } from './engine/benchmarks';
 import { de } from './i18n/de';
 import type { UserInput, CheckResult, ValidationError } from './engine/types';
-import { Monitor, Euro, UserX, ArrowRight } from 'lucide-react';
+import { BarChart3, Scale, Shield, Clock, UserX, Flag, ArrowRight } from 'lucide-react';
 
 type View = 'landing' | 'form' | 'results';
 
@@ -114,31 +114,69 @@ function App() {
   return (
     <Layout>
       {view === 'landing' && (
-        <div className="py-16 sm:py-24">
-          <div className="max-w-lg mx-auto text-center">
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight leading-tight mb-4">
+        <div className="relative overflow-hidden py-20 sm:py-28 lg:py-36">
+          {/* Animated gradient blur circles */}
+          <div
+            className="absolute pointer-events-none w-[500px] h-[500px] rounded-full blur-3xl animate-pulse"
+            style={{ background: '#0071e3', opacity: 0.05, top: '-100px', left: '-100px' }}
+          />
+          <div
+            className="absolute pointer-events-none w-[400px] h-[400px] rounded-full blur-3xl animate-pulse"
+            style={{ background: '#a855f7', opacity: 0.04, top: '100px', right: '-80px' }}
+          />
+          <div
+            className="absolute pointer-events-none w-[350px] h-[350px] rounded-full blur-3xl animate-pulse"
+            style={{ background: '#f97316', opacity: 0.03, bottom: '-50px', left: '30%' }}
+          />
+
+          <div className="relative max-w-2xl mx-auto text-center">
+            <h2 className="font-heading text-5xl sm:text-6xl lg:text-7xl font-semibold text-[#1d1d1f] tracking-tight leading-tight mb-5">
               Stimmt deine Neben&shy;kosten&shy;abrechnung?
             </h2>
-            <p className="text-base sm:text-lg text-stone-500 font-body leading-relaxed mb-10">
+            <p className="text-lg sm:text-xl text-[#86868b] font-body leading-relaxed mb-8">
               {de.app.heroText}
             </p>
+
+            {/* Feature pills */}
+            <div className="flex flex-wrap items-center justify-center gap-3 mb-10">
+              {[
+                { icon: BarChart3, label: 'Benchmark-Vergleich', color: '#0071e3' },
+                { icon: Scale, label: 'BetrKV-Konform', color: '#34c759' },
+                { icon: Shield, label: 'DSGVO-konform', color: '#a855f7' },
+              ].map(({ icon: Icon, label, color }) => (
+                <div
+                  key={label}
+                  className="flex items-center gap-2.5 bg-[#f5f5f7] rounded-full px-4 py-2 text-sm font-medium text-[#1d1d1f]"
+                >
+                  <div
+                    className="flex items-center justify-center w-6 h-6 rounded-full"
+                    style={{ backgroundColor: `${color}1a` }}
+                  >
+                    <Icon size={13} style={{ color }} />
+                  </div>
+                  <span>{label}</span>
+                </div>
+              ))}
+            </div>
+
             <button
               onClick={() => setView('form')}
-              className="group inline-flex items-center gap-2.5 bg-teal-700 text-white px-7 py-3.5 rounded-xl font-heading font-semibold text-base hover:bg-teal-800 active:scale-[0.98] transition-all duration-200 cursor-pointer shadow-md shadow-teal-700/20"
+              className="group inline-flex items-center gap-2.5 bg-[#0071e3] text-white px-8 py-4 rounded-2xl font-heading font-semibold text-lg hover:bg-[#0077ed] active:scale-[0.98] transition-all duration-200 cursor-pointer shadow-lg shadow-[#0071e3]/20"
             >
               {de.app.ctaButton}
-              <ArrowRight size={18} className="group-hover:translate-x-0.5 transition-transform duration-200" />
+              <ArrowRight size={20} className="group-hover:translate-x-0.5 transition-transform duration-200" />
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-14">
+          {/* Trust indicators */}
+          <div className="relative flex flex-wrap items-center justify-center gap-5 sm:gap-6 mt-14">
             {[
-              { icon: Monitor, label: 'Lokal im Browser' },
-              { icon: Euro, label: 'Komplett kostenlos' },
-              { icon: UserX, label: 'Kein Login noetig' },
+              { icon: Clock, label: '< 30 Sekunden' },
+              { icon: UserX, label: 'Keine Registrierung' },
+              { icon: Flag, label: 'Made in Germany' },
             ].map(({ icon: Icon, label }) => (
-              <div key={label} className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-stone-200/80 shadow-sm text-sm text-stone-600 font-body">
-                <Icon size={15} className="text-teal-600 flex-shrink-0" />
+              <div key={label} className="flex items-center gap-2 text-sm text-[#86868b] font-body">
+                <Icon size={15} className="flex-shrink-0" />
                 <span>{label}</span>
               </div>
             ))}
@@ -170,7 +208,7 @@ function App() {
           />
           <button
             onClick={handleSubmit}
-            className="w-full bg-teal-700 text-white px-6 py-3.5 rounded-xl font-heading font-semibold text-base hover:bg-teal-800 active:scale-[0.98] transition-all duration-200 cursor-pointer shadow-md shadow-teal-700/20"
+            className="w-full bg-[#0071e3] text-white py-4 rounded-2xl font-heading font-semibold text-lg hover:bg-[#0077ed] active:scale-[0.98] transition-all duration-200 cursor-pointer shadow-lg shadow-[#0071e3]/20"
           >
             {de.form.submitButton}
           </button>

@@ -18,7 +18,7 @@ function fieldError(errors: ValidationError[], field: string) {
   return errors.find(e => e.field === field)?.message;
 }
 
-const inputClass = "w-full bg-stone-50 border border-stone-200 rounded-lg px-3.5 py-2.5 text-sm font-body text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 transition-all duration-150";
+const inputClass = "w-full bg-white border border-[#d2d2d7] rounded-xl px-4 py-3 text-sm font-body text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30 focus:border-[#0071e3] transition-all duration-150";
 
 export function ApartmentForm({
   sizeSqm, persons, billingStart, billingEnd,
@@ -26,16 +26,16 @@ export function ApartmentForm({
   errors,
 }: Props) {
   return (
-    <div className="bg-white rounded-2xl border border-stone-200/80 p-6 sm:p-7 mb-5 shadow-sm">
-      <h3 className="font-heading text-lg font-bold text-stone-900 mb-5 flex items-center gap-2.5">
-        <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-teal-50 text-teal-700">
+    <div className="bg-[#f5f5f7] rounded-3xl p-8 sm:p-10 mb-6">
+      <h3 className="font-heading text-lg font-semibold text-[#1d1d1f] mb-5 flex items-center gap-2.5">
+        <div className="flex items-center justify-center w-8 h-8 rounded-xl bg-[#0071e3]/10 text-[#0071e3]">
           <Home size={15} />
         </div>
         {de.form.apartmentTitle}
       </h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
-          <label className="flex items-center gap-1.5 text-sm font-medium text-stone-600 mb-1.5 font-body">
+          <label className="flex items-center gap-1.5 text-sm font-medium text-[#1d1d1f] mb-1.5 font-body">
             {de.form.sizeSqm}
           </label>
           <input type="number" min="1" max="1000" value={sizeSqm}
@@ -45,8 +45,8 @@ export function ApartmentForm({
           )}
         </div>
         <div>
-          <label className="flex items-center gap-1.5 text-sm font-medium text-stone-600 mb-1.5 font-body">
-            <Users size={13} className="text-stone-400" />
+          <label className="flex items-center gap-1.5 text-sm font-medium text-[#1d1d1f] mb-1.5 font-body">
+            <Users size={13} className="text-[#86868b]" />
             {de.form.persons}
           </label>
           <input type="number" min="1" max="20" value={persons}
@@ -56,8 +56,8 @@ export function ApartmentForm({
           )}
         </div>
         <div>
-          <label className="flex items-center gap-1.5 text-sm font-medium text-stone-600 mb-1.5 font-body">
-            <CalendarDays size={13} className="text-stone-400" />
+          <label className="flex items-center gap-1.5 text-sm font-medium text-[#1d1d1f] mb-1.5 font-body">
+            <CalendarDays size={13} className="text-[#86868b]" />
             {de.form.billingStart}
           </label>
           <input type="date" value={billingStart}
@@ -67,8 +67,8 @@ export function ApartmentForm({
           )}
         </div>
         <div>
-          <label className="flex items-center gap-1.5 text-sm font-medium text-stone-600 mb-1.5 font-body">
-            <CalendarDays size={13} className="text-stone-400" />
+          <label className="flex items-center gap-1.5 text-sm font-medium text-[#1d1d1f] mb-1.5 font-body">
+            <CalendarDays size={13} className="text-[#86868b]" />
             {de.form.billingEnd}
           </label>
           <input type="date" value={billingEnd}
