@@ -1,15 +1,6 @@
 import type { UserInput, ValidationError } from './types';
+import { parseDate } from './dates';
 import { de } from '../i18n/de';
-
-function parseDate(ddmmyyyy: string): Date | null {
-  const parts = ddmmyyyy.split('.');
-  if (parts.length !== 3) return null;
-  const [day, month, year] = parts.map(Number);
-  if (!day || !month || !year) return null;
-  const d = new Date(year, month - 1, day);
-  if (d.getDate() !== day || d.getMonth() !== month - 1) return null;
-  return d;
-}
 
 export function calculateMonths(start: string, end: string): number {
   const s = parseDate(start);
@@ -40,6 +31,14 @@ export function validateInput(input: UserInput): ValidationError[] {
 
   if (!endDate || (startDate && endDate <= startDate)) {
     errors.push({ field: 'billingPeriodEnd', message: de.validation.billingEndRequired });
+  }
+
+  if (input.receivedDate && !parseDate(input.receivedDate)) {
+    errors.push({ field: 'receivedDate', message: de.validation.receivedDateInvalid });
+  }
+
+  if (input.nachzahlungEur !== undefined && (input.nachzahlungEur < 0 || input.nachzahlungEur > 100000)) {
+    errors.push({ field: 'nachzahlungEur', message: de.validation.nachzahlungInvalid });
   }
 
   if (input.positions.length === 0) {

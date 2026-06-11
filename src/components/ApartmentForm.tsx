@@ -1,16 +1,20 @@
 import { de } from '../i18n/de';
 import type { ValidationError } from '../engine/types';
-import { Home, Users, CalendarDays } from 'lucide-react';
+import { Home, Users, CalendarDays, MailOpen, Euro } from 'lucide-react';
 
 type Props = {
   sizeSqm: string;
   persons: string;
   billingStart: string;
   billingEnd: string;
+  receivedDate: string;
+  nachzahlung: string;
   onSizeSqmChange: (v: string) => void;
   onPersonsChange: (v: string) => void;
   onBillingStartChange: (v: string) => void;
   onBillingEndChange: (v: string) => void;
+  onReceivedDateChange: (v: string) => void;
+  onNachzahlungChange: (v: string) => void;
   errors: ValidationError[];
 };
 
@@ -21,8 +25,9 @@ function fieldError(errors: ValidationError[], field: string) {
 const inputClass = "w-full bg-white border border-[#d2d2d7] rounded-xl px-4 py-3 text-sm font-body text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30 focus:border-[#0071e3] transition-all duration-150";
 
 export function ApartmentForm({
-  sizeSqm, persons, billingStart, billingEnd,
+  sizeSqm, persons, billingStart, billingEnd, receivedDate, nachzahlung,
   onSizeSqmChange, onPersonsChange, onBillingStartChange, onBillingEndChange,
+  onReceivedDateChange, onNachzahlungChange,
   errors,
 }: Props) {
   return (
@@ -75,6 +80,29 @@ export function ApartmentForm({
             onChange={e => onBillingEndChange(e.target.value)} className={inputClass} />
           {fieldError(errors, 'billingPeriodEnd') && (
             <p className="text-red-600 text-xs mt-1.5 font-body">{fieldError(errors, 'billingPeriodEnd')}</p>
+          )}
+        </div>
+        <div>
+          <label className="flex items-center gap-1.5 text-sm font-medium text-[#1d1d1f] mb-1.5 font-body">
+            <MailOpen size={13} className="text-[#86868b]" />
+            {de.form.receivedDate}
+          </label>
+          <input type="date" value={receivedDate}
+            onChange={e => onReceivedDateChange(e.target.value)} className={inputClass} />
+          <p className="text-[11px] text-[#86868b] mt-1.5 font-body">{de.form.receivedDateHint}</p>
+          {fieldError(errors, 'receivedDate') && (
+            <p className="text-red-600 text-xs mt-1.5 font-body">{fieldError(errors, 'receivedDate')}</p>
+          )}
+        </div>
+        <div>
+          <label className="flex items-center gap-1.5 text-sm font-medium text-[#1d1d1f] mb-1.5 font-body">
+            <Euro size={13} className="text-[#86868b]" />
+            {de.form.nachzahlung}
+          </label>
+          <input type="number" min="0" step="0.01" value={nachzahlung}
+            onChange={e => onNachzahlungChange(e.target.value)} className={inputClass} />
+          {fieldError(errors, 'nachzahlungEur') && (
+            <p className="text-red-600 text-xs mt-1.5 font-body">{fieldError(errors, 'nachzahlungEur')}</p>
           )}
         </div>
       </div>

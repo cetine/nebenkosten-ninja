@@ -14,11 +14,13 @@ export function nonAllocatableCheck(input: UserInput, _benchmarks: BenchmarkEntr
 
     if (isNonAllocatable) {
       results.push({
+        ruleId: 'non_allocatable',
         category: pos.customLabel ?? pos.category,
         status: 'alert',
         message: de.rules.nonAllocatable.replace('{label}', pos.customLabel ?? pos.category),
         details: de.rules.nonAllocatableDetails,
-        legalRef: 'BetrKV \u00A72',
+        legalRef: 'BetrKV §2',
+        savingPotentialEur: pos.amount > 0 ? Math.round(pos.amount) : undefined,
       });
     }
   }

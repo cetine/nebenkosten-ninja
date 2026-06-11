@@ -8,17 +8,23 @@ const CATEGORY_EMOJI: Record<string, string> = {
   'Warmwasser': '\u{1F6BF}',
   'Wasser/Abwasser': '\u{1F4A7}',
   'Grundsteuer': '\u{1F3DB}',
-  'Muellabfuhr': '\u{1F5D1}',
-  'Gebaeudereinigung': '\u{1F9F9}',
+  'Müllabfuhr': '\u{1F5D1}',
+  'Gebäudereinigung': '\u{1F9F9}',
   'Gartenpflege': '\u{1F333}',
   'Aufzug': '\u{1F6D7}',
-  'Strassenreinigung': '\u{1F6E3}',
-  'Beleuchtung (Allgemeinflaechen)': '\u{1F4A1}',
+  'Straßenreinigung': '\u{1F6E3}',
+  'Beleuchtung (Allgemeinflächen)': '\u{1F4A1}',
   'Schornsteinfeger': '\u{1F32C}',
   'Versicherungen': '\u{1F6E1}',
   'Hausmeister': '\u{1F527}',
   'Gemeinschaftsantenne/Kabel': '\u{1F4E1}',
   'Sonstige Betriebskosten': '\u{1F4CB}',
+};
+
+const FORMAL_LABELS: Record<string, string> = {
+  '_total': de.results.totalSummary,
+  '_deadline': 'Abrechnungsfrist',
+  '_billingPeriod': 'Abrechnungszeitraum',
 };
 
 type StatusConfig = {
@@ -75,7 +81,7 @@ export function ResultCard({ result }: { result: CheckResult }) {
           {/* Header row */}
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <h4 className="text-sm font-heading font-semibold text-[#1d1d1f]">
-              {result.category === '_total' ? de.results.totalSummary : result.category}
+              {FORMAL_LABELS[result.category] ?? result.category}
             </h4>
             <span className={`inline-flex items-center gap-1 text-[11px] font-body font-medium px-2.5 py-1 rounded-full bg-white ${
               result.status === 'ok' ? 'text-[#34c759]' :

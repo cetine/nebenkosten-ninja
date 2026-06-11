@@ -5,10 +5,11 @@ export function billingPeriodCheck(input: UserInput, _benchmarks: BenchmarkEntry
   if (input.billingPeriodMonths <= 12) return [];
 
   return [{
+    ruleId: 'billing_period',
     category: '_billingPeriod',
     status: 'warning',
     message: de.rules.billingPeriodTooLong.replace('{months}', String(input.billingPeriodMonths)),
     details: de.rules.billingPeriodTooLongDetails,
-    legalRef: 'BGB \u00A7556 Abs. 3',
+    legalRef: 'BGB §556 Abs. 3',
   }];
 }

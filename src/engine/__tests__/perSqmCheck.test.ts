@@ -14,34 +14,40 @@ function makeInput(category: string, amount: number, sqm: number, months = 12): 
   };
 }
 
+// Heizkosten benchmark: 1.03 EUR/m²/MONTH → for 80 m² and 12 months the
+// average annual total is 1.03 * 80 * 12 = 988.80 EUR.
 describe('perSqmCheck', () => {
-  it('returns ok for amount within normal range', () => {
-    // Heizkosten avg 1.03/sqm, 80sqm => 82.40 is normal
-    const results = perSqmCheck(makeInput('Heizkosten', 80, 80), BENCHMARKS);
+  it('returns ok for a realistic annual amount near the average', () => {
+    const results = perSqmCheck(makeInput('Heizkosten', 989, 80), BENCHMARKS);
     expect(results).toHaveLength(1);
     expect(results[0].status).toBe('ok');
+    expect(results[0].actualPerSqm).toBeCloseTo(1.03, 2);
+    expect(results[0].savingPotentialEur).toBeUndefined();
   });
 
-  it('returns warning when above warning threshold (130%)', () => {
-    // Heizkosten avg 1.03/sqm, 80sqm * 1.03 * 1.4 = 115.36
-    const results = perSqmCheck(makeInput('Heizkosten', 116, 80), BENCHMARKS);
+  it('returns warning when above 130% of the monthly benchmark', () => {
+    // ratio 1.4: 988.80 * 1.4 ≈ 1384 EUR/year
+    const results = perSqmCheck(makeInput('Heizkosten', 1390, 80), BENCHMARKS);
     expect(results).toHaveLength(1);
     expect(results[0].status).toBe('warning');
+    expect(results[0].savingPotentialEur).toBeGreaterThan(0);
   });
 
-  it('returns alert when above alert threshold (170%)', () => {
-    // Heizkosten avg 1.03/sqm, 80sqm * 1.03 * 1.8 = 148.32
-    const results = perSqmCheck(makeInput('Heizkosten', 150, 80), BENCHMARKS);
+  it('returns alert when above 170% of the monthly benchmark', () => {
+    // ratio 1.8: 988.80 * 1.8 ≈ 1780 EUR/year
+    const results = perSqmCheck(makeInput('Heizkosten', 1800, 80), BENCHMARKS);
     expect(results).toHaveLength(1);
     expect(results[0].status).toBe('alert');
+    // excess over average: 1800 - 988.80 ≈ 811 EUR
+    expect(results[0].savingPotentialEur).toBe(811);
   });
 
-  it('annualizes amounts for partial billing periods', () => {
-    // 6 months, 40 EUR => annualized 80 EUR, 80sqm => 1.0/sqm (ok)
-    const results = perSqmCheck(makeInput('Heizkosten', 40, 80, 6), BENCHMARKS);
+  it('normalizes partial billing periods to monthly values', () => {
+    // 6 months, 500 EUR → 500 / 6 / 80 ≈ 1.04 EUR/m²/month (ok)
+    const results = perSqmCheck(makeInput('Heizkosten', 500, 80, 6), BENCHMARKS);
     expect(results).toHaveLength(1);
     expect(results[0].status).toBe('ok');
-    expect(results[0].annualizedPerSqm).toBeCloseTo(1.0);
+    expect(results[0].annualizedPerSqm).toBeCloseTo(1.04, 2);
   });
 
   it('skips positions with no matching benchmark (custom categories)', () => {

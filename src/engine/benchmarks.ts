@@ -43,7 +43,7 @@ export const BENCHMARKS: BenchmarkEntry[] = [
   },
   {
     id: 'muellabfuhr',
-    category: 'Muellabfuhr',
+    category: 'Müllabfuhr',
     avgPerSqm: 0.17,
     medianPerSqm: 0.15,
     warningThreshold: 1.3,
@@ -53,13 +53,13 @@ export const BENCHMARKS: BenchmarkEntry[] = [
   },
   {
     id: 'gebaeudereinigung',
-    category: 'Gebaeudereinigung',
+    category: 'Gebäudereinigung',
     avgPerSqm: 0.18,
     medianPerSqm: 0.16,
     warningThreshold: 1.3,
     alertThreshold: 1.7,
     legalRef: 'BetrKV \u00A72 Nr. 9',
-    description: 'Kosten der Gebaeudereinigung und Ungezieferbekaempfung',
+    description: 'Kosten der Gebäudereinigung und Ungezieferbekaempfung',
   },
   {
     id: 'gartenpflege',
@@ -83,17 +83,17 @@ export const BENCHMARKS: BenchmarkEntry[] = [
   },
   {
     id: 'strassenreinigung',
-    category: 'Strassenreinigung',
+    category: 'Straßenreinigung',
     avgPerSqm: 0.04,
     medianPerSqm: 0.03,
     warningThreshold: 1.3,
     alertThreshold: 1.7,
     legalRef: 'BetrKV \u00A72 Nr. 8',
-    description: 'Kosten der Strassenreinigung und des Winterdienstes',
+    description: 'Kosten der Straßenreinigung und des Winterdienstes',
   },
   {
     id: 'beleuchtung',
-    category: 'Beleuchtung (Allgemeinflaechen)',
+    category: 'Beleuchtung (Allgemeinflächen)',
     avgPerSqm: 0.05,
     medianPerSqm: 0.04,
     warningThreshold: 1.3,
@@ -167,6 +167,7 @@ export const NON_ALLOCATABLE_KEYWORDS = [
   'leerstand',
 ];
 
+/** EUR/m²/month if ALL cost types apply (Betriebskostenspiegel); used only as fallback when no category is recognized */
 export const TOTAL_AVG_PER_SQM = 2.88;
 
 export function findBenchmark(category: string): BenchmarkEntry | undefined {

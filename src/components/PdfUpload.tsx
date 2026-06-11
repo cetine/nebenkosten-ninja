@@ -1,0 +1,96 @@
+import { useRef, useState } from 'react';
+import { de } from '../i18n/de';
+import type { ExtractedStatement } from '../pdf/parseStatementText';
+import { FileUp, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
+
+type Props = {
+  onExtracted: (statement: ExtractedStatement) => void;
+};
+
+type UploadState =
+  | { kind: 'idle' }
+  | { kind: 'processing' }
+  | { kind: 'success'; count: number }
+  | { kind: 'error'; message: string };
+
+export function PdfUpload({ onExtracted }: Props) {
+  const [state, setState] = useState<UploadState>({ kind: 'idle' });
+  const [dragOver, setDragOver] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file || file.type !== 'application/pdf') return;
+    setState({ kind: 'processing' });
+    try {
+      const { extractStatementFromPdf } = await import('../pdf/extractPdf');
+      const statement = await extractStatementFromPdf(file);
+      if (statement.positions.length === 0) {
+        setState({ kind: 'error', message: de.pdf.noPositionsFound });
+        return;
+      }
+      onExtracted(statement);
+      setState({ kind: 'success', count: statement.positions.length });
+    } catch (error: unknown) {
+      const message = error instanceof Error && error.message === 'NO_TEXT'
+        ? de.pdf.noTextFound
+        : de.pdf.generalError;
+      setState({ kind: 'error', message });
+    }
+  };
+
+  return (
+    <div className="mb-6">
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        onDragOver={e => { e.preventDefault(); setDragOver(true); }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={e => {
+          e.preventDefault();
+          setDragOver(false);
+          void handleFile(e.dataTransfer.files[0]);
+        }}
+        className={`w-full cursor-pointer rounded-3xl border-2 border-dashed p-8 sm:p-10 text-center transition-all duration-200 ${
+          dragOver
+            ? 'border-[#0071e3] bg-[#0071e3]/5 scale-[1.01]'
+            : 'border-[#d2d2d7] bg-[#f5f5f7] hover:border-[#86868b]'
+        }`}
+        aria-label={de.form.pdfUpload}
+      >
+        <div className="flex flex-col items-center gap-2.5">
+          {state.kind === 'processing' ? (
+            <Loader2 size={26} className="text-[#0071e3] animate-spin" />
+          ) : (
+            <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-[#0071e3]/10 text-[#0071e3]">
+              <FileUp size={22} />
+            </div>
+          )}
+          <p className="font-heading font-semibold text-[#1d1d1f] text-sm">
+            {state.kind === 'processing' ? de.form.pdfUploadProcessing : de.form.pdfUpload}
+          </p>
+          <p className="text-xs text-[#86868b] font-body max-w-sm">{de.form.pdfUploadHint}</p>
+        </div>
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="application/pdf"
+        className="hidden"
+        onChange={e => void handleFile(e.target.files?.[0] ?? undefined)}
+      />
+
+      {state.kind === 'success' && (
+        <div className="mt-3 flex items-start gap-2 rounded-2xl bg-[#34c759]/8 border border-[#34c759]/25 p-4 text-sm text-[#1d1d1f] font-body animate-[fadeSlideIn_0.2s_ease-out]">
+          <CheckCircle2 size={16} className="text-[#34c759] mt-0.5 flex-shrink-0" />
+          {de.form.pdfUploadSuccess.replace('{count}', String(state.count))}
+        </div>
+      )}
+      {state.kind === 'error' && (
+        <div className="mt-3 flex items-start gap-2 rounded-2xl bg-[#ff9f0a]/8 border border-[#ff9f0a]/25 p-4 text-sm text-[#1d1d1f] font-body animate-[fadeSlideIn_0.2s_ease-out]">
+          <AlertTriangle size={16} className="text-[#ff9f0a] mt-0.5 flex-shrink-0" />
+          {state.message}
+        </div>
+      )}
+    </div>
+  );
+}

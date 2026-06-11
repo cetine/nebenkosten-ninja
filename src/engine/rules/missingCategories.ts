@@ -9,6 +9,7 @@ export function missingCategoriesCheck(input: UserInput, _benchmarks: BenchmarkE
   return COMMON_CATEGORIES
     .filter(cat => !present.has(cat))
     .map(cat => ({
+      ruleId: 'missing_category',
       category: cat,
       status: 'warning' as const,
       message: de.rules.missingCategory.replace('{category}', cat),
