@@ -252,7 +252,7 @@ function App() {
           />
           <button
             onClick={handleSubmit}
-            className="w-full bg-[#0071e3] text-white py-4 rounded-2xl font-heading font-bold text-lg hover:bg-[#0077ed] active:scale-[0.98] transition-all duration-200 cursor-pointer shadow-lg shadow-[#0071e3]/20"
+            className="w-full bg-[#0d7a4f] text-white py-4 rounded-2xl font-heading font-bold text-lg hover:bg-[#0a6943] active:scale-[0.98] transition-all duration-200 cursor-pointer shadow-lg shadow-[#0d7a4f]/20"
           >
             {de.form.submitButton}
           </button>
@@ -262,13 +262,13 @@ function App() {
       {view === 'results' && (
         <>
           {verifying && (
-            <div className="flex items-center justify-center gap-2 bg-[#0071e3]/5 border border-[#0071e3]/20 rounded-2xl p-4 mb-5 text-sm text-[#0071e3] font-body">
+            <div className="flex items-center justify-center gap-2 bg-[#0d7a4f]/5 border border-[#0d7a4f]/20 rounded-2xl p-4 mb-5 text-sm text-[#0d7a4f] font-body">
               <Loader2 size={15} className="animate-spin" />
               {de.paywall.verifying}
             </div>
           )}
           {payError && (
-            <div className="bg-[#ff375f]/5 border border-[#ff375f]/20 rounded-2xl p-4 mb-5 text-sm text-[#ff375f] font-body">
+            <div className="bg-[#c23b4b]/5 border border-[#c23b4b]/20 rounded-2xl p-4 mb-5 text-sm text-[#c23b4b] font-body">
               {de.paywall.error}
             </div>
           )}

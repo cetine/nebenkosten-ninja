@@ -45,6 +45,14 @@ export async function createCheckout(origin: string): Promise<CheckoutResult> {
     success_url: `${origin}/?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/?canceled=1`,
     locale: 'de',
+    custom_text: {
+      submit: {
+        message:
+          'Mit dem Kauf stimmen Sie der sofortigen Bereitstellung des digitalen Inhalts zu; '
+          + 'Ihr Widerrufsrecht erlischt damit (§356 Abs. 5 BGB). '
+          + 'Unabhängig davon gilt unsere 14-Tage-Geld-zurück-Garantie.',
+      },
+    },
   });
 
   if (!session.url) {

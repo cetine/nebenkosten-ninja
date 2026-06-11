@@ -1,16 +1,13 @@
 import { useState } from 'react';
 import { de } from '../i18n/de';
 import { startCheckout } from '../payment/client';
-import { Check, Lock, Loader2, ShieldCheck } from 'lucide-react';
+import { Check, Loader2, ShieldCheck, Undo2 } from 'lucide-react';
 
 type Props = {
-  /** e.g. "Heizkosten" — the most valuable locked finding, used as teaser */
-  teaserCategory?: string;
-  teaserSavingEur?: number;
   onBeforeRedirect: () => void;
 };
 
-export function Paywall({ teaserCategory, teaserSavingEur, onBeforeRedirect }: Props) {
+export function Paywall({ onBeforeRedirect }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,57 +25,67 @@ export function Paywall({ teaserCategory, teaserSavingEur, onBeforeRedirect }: P
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-[#1d1d1f] text-white p-8 sm:p-10 shadow-2xl shadow-[#1d1d1f]/20">
-      <div
-        className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-[#0071e3]/30 blur-3xl pointer-events-none"
-        aria-hidden="true"
-      />
-      <div className="relative">
-        <div className="flex items-center gap-2 mb-1">
-          <Lock size={15} className="text-[#0a84ff]" />
-          <span className="text-xs font-body font-semibold uppercase tracking-wider text-[#0a84ff]">
+    <div className="rounded-2xl bg-white border-2 border-[#0d7a4f] p-7 sm:p-9">
+      <div className="grid sm:grid-cols-[1.2fr_1fr] gap-8">
+        <div>
+          <h3 className="font-heading text-2xl sm:text-[1.7rem] font-semibold text-[#1d1d1f] mb-2 leading-tight">
             {de.paywall.title}
-          </span>
-        </div>
-        <h3 className="font-heading text-2xl sm:text-3xl font-bold mb-2">{de.paywall.subtitle}</h3>
+          </h3>
+          <p className="text-sm text-[#52514c] font-body leading-relaxed mb-5">{de.paywall.subtitle}</p>
 
-        {teaserCategory && teaserSavingEur !== undefined && teaserSavingEur > 0 && (
-          <p className="text-sm text-white/70 font-body mb-5">
-            Größter Einzelbefund: <span className="font-semibold text-white">{teaserCategory}</span>{' '}
-            mit ca. <span className="font-semibold text-[#30d158]">{teaserSavingEur.toLocaleString('de-DE')} €</span> strittigem Betrag.
-          </p>
-        )}
+          <ul className="space-y-2.5 mb-7">
+            {de.paywall.bullets.map(bullet => (
+              <li key={bullet} className="flex items-start gap-2.5 text-sm font-body text-[#1d1d1f]">
+                <Check size={16} className="text-[#0d7a4f] mt-0.5 flex-shrink-0" strokeWidth={2.5} />
+                {bullet}
+              </li>
+            ))}
+          </ul>
 
-        <ul className="space-y-2.5 mb-7">
-          {de.paywall.bullets.map(bullet => (
-            <li key={bullet} className="flex items-start gap-2.5 text-sm font-body text-white/85">
-              <Check size={16} className="text-[#30d158] mt-0.5 flex-shrink-0" strokeWidth={3} />
-              {bullet}
-            </li>
-          ))}
-        </ul>
-
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <button
             onClick={() => void handlePay()}
             disabled={busy}
-            className="inline-flex items-center justify-center gap-2.5 bg-[#0071e3] hover:bg-[#0077ed] disabled:opacity-60 text-white px-8 py-4 rounded-2xl font-heading font-bold text-lg active:scale-[0.98] transition-all duration-200 cursor-pointer shadow-lg shadow-[#0071e3]/30"
+            className="inline-flex items-center justify-center gap-2.5 bg-[#0d7a4f] hover:bg-[#0a6943] disabled:opacity-60 text-white px-7 py-4 rounded-xl font-body font-semibold text-base active:scale-[0.99] transition-all duration-150 cursor-pointer w-full sm:w-auto"
           >
             {busy ? <Loader2 size={18} className="animate-spin" /> : null}
             {busy ? de.paywall.processing : `${de.paywall.cta} – ${de.paywall.price}`}
           </button>
-          <div className="text-xs text-white/50 font-body">
-            <p>{de.paywall.priceNote}</p>
-            <p className="flex items-center gap-1 mt-0.5">
-              <ShieldCheck size={12} />
+          <p className="text-xs text-[#75736c] font-body mt-3">{de.paywall.priceNote}</p>
+
+          <div className="flex flex-wrap gap-x-5 gap-y-1.5 mt-4 text-xs text-[#75736c] font-body">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck size={13} />
               {de.paywall.securePayment}
-            </p>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Undo2 size={13} />
+              {de.paywall.guarantee}
+            </span>
           </div>
+
+          {error && <p className="mt-4 text-sm text-[#c23b4b] font-body">{error}</p>}
         </div>
 
-        {error && (
-          <p className="mt-4 text-sm text-[#ff6961] font-body">{error}</p>
-        )}
+        {/* Price anchors */}
+        <div className="bg-[#f1efe9] rounded-xl p-5 self-start">
+          <p className="text-[11px] font-body font-semibold uppercase tracking-wider text-[#75736c] mb-3">
+            {de.paywall.anchorTitle}
+          </p>
+          <table className="w-full text-sm font-body">
+            <tbody>
+              {de.paywall.anchors.map(anchor => (
+                <tr key={anchor.name} className="border-b border-[#ddd9cd]">
+                  <td className="py-2.5 pr-2 text-[#52514c]">{anchor.name}</td>
+                  <td className="py-2.5 text-right text-[#52514c] whitespace-nowrap">{anchor.price}</td>
+                </tr>
+              ))}
+              <tr>
+                <td className="py-2.5 pr-2 font-semibold text-[#1d1d1f]">{de.paywall.anchorSelf.name}</td>
+                <td className="py-2.5 text-right font-semibold text-[#0d7a4f] whitespace-nowrap">{de.paywall.anchorSelf.price}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

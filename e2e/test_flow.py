@@ -52,14 +52,14 @@ with sync_playwright() as p:
     page.locator('text=Abrechnung prüfen').last.click()
     page.wait_for_timeout(800)
     check('results view: Ninja-Score visible', page.locator('text=Ninja-Score').is_visible())
-    check('savings teaser visible', page.locator('text=Einsparpotenzial bis zu').is_visible())
-    check('paywall visible', page.locator('text=Jetzt freischalten').is_visible())
+    check('savings teaser visible', page.locator('text=Strittige Beträge bis zu').is_visible())
+    check('paywall visible', page.get_by_role('button', name='Report freischalten').is_visible())
     # locked details should NOT show the letter
     check('letter hidden before payment', page.locator('text=Ihr Widerspruchsbrief').count() == 0)
     page.screenshot(path='/tmp/nn_04_free_results.png', full_page=True)
 
     # --- Demo checkout (no STRIPE_SECRET_KEY → redirect back with demo session) ---
-    page.locator('text=Jetzt freischalten').click()
+    page.get_by_role('button', name='Report freischalten').click()
     page.wait_for_url('**/?session_id=demo_*', timeout=10000)
     page.wait_for_load_state('networkidle')
     page.wait_for_timeout(1500)

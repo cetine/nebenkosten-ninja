@@ -99,7 +99,7 @@ Suchvolumen ist riesig und saisonal stabil (Abrechnungen kommen ganzjährig, Pea
 - [x] **DSGVO**: Client-seitige Analyse, keine Speicherung — Datenschutztext eingebaut.
 - [ ] **Impressum ausfüllen** (Name/Adresse in `Layout.tsx`) — Pflicht, Abmahnrisiko!
 - [ ] **Gewerbe anmelden** (Kleinunternehmer §19 UStG bis 25k € Umsatz: keine USt).
-- [ ] **Widerruf digitale Inhalte**: Stripe-Checkout-Consent aktivieren oder die
+- [x] **Widerruf digitale Inhalte**: Hinweistext (§356 Abs. 5 BGB) ist im Stripe-Checkout eingebaut; zusätzlich gilt die
   14-Tage-Geld-zurück-Politik aus der FAQ einfach leben (kulanter & einfacher).
 - [ ] **AGB** (kurz, Template) — empfohlen, nicht zwingend.
 
