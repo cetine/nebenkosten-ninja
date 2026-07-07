@@ -3,12 +3,7 @@ import { de } from '../i18n/de';
 import { CheckCircle2, AlertTriangle, XCircle } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { CategoryIcon } from './categoryIcons';
-
-export const FORMAL_LABELS: Record<string, string> = {
-  '_total': de.results.totalSummary,
-  '_deadline': 'Abrechnungsfrist',
-  '_billingPeriod': 'Abrechnungszeitraum',
-};
+import { FORMAL_LABELS } from './formalLabels';
 
 type StatusConfig = {
   border: string;

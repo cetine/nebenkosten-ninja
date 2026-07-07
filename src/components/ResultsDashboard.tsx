@@ -1,5 +1,6 @@
 import type { CheckResult, ResultSummary } from '../engine/types';
-import { ResultCard, FORMAL_LABELS } from './ResultCard';
+import { ResultCard } from './ResultCard';
+import { FORMAL_LABELS } from './formalLabels';
 import { CategoryIcon } from './categoryIcons';
 import { Paywall } from './Paywall';
 import { LetterView } from './LetterView';
