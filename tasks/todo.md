@@ -1,63 +1,43 @@
-# Nebenkosten-Ninja — Freemium Build (2026-06-11)
+# Nebenkosten-Ninja — Research-Update & Money-Hebel (2026-07-07)
 
-Goal: turn the existing free NebenCheck into **Nebenkosten-Ninja** — a freemium product.
-Free tier: zero-cost client-side check (score + issue count + savings teaser).
-Paid tier (5 €, Stripe one-time): all findings in detail + Widerspruchs-Musterbrief + Belegeinsicht guide.
-
-## Architecture (kept simple)
-
-- Vite + React SPA, all analysis client-side (zero marginal cost per check)
-- 2 Vercel serverless functions: `api/checkout` (create Stripe session), `api/verify` (verify payment)
-- No database. Unlock state in localStorage, verified against Stripe session ID.
-- Demo mode when STRIPE_SECRET_KEY is absent (for local dev/e2e).
+Kontext: Produkt existiert & ist live (nebenkosten-ninja.vercel.app, 5 €-Freemium).
+Diese Session: 8-Agenten-Marktforschung (docs/research/) → Business Case v2 + Produkt-Upgrades.
 
 ## Tasks
 
-### Engine
-- [x] Fix units bug: benchmarks are EUR/m²/MONTH, engine compared annual values (everything would alert with real data)
-- [x] totalCheck: compare against sum of benchmarks for present categories (not flat 2.88)
-- [x] Add `ruleId` + `savingPotentialEur` to CheckResult
-- [x] New rule: deadlineCheck (§556 Abs. 3 BGB — 12-month delivery deadline, Nachforderung invalid)
-- [x] New rule: kabelCheck (Kabel-TV not allocatable since 01.07.2024, TKG amendment)
-- [x] Savings estimation per finding + summarize.ts (score 0–100, counts, total savings potential)
-- [x] Update existing tests for monthly units, add tests for new rules + summarize
+### Verifikation Ist-Zustand
+- [x] 67 Unit-Tests grün, Build sauber, e2e komplett grün
+- [x] Lint-Fehler gefixt (FORMAL_LABELS → eigenes Modul)
+- [x] Live-Deployment bestätigt (Vercel Production, 3 Deployments)
 
-### Paid deliverables
-- [x] Widerspruchsbrief generator (letter text from findings, §556/§259 BGB, Belegeinsicht, Vorbehalt)
-- [x] Letter tests
+### Research (Workflow, 8 Agenten)
+- [x] Vertragsklar-Analyse, Markt/Wettbewerb, Recht (RDG/BGB/BetrKV/HeizkV/CO2KostAufG),
+      SEO/Nachfrage, AI-Pipeline-Kosten, Pricing, Design → docs/research/*.md
 
-### PDF upload (zero-cost extraction)
-- [x] parseStatementText.ts — pure regex parser (German amounts, category keywords, sqm, period, Nachzahlung)
-- [x] extractPdf.ts — lazy pdfjs-dist wrapper
-- [x] PdfUpload.tsx dropzone, prefills the form
-- [x] Parser tests
+### Produkt-Upgrades (research-getrieben)
+- [ ] Benchmarks auf DMB-Betriebskostenspiegel 2024 aktualisieren (Ø 2,67 €/m², "zweite Miete" 3,68 €)
+- [ ] Neue Regel: heizkostenCheck (HeizkostenV §7/§12 — 50–70 % verbrauchsabhängig, sonst 15 % Kürzungsrecht)
+- [ ] Neue Regel: co2Check (CO2KostAufG — fehlende CO₂-Kostenaufteilung seit 2023)
+- [ ] Formular: optionale Heizkosten-Detail-Felder (verbrauchsabhängiger Anteil, CO₂-Aufteilung sichtbar?)
+- [ ] Preis zentralisieren + per Telegram-Antwort setzen (Empfehlung 9,90 €)
+- [ ] Einwendungsfrist-Hinweis (12 Monate ab Zugang) im Ergebnis
+- [ ] Impressum/Datenschutz füllen (nach Telegram-Freigabe)
 
-### Payment + freemium
-- [x] api/_lib/core.ts + api/checkout.ts + api/verify.ts (Vercel functions, demo fallback)
-- [x] Vite dev middleware serving the same handlers locally
-- [x] App: persist state across Stripe redirect, unlock flow, localStorage
-- [x] ResultsDashboard: free summary (score, counts, savings teaser) + locked/blurred details + Paywall card
-- [x] Letter view (paid): copy + download
+### Traffic & Messung
+- [ ] 5 SEO-Ratgeber-Seiten (statisch, public/ratgeber/): prüfen, fristen, nicht-umlagefähig, pro-qm, widerspruch
+- [ ] sitemap.xml + robots.txt
+- [ ] Vercel Web Analytics + virtuelle Routen (Funnel: /check, /ergebnis)
 
-### Website
-- [x] Rebrand to Nebenkosten-Ninja
-- [x] Landing: how-it-works, pricing (0 € / 5 €), FAQ, trust elements
-- [x] Footer: Impressum/Datenschutz placeholders, disclaimer (keine Rechtsberatung — RDG)
-- [x] ApartmentForm: optional fields (Zugangsdatum der Abrechnung, Nachzahlung €)
+### Business Case & Doku
+- [ ] docs/business-case-2026-07.md (Markt, Wettbewerb, Recht, AI-Strategie, Unit Economics, GTM, Risiken, Kill-Kriterien)
+- [ ] BUSINESS_PLAN.md aktualisieren (Preis, Spiegel 2024, Wettbewerber-Realität: Lena & Co.)
+- [ ] Artifact-Seite mit Business Case für Enver
 
-### Verify
-- [x] All unit tests green (67)
-- [x] `npm run build` clean
-- [x] Playwright e2e: form flow incl. demo unlock + letter (PDF upload via fixture works in real browser too)
-
-### Docs / business
-- [x] README (setup, env, Vercel + Stripe go-live)
-- [x] BUSINESS_PLAN.md — money plan (pricing, channels, SEO, projections, legal)
+### Abschluss
+- [ ] Alle Tests + e2e grün, Build sauber
+- [ ] Code-Review (Workflow) über den Diff
+- [ ] Commits, Preview-Deploy (Production erst nach Freigabe)
+- [ ] Telegram-Summary an Enver, Memory-Update
 
 ## Review
-
-See final summary in BUSINESS_PLAN.md and README.md. Key decisions:
-- Units fix was the critical correctness change; all benchmark comparisons now monthly.
-- Deadline + Kabel-TV rules are the highest-"wow" findings (often 3-digit € savings).
-- Letter is gated behind payment; analysis stays client-side (zero cost, GDPR-friendly).
-- Demo mode keeps the whole flow testable without Stripe keys.
+(wird am Ende ergänzt)

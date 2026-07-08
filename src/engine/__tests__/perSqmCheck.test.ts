@@ -14,32 +14,32 @@ function makeInput(category: string, amount: number, sqm: number, months = 12): 
   };
 }
 
-// Heizkosten benchmark: 1.03 EUR/m²/MONTH → for 80 m² and 12 months the
-// average annual total is 1.03 * 80 * 12 = 988.80 EUR.
+// Heizkosten benchmark (Spiegel 2024): 1.05 EUR/m²/MONTH → for 80 m² and
+// 12 months the average annual total is 1.05 * 80 * 12 = 1008 EUR.
 describe('perSqmCheck', () => {
   it('returns ok for a realistic annual amount near the average', () => {
-    const results = perSqmCheck(makeInput('Heizkosten', 989, 80), BENCHMARKS);
+    const results = perSqmCheck(makeInput('Heizkosten', 1008, 80), BENCHMARKS);
     expect(results).toHaveLength(1);
     expect(results[0].status).toBe('ok');
-    expect(results[0].actualPerSqm).toBeCloseTo(1.03, 2);
+    expect(results[0].actualPerSqm).toBeCloseTo(1.05, 2);
     expect(results[0].savingPotentialEur).toBeUndefined();
   });
 
   it('returns warning when above 130% of the monthly benchmark', () => {
-    // ratio 1.4: 988.80 * 1.4 ≈ 1384 EUR/year
-    const results = perSqmCheck(makeInput('Heizkosten', 1390, 80), BENCHMARKS);
+    // ratio 1.4: 1008 * 1.4 ≈ 1411 EUR/year
+    const results = perSqmCheck(makeInput('Heizkosten', 1411, 80), BENCHMARKS);
     expect(results).toHaveLength(1);
     expect(results[0].status).toBe('warning');
     expect(results[0].savingPotentialEur).toBeGreaterThan(0);
   });
 
   it('returns alert when above 170% of the monthly benchmark', () => {
-    // ratio 1.8: 988.80 * 1.8 ≈ 1780 EUR/year
-    const results = perSqmCheck(makeInput('Heizkosten', 1800, 80), BENCHMARKS);
+    // ratio 1.8: 1008 * 1.8 ≈ 1814 EUR/year
+    const results = perSqmCheck(makeInput('Heizkosten', 1814, 80), BENCHMARKS);
     expect(results).toHaveLength(1);
     expect(results[0].status).toBe('alert');
-    // excess over average: 1800 - 988.80 ≈ 811 EUR
-    expect(results[0].savingPotentialEur).toBe(811);
+    // excess over average: 1814 - 1008 = 806 EUR
+    expect(results[0].savingPotentialEur).toBe(806);
   });
 
   it('normalizes partial billing periods to monthly values', () => {

@@ -18,8 +18,8 @@ function makeInput(
   };
 }
 
-// Heizkosten (1.03) + Grundsteuer (0.19) → expected 1.22 EUR/m²/month.
-// For 80 m² / 12 months: average annual total = 1.22 * 80 * 12 = 1171.20 EUR.
+// Heizkosten (1.05) + Grundsteuer (0.18) → expected 1.23 EUR/m²/month (Spiegel 2024).
+// For 80 m² / 12 months: average annual total = 1.23 * 80 * 12 = 1180.80 EUR.
 describe('totalCheck', () => {
   it('compares against the sum of benchmarks for present categories', () => {
     const results = totalCheck(
@@ -28,7 +28,7 @@ describe('totalCheck', () => {
     );
     expect(results).toHaveLength(1);
     expect(results[0].status).toBe('ok');
-    expect(results[0].benchmarkPerSqm).toBeCloseTo(1.22, 2);
+    expect(results[0].benchmarkPerSqm).toBeCloseTo(1.23, 2);
   });
 
   it('returns warning above 130% of the expected total', () => {
@@ -64,6 +64,6 @@ describe('totalCheck', () => {
       BENCHMARKS
     );
     expect(results[0].status).toBe('ok');
-    expect(results[0].benchmarkPerSqm).toBeCloseTo(2.88, 2);
+    expect(results[0].benchmarkPerSqm).toBeCloseTo(3.68, 2);
   });
 });

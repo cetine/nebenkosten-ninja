@@ -2,11 +2,13 @@ import { useState, useCallback, useEffect, useMemo } from 'react';
 import { Layout } from './components/Layout';
 import { Landing } from './components/Landing';
 import { ApartmentForm } from './components/ApartmentForm';
+import { HeatingDetailsForm, type Co2Answer } from './components/HeatingDetailsForm';
 import { CostForm, type FormPosition } from './components/CostForm';
 import { ResultsDashboard } from './components/ResultsDashboard';
 import { PdfUpload } from './components/PdfUpload';
 import { runChecks } from './engine/runChecks';
 import { validateInput, calculateMonths } from './engine/validate';
+import { parseDate, addMonths } from './engine/dates';
 import { summarize } from './engine/summarize';
 import { BENCHMARKS } from './engine/benchmarks';
 import { generateLetter } from './letter/generateLetter';
@@ -18,6 +20,19 @@ import type { UserInput, CheckResult, ValidationError } from './engine/types';
 import { Loader2 } from 'lucide-react';
 
 type View = 'landing' | 'form' | 'results';
+
+/** URL paths per view — enables back-button navigation and funnel tracking in Vercel Analytics. */
+const VIEW_PATHS: Record<View, string> = {
+  landing: '/',
+  form: '/check',
+  results: '/ergebnis',
+};
+
+function viewFromPath(pathname: string): View {
+  if (pathname === '/check') return 'form';
+  if (pathname === '/ergebnis') return 'results';
+  return 'landing';
+}
 
 function buildInitialPositions(): FormPosition[] {
   return BENCHMARKS.map(b => ({
@@ -45,13 +60,19 @@ function isoFromDDMMYYYY(ddmmyyyy: string): string {
 let customCounter = 0;
 
 function App() {
-  const [view, setView] = useState<View>('landing');
+  const [view, setView] = useState<View>(() => {
+    // Deep links: /check opens the form directly; /ergebnis without state falls back to landing.
+    const initial = viewFromPath(window.location.pathname);
+    return initial === 'results' ? 'landing' : initial;
+  });
   const [sizeSqm, setSizeSqm] = useState('');
   const [persons, setPersons] = useState('2');
   const [billingStart, setBillingStart] = useState('');
   const [billingEnd, setBillingEnd] = useState('');
   const [receivedDate, setReceivedDate] = useState('');
   const [nachzahlung, setNachzahlung] = useState('');
+  const [heatingShare, setHeatingShare] = useState('');
+  const [co2Split, setCo2Split] = useState<Co2Answer | ''>('');
   const [positions, setPositions] = useState<FormPosition[]>(buildInitialPositions);
   const [errors, setErrors] = useState<ValidationError[]>([]);
   const [results, setResults] = useState<CheckResult[]>([]);
@@ -91,6 +112,7 @@ function App() {
   const buildInput = useCallback((state: {
     sizeSqm: string; persons: string; billingStart: string; billingEnd: string;
     receivedDate: string; nachzahlung: string; positions: FormPosition[];
+    heatingShare?: string; co2Split?: Co2Answer | '';
   }): UserInput => {
     const startFormatted = formatDateToDDMMYYYY(state.billingStart);
     const endFormatted = formatDateToDDMMYYYY(state.billingEnd);
@@ -110,6 +132,8 @@ function App() {
       billingPeriodMonths: calculateMonths(startFormatted, endFormatted),
       receivedDate: state.receivedDate ? formatDateToDDMMYYYY(state.receivedDate) : undefined,
       nachzahlungEur: state.nachzahlung ? parseFloat(state.nachzahlung) : undefined,
+      heatingConsumptionSharePercent: state.heatingShare ? parseFloat(state.heatingShare) : undefined,
+      co2SplitShown: state.co2Split || undefined,
     };
   }, []);
 
@@ -142,6 +166,8 @@ function App() {
       setBillingEnd(snapshot.billingEnd);
       setReceivedDate(snapshot.receivedDate);
       setNachzahlung(snapshot.nachzahlung);
+      setHeatingShare(snapshot.heatingShare ?? '');
+      setCo2Split(snapshot.co2Split ?? '');
       setPositions(snapshot.positions);
       runAnalysis(buildInput(snapshot));
     }
@@ -163,7 +189,8 @@ function App() {
   }, [buildInput, runAnalysis]);
 
   const makeSnapshot = (): FormSnapshot => ({
-    sizeSqm, persons, billingStart, billingEnd, receivedDate, nachzahlung, positions,
+    sizeSqm, persons, billingStart, billingEnd, receivedDate, nachzahlung,
+    heatingShare, co2Split, positions,
   });
 
   const handlePdfExtracted = useCallback((statement: ExtractedStatement) => {
@@ -195,7 +222,10 @@ function App() {
   }, []);
 
   const handleSubmit = () => {
-    runAnalysis(buildInput({ sizeSqm, persons, billingStart, billingEnd, receivedDate, nachzahlung, positions }));
+    runAnalysis(buildInput({
+      sizeSqm, persons, billingStart, billingEnd, receivedDate, nachzahlung,
+      heatingShare, co2Split, positions,
+    }));
   };
 
   const handleReset = () => {
@@ -206,6 +236,8 @@ function App() {
     setBillingEnd('');
     setReceivedDate('');
     setNachzahlung('');
+    setHeatingShare('');
+    setCo2Split('');
     setPositions(buildInitialPositions());
     setErrors([]);
     setResults([]);
@@ -213,11 +245,40 @@ function App() {
     setPayError(false);
   };
 
+  // Keep the URL in sync with the current view (virtual routes for analytics + back button)
+  useEffect(() => {
+    if (window.location.pathname !== VIEW_PATHS[view]) {
+      window.history.pushState({ view }, '', VIEW_PATHS[view]);
+    }
+  }, [view]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const target = viewFromPath(window.location.pathname);
+      if (target === 'results' && results.length === 0) {
+        window.history.replaceState({}, '', VIEW_PATHS.landing);
+        setView('landing');
+        return;
+      }
+      setView(target);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [results.length]);
+
   const summary = useMemo(() => summarize(results), [results]);
   const letterText = useMemo(
     () => (lastInput ? generateLetter(lastInput, results) : ''),
     [lastInput, results]
   );
+  const einwendungsfristEnd = useMemo(() => {
+    if (!lastInput?.receivedDate) return undefined;
+    const received = parseDate(lastInput.receivedDate);
+    if (!received) return undefined;
+    return addMonths(received, 12).toLocaleDateString('de-DE', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+    });
+  }, [lastInput]);
 
   return (
     <Layout>
@@ -250,6 +311,15 @@ function App() {
             onRemoveCustom={handleRemoveCustom}
             errors={errors}
           />
+          {positions.some(p => p.enabled && (p.category === 'Heizkosten' || p.category === 'Warmwasser')) && (
+            <HeatingDetailsForm
+              heatingShare={heatingShare}
+              co2Split={co2Split}
+              onHeatingShareChange={setHeatingShare}
+              onCo2SplitChange={setCo2Split}
+              errors={errors}
+            />
+          )}
           <button
             onClick={handleSubmit}
             className="w-full bg-[#0d7a4f] text-white py-4 rounded-2xl font-heading font-bold text-lg hover:bg-[#0a6943] active:scale-[0.98] transition-all duration-200 cursor-pointer shadow-lg shadow-[#0d7a4f]/20"
@@ -276,6 +346,7 @@ function App() {
             results={results}
             summary={summary}
             billingPeriodMonths={billingMonths}
+            einwendungsfristEnd={einwendungsfristEnd}
             unlocked={unlocked}
             letterText={letterText}
             onBeforeRedirect={() => savePendingCheck(makeSnapshot())}

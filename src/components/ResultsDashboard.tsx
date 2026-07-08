@@ -11,6 +11,8 @@ type Props = {
   results: CheckResult[];
   summary: ResultSummary;
   billingPeriodMonths: number;
+  /** Formatted end date of the tenant's 12-month objection window (§556 Abs. 3 S. 5 BGB), if known */
+  einwendungsfristEnd?: string;
   unlocked: boolean;
   letterText: string;
   onBeforeRedirect: () => void;
@@ -78,7 +80,7 @@ function LockedFindingRow({ result }: { result: CheckResult }) {
 }
 
 export function ResultsDashboard({
-  results, summary, billingPeriodMonths, unlocked, letterText, onBeforeRedirect, onReset,
+  results, summary, billingPeriodMonths, einwendungsfristEnd, unlocked, letterText, onBeforeRedirect, onReset,
 }: Props) {
   const positionResults = results.filter(r => !r.category.startsWith('_') && r.ruleId !== 'missing_category');
   const formalResults = results.filter(r => r.category.startsWith('_') && r.category !== '_total');
@@ -100,6 +102,12 @@ export function ResultsDashboard({
       {billingPeriodMonths < 12 && (
         <div className="bg-white border border-[#ddd9cd] rounded-xl p-4 mb-5 text-sm text-[#52514c] font-body">
           {de.results.annualizedNote.replace('{months}', String(billingPeriodMonths))}
+        </div>
+      )}
+
+      {einwendungsfristEnd && (
+        <div className="bg-[#0d7a4f]/5 border border-[#0d7a4f]/20 rounded-xl p-4 mb-5 text-sm text-[#0d7a4f] font-body">
+          {de.results.einwendungsfrist.replace('{date}', einwendungsfristEnd)}
         </div>
       )}
 

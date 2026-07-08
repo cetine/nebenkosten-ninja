@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nebenkosten-ninja.vercel.app/sitemap.xml

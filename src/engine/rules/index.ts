@@ -7,6 +7,8 @@ import { missingCategoriesCheck } from './missingCategories';
 import { sonstigeCheck } from './sonstigeCheck';
 import { deadlineCheck } from './deadlineCheck';
 import { kabelCheck } from './kabelCheck';
+import { heizkostenCheck } from './heizkostenCheck';
+import { co2Check } from './co2Check';
 
 export const ALL_RULES: Rule[] = [
   perSqmCheck,
@@ -17,4 +19,6 @@ export const ALL_RULES: Rule[] = [
   sonstigeCheck,
   deadlineCheck,
   kabelCheck,
+  heizkostenCheck,
+  co2Check,
 ];

@@ -1,9 +1,7 @@
 import Stripe from 'stripe';
+import { PRICE_EUR_CENTS, PRODUCT_NAME, PRODUCT_DESCRIPTION } from './pricing.js';
 
-export const PRICE_EUR_CENTS = 500;
-export const PRODUCT_NAME = 'Nebenkosten-Ninja Komplett-Report';
-export const PRODUCT_DESCRIPTION =
-  'Vollständiger Prüfbericht Ihrer Nebenkostenabrechnung inkl. Widerspruchsbrief';
+export { PRICE_EUR_CENTS, PRODUCT_NAME, PRODUCT_DESCRIPTION };
 
 export type CheckoutResult = { url: string; demo: boolean };
 export type VerifyResult = { paid: boolean; demo: boolean };
@@ -15,7 +13,7 @@ function getStripe(): Stripe | null {
 }
 
 /**
- * Creates a Stripe Checkout session for the one-time 5 € unlock.
+ * Creates a Stripe Checkout session for the one-time unlock (PRICE_EUR_CENTS).
  * Without STRIPE_SECRET_KEY (local dev / demo) it short-circuits to the
  * success URL with a demo session id, so the whole flow stays testable.
  */

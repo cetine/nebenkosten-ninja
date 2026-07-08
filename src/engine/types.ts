@@ -29,6 +29,10 @@ export type UserInput = {
   receivedDate?: string;
   /** Nachzahlung demanded by the landlord in EUR, optional — quantifies deadline finding */
   nachzahlungEur?: number;
+  /** Share of heating/hot-water costs billed by consumption in %, optional — enables HeizkostenV §7 check */
+  heatingConsumptionSharePercent?: number;
+  /** Whether the statement shows the CO₂ cost split (CO2KostAufG), optional */
+  co2SplitShown?: 'yes' | 'no' | 'unknown';
 };
 
 export type CheckStatus = 'ok' | 'warning' | 'alert';

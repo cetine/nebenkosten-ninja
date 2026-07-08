@@ -8,6 +8,8 @@ export type FormSnapshot = {
   billingEnd: string;
   receivedDate: string;
   nachzahlung: string;
+  heatingShare?: string;
+  co2Split?: 'yes' | 'no' | 'unknown' | '';
   positions: Array<{
     id: string;
     category: string;

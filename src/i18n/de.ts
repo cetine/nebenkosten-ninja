@@ -1,3 +1,5 @@
+import { PRICE_LABEL } from '../../api/_lib/pricing';
+
 export const de = {
   app: {
     title: 'Nebenkosten-Ninja',
@@ -15,6 +17,16 @@ export const de = {
     receivedDate: 'Abrechnung erhalten am (optional)',
     receivedDateHint: 'Wichtig für die 12-Monats-Frist nach §556 BGB',
     nachzahlung: 'Geforderte Nachzahlung in € (optional)',
+    heatingDetailsTitle: 'Heizkosten-Details (optional)',
+    heatingDetailsHint: 'Beides steht in der Heizkostenabrechnung – lohnt sich: Verstöße geben bis zu 15 % Kürzungsrecht.',
+    heatingShare: 'Verbrauchsabhängiger Anteil der Heizkosten (%)',
+    heatingShareHint: 'Vorgeschrieben sind 50–70 % (HeizkostenV §7)',
+    co2Question: 'Weist die Abrechnung eine CO₂-Kostenaufteilung aus?',
+    co2Options: {
+      yes: 'Ja',
+      no: 'Nein',
+      unknown: 'Weiß nicht',
+    },
     positionsTitle: 'Kostenpositionen',
     amount: 'Betrag (EUR)',
     allocationKey: 'Umlageschlüssel',
@@ -39,6 +51,7 @@ export const de = {
     billingEndRequired: 'Das Enddatum muss nach dem Startdatum liegen.',
     receivedDateInvalid: 'Bitte geben Sie ein gültiges Datum ein.',
     nachzahlungInvalid: 'Bitte geben Sie einen gültigen Betrag ein.',
+    heatingShareInvalid: 'Bitte geben Sie einen Wert zwischen 0 und 100 % ein.',
     amountRequired: 'Bitte geben Sie einen gültigen Betrag ein.',
     positionsRequired: 'Bitte geben Sie mindestens eine Kostenposition ein.',
     customLabelRequired: 'Bitte geben Sie eine Bezeichnung ein.',
@@ -50,6 +63,7 @@ export const de = {
     nationalAverage: 'Bundesdurchschnitt',
     yourValue: 'Ihr Wert',
     annualizedNote: 'Werte normalisiert auf Monatsbasis (Ihr Abrechnungszeitraum: {months} Monate).',
+    einwendungsfrist: 'Gut zu wissen: Einwendungen gegen diese Abrechnung sind bis zum {date} möglich – danach sind sie ausgeschlossen (§556 Abs. 3 S. 5–6 BGB).',
     statusOk: 'Im normalen Bereich',
     statusWarning: 'Überdurchschnittlich',
     statusAlert: 'Deutlich überdurchschnittlich',
@@ -66,7 +80,7 @@ export const de = {
   paywall: {
     title: 'Komplett-Report freischalten',
     subtitle: 'Alle Befunde im Detail, das Einsparpotenzial pro Position und ein fertiger Widerspruchsbrief.',
-    price: '5 €',
+    price: PRICE_LABEL,
     priceNote: 'Einmalig. Kein Abo, keine Registrierung.',
     bullets: [
       'Jeder Befund mit Erklärung und Rechtsgrundlage',
@@ -80,7 +94,7 @@ export const de = {
       { name: 'Anwaltliche Prüfung', price: 'ab 200 €' },
       { name: 'Online-Anwaltscheck', price: '64–94 €' },
     ],
-    anchorSelf: { name: 'Nebenkosten-Ninja Komplett-Report', price: '5 € einmalig' },
+    anchorSelf: { name: 'Nebenkosten-Ninja Komplett-Report', price: `${PRICE_LABEL} einmalig` },
     cta: 'Report freischalten',
     processing: 'Weiterleitung zu Stripe …',
     securePayment: 'Sichere Zahlung über Stripe',
@@ -100,11 +114,11 @@ export const de = {
     heroKicker: 'Kostenloser Sofort-Check nach §2 BetrKV und §556 BGB',
     stats: [
       { value: 'Jede 2.', label: 'Abrechnung gilt als fehlerhaft', source: 'Deutscher Mieterbund' },
-      { value: '2,88 €/m²', label: 'Betriebskosten monatlich möglich – die „zweite Miete“', source: 'Betriebskostenspiegel' },
+      { value: '3,68 €/m²', label: 'Betriebskosten monatlich möglich – die „zweite Miete“', source: 'Betriebskostenspiegel 2024' },
       { value: '12 Monate', label: 'Abrechnungsfrist – danach sind Nachforderungen unwirksam', source: '§556 Abs. 3 BGB' },
     ],
     checksTitle: 'Worauf wir prüfen',
-    checksIntro: 'Acht automatisierte Prüfungen, jede mit klarer Rechtsgrundlage. Keine Magie – nachvollziehbare Regeln.',
+    checksIntro: 'Zehn automatisierte Prüfungen, jede mit klarer Rechtsgrundlage. Keine Magie – nachvollziehbare Regeln.',
     checks: [
       { title: 'Kostenhöhe je Position', text: 'Jede Position wird in €/m²/Monat gegen den Betriebskostenspiegel des Deutschen Mieterbunds verglichen.', ref: 'Betriebskostenspiegel DMB' },
       { title: 'Umlagefähigkeit', text: 'Verwaltungskosten, Reparaturen, Instandhaltung oder Bankgebühren dürfen nicht auf Mieter umgelegt werden.', ref: '§2 BetrKV' },
@@ -112,12 +126,14 @@ export const de = {
       { title: 'Kabel-TV-Gebühren', text: 'Seit dem 01.07.2024 dürfen Kabelanschlusskosten nicht mehr über die Nebenkosten abgerechnet werden.', ref: 'TKG-Novelle' },
       { title: 'Abrechnungszeitraum', text: 'Der Zeitraum darf höchstens 12 Monate umfassen – längere Zeiträume machen die Abrechnung formell angreifbar.', ref: '§556 Abs. 3 BGB' },
       { title: 'Sonstige Betriebskosten', text: 'Diese Sammelposition ist nur umlagefähig, wenn sie im Mietvertrag konkret vereinbart wurde.', ref: '§2 Nr. 17 BetrKV' },
+      { title: 'Heizkosten-Verteilung', text: '50–70 % der Heizkosten müssen verbrauchsabhängig abgerechnet werden – sonst haben Mieter in der Regel ein Kürzungsrecht von 15 %.', ref: 'HeizkostenV §7, §12' },
+      { title: 'CO₂-Kostenaufteilung', text: 'Seit 2023 muss die Heizkostenabrechnung die CO₂-Kosten zwischen Vermieter und Mieter aufteilen – das Stufenmodell entlastet Mieter um bis zu 95 %.', ref: 'CO2KostAufG' },
     ],
     howTitle: 'So funktioniert es',
     steps: [
       { title: 'Hochladen oder eingeben', text: 'Laden Sie die Abrechnung als PDF hoch oder tragen Sie die Positionen ein. Die Analyse läuft vollständig in Ihrem Browser – nichts wird an Server übertragen.' },
       { title: 'Sofort-Ergebnis lesen', text: 'Sie sehen kostenlos Ihren Ninja-Score, die Zahl der Auffälligkeiten, die strittige Gesamtsumme – und Ihren größten Befund komplett im Detail.' },
-      { title: 'Widerspruch einlegen', text: 'Der Komplett-Report (5 € einmalig) enthält alle Befunde mit Rechtsgrundlage und einen fertigen Widerspruchsbrief für Ihren Vermieter.' },
+      { title: 'Widerspruch einlegen', text: `Der Komplett-Report (${PRICE_LABEL} einmalig) enthält alle Befunde mit Rechtsgrundlage und einen fertigen Widerspruchsbrief für Ihren Vermieter.` },
     ],
     pricingTitle: 'Transparente Preise',
     freeTier: {
@@ -127,7 +143,7 @@ export const de = {
     },
     paidTier: {
       name: 'Komplett-Report',
-      price: '5 €',
+      price: PRICE_LABEL,
       badge: 'Einmalig',
       bullets: ['Alles aus dem Schnell-Check', 'Jeder Befund mit Erklärung und Paragraf', 'Strittiger Betrag pro Position', 'Fertiger Widerspruchsbrief', 'Belegeinsicht-Anleitung (§259 BGB)'],
     },
@@ -146,12 +162,12 @@ export const de = {
         a: 'Nein. Nebenkosten-Ninja ist eine automatisierte Plausibilitätsprüfung und ersetzt keine Rechtsberatung. Für verbindliche Auskünfte wenden Sie sich an einen Mieterverein oder eine Anwältin – der Report ist dafür eine gut vorbereitete Grundlage.',
       },
       {
-        q: 'Was bekomme ich für 5 €?',
+        q: `Was bekomme ich für ${PRICE_LABEL}?`,
         a: 'Den vollständigen Bericht: jede Auffälligkeit mit Erklärung und Rechtsgrundlage, den strittigen Betrag pro Position sowie einen fertigen Widerspruchsbrief, den Sie nur noch ausfüllen und abschicken müssen. Zum Vergleich: Eine Mieterverein-Mitgliedschaft kostet 62–99 € im Jahr, eine anwaltliche Prüfung ab 200 €.',
       },
       {
         q: 'Lohnt sich das?',
-        a: 'Laut Deutschem Mieterbund ist etwa jede zweite Abrechnung fehlerhaft; strittige Posten von 100–300 € sind typisch. Der Komplett-Report kostet 5 € – einmalig, ohne Abo.',
+        a: `Laut Deutschem Mieterbund ist etwa jede zweite Abrechnung fehlerhaft; strittige Posten von 100–300 € sind typisch. Der Komplett-Report kostet ${PRICE_LABEL} – einmalig, ohne Abo.`,
       },
       {
         q: 'Kann ich mein Geld zurückbekommen?',
@@ -178,6 +194,10 @@ export const de = {
     missingCategoryDetails: 'Diese Kostenart ist üblich und fehlt möglicherweise. Prüfen Sie, ob sie separat abgerechnet wird.',
     sonstigeWarning: '„Sonstige Betriebskosten“ erfordern eine vertragliche Vereinbarung.',
     sonstigeWarningDetails: 'Prüfen Sie, ob „Sonstige Betriebskosten“ in Ihrem Mietvertrag konkret benannt sind. Ohne vertragliche Vereinbarung sind diese Kosten nicht umlagefähig.',
+    heizkostenShare: 'Nur {share} % der Heizkosten sind verbrauchsabhängig abgerechnet – vorgeschrieben sind 50–70 %.',
+    heizkostenShareDetails: 'Nach §7 HeizkostenV müssen 50–70 % der Heiz- und Warmwasserkosten nach Verbrauch abgerechnet werden. Bei einem Verstoß haben Mieter in der Regel ein Kürzungsrecht von 15 % auf ihren Kostenanteil (§12 HeizkostenV). Ausnahmen gelten z. B. für Zweifamilienhäuser mit vermieterbewohnter Wohnung.',
+    co2Missing: 'Die Abrechnung weist keine CO₂-Kostenaufteilung aus.',
+    co2MissingDetails: 'Seit dem 01.01.2023 müssen die CO₂-Kosten der Heizung nach dem 10-Stufenmodell des CO2KostAufG zwischen Vermieter und Mieter aufgeteilt werden – je schlechter der energetische Zustand des Gebäudes, desto höher der Vermieteranteil (bis 95 %). Fehlt die Aufteilung, können Mieter eine korrigierte Abrechnung verlangen.',
     aboveAverage: '„{category}“ liegt {percent} % über dem Bundesdurchschnitt.',
     aboveAverageDetails: 'Der Bundesdurchschnitt liegt bei {avg} EUR/m²/Monat. Ihr Wert: {actual} EUR/m²/Monat. Fordern Sie Belegeinsicht, um die Kosten zu prüfen.',
     withinRange: '„{category}“ liegt im normalen Bereich.',

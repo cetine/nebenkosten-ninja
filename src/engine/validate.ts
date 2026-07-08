@@ -41,6 +41,13 @@ export function validateInput(input: UserInput): ValidationError[] {
     errors.push({ field: 'nachzahlungEur', message: de.validation.nachzahlungInvalid });
   }
 
+  if (
+    input.heatingConsumptionSharePercent !== undefined
+    && (input.heatingConsumptionSharePercent < 0 || input.heatingConsumptionSharePercent > 100)
+  ) {
+    errors.push({ field: 'heatingConsumptionSharePercent', message: de.validation.heatingShareInvalid });
+  }
+
   if (input.positions.length === 0) {
     errors.push({ field: 'positions', message: de.validation.positionsRequired });
   }
