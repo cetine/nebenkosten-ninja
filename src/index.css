@@ -1,45 +1,81 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-heading: 'Fraunces', Georgia, serif;
-  --font-body: 'Instrument Sans', system-ui, sans-serif;
+  --font-heading: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Ground & ink — cool neutrals with a faint green bias (chosen, not defaulted) */
+  --color-paper: #f4f6f4;
+  --color-surface: #ffffff;
+  --color-ink: #14181a;
+  --color-ink-soft: #565d61;
+  --color-ink-faint: #878e91;
+  --color-line: #e4e8e5;
+  --color-line-strong: #d3d9d4;
+
+  /* Brand — deep emerald ("hol dir dein Geld zurück") */
+  --color-green: #0c7a46;
+  --color-green-deep: #06452a;
+  --color-mint: #35d183;
+
+  /* Signature dark section — night-green */
+  --color-night: #0e1512;
+  --color-night-soft: #17211c;
+  --color-night-line: #24322b;
+
+  /* Semantic — refined, not traffic-light */
+  --color-ok: #1f9d57;
+  --color-warn: #b8791c;
+  --color-alert: #cf4b52;
 }
+
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   font-family: var(--font-body);
-  background-color: #faf9f6;
-  color: #1d1d1f;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-feature-settings: "ss01", "cv01";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
+  letter-spacing: -0.02em;
 }
 
-@keyframes gauge-fill {
-  from { stroke-dashoffset: 283; }
+/* Mono eyebrow/label helper */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
+
+::selection { background: var(--color-mint); color: var(--color-green-deep); }
 
 @keyframes fadeSlideIn {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes slideIn {
-  from { opacity: 0; transform: translateY(12px); }
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes score-pop {
-  0% { transform: scale(0.6); opacity: 0; }
-  70% { transform: scale(1.06); }
-  100% { transform: scale(1); opacity: 1; }
+@keyframes barGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
-@keyframes ring-draw {
-  from { stroke-dashoffset: 339; }
+@keyframes countPop {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {

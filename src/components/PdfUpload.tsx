@@ -52,23 +52,23 @@ export function PdfUpload({ onExtracted }: Props) {
         }}
         className={`w-full cursor-pointer rounded-3xl border-2 border-dashed p-8 sm:p-10 text-center transition-all duration-200 ${
           dragOver
-            ? 'border-[#0d7a4f] bg-[#0d7a4f]/5 scale-[1.01]'
-            : 'border-[#ddd9cd] bg-[#f1efe9] hover:border-[#75736c]'
+            ? 'border-[#0c7a46] bg-[#0c7a46]/5 scale-[1.01]'
+            : 'border-[#e4e8e5] bg-[#eef1ef] hover:border-[#7c8387]'
         }`}
         aria-label={de.form.pdfUpload}
       >
         <div className="flex flex-col items-center gap-2.5">
           {state.kind === 'processing' ? (
-            <Loader2 size={26} className="text-[#0d7a4f] animate-spin" />
+            <Loader2 size={26} className="text-[#0c7a46] animate-spin" />
           ) : (
-            <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-[#0d7a4f]/10 text-[#0d7a4f]">
+            <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-[#0c7a46]/10 text-[#0c7a46]">
               <FileUp size={22} />
             </div>
           )}
-          <p className="font-heading font-semibold text-[#1d1d1f] text-sm">
+          <p className="font-heading font-semibold text-[#14181a] text-sm">
             {state.kind === 'processing' ? de.form.pdfUploadProcessing : de.form.pdfUpload}
           </p>
-          <p className="text-xs text-[#75736c] font-body max-w-sm">{de.form.pdfUploadHint}</p>
+          <p className="text-xs text-[#7c8387] font-body max-w-sm">{de.form.pdfUploadHint}</p>
         </div>
       </button>
       <input
@@ -80,14 +80,14 @@ export function PdfUpload({ onExtracted }: Props) {
       />
 
       {state.kind === 'success' && (
-        <div className="mt-3 flex items-start gap-2 rounded-2xl bg-[#2e9e5b]/8 border border-[#2e9e5b]/25 p-4 text-sm text-[#1d1d1f] font-body animate-[fadeSlideIn_0.2s_ease-out]">
-          <CheckCircle2 size={16} className="text-[#2e9e5b] mt-0.5 flex-shrink-0" />
+        <div className="mt-3 flex items-start gap-2 rounded-2xl bg-[#1f9d57]/8 border border-[#1f9d57]/25 p-4 text-sm text-[#14181a] font-body animate-[fadeSlideIn_0.2s_ease-out]">
+          <CheckCircle2 size={16} className="text-[#1f9d57] mt-0.5 flex-shrink-0" />
           {de.form.pdfUploadSuccess.replace('{count}', String(state.count))}
         </div>
       )}
       {state.kind === 'error' && (
-        <div className="mt-3 flex items-start gap-2 rounded-2xl bg-[#d98b1f]/8 border border-[#d98b1f]/25 p-4 text-sm text-[#1d1d1f] font-body animate-[fadeSlideIn_0.2s_ease-out]">
-          <AlertTriangle size={16} className="text-[#d98b1f] mt-0.5 flex-shrink-0" />
+        <div className="mt-3 flex items-start gap-2 rounded-2xl bg-[#b8791c]/8 border border-[#b8791c]/25 p-4 text-sm text-[#14181a] font-body animate-[fadeSlideIn_0.2s_ease-out]">
+          <AlertTriangle size={16} className="text-[#b8791c] mt-0.5 flex-shrink-0" />
           {state.message}
         </div>
       )}

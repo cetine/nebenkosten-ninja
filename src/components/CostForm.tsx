@@ -26,7 +26,7 @@ function fieldError(errors: ValidationError[], field: string) {
   return errors.find(e => e.field === field)?.message;
 }
 
-const inputClass = "w-full bg-white border border-[#ddd9cd] rounded-xl px-4 py-3 text-sm font-body text-[#1d1d1f] placeholder:text-[#75736c] focus:outline-none focus:ring-2 focus:ring-[#0d7a4f]/30 focus:border-[#0d7a4f] transition-all duration-150";
+const inputClass = "w-full bg-white border border-[#e4e8e5] rounded-xl px-4 py-3 text-sm font-body text-[#14181a] placeholder:text-[#7c8387] focus:outline-none focus:ring-2 focus:ring-[#0c7a46]/30 focus:border-[#0c7a46] transition-all duration-150";
 
 export function CostForm({
   positions, onToggle, onAmountChange, onCustomLabelChange, onAddCustom, onRemoveCustom, errors,
@@ -35,11 +35,11 @@ export function CostForm({
   const customPositions = positions.filter(p => p.category === '_custom');
 
   return (
-    <div className="bg-[#f1efe9] rounded-3xl p-8 sm:p-10 mb-6">
-      <h3 className="font-heading text-lg font-semibold text-[#1d1d1f] mb-1.5">
+    <div className="bg-[#eef1ef] rounded-3xl p-8 sm:p-10 mb-6">
+      <h3 className="font-heading text-lg font-semibold text-[#14181a] mb-1.5">
         {de.form.positionsTitle}
       </h3>
-      <p className="text-sm text-[#75736c] font-body mb-5">
+      <p className="text-sm text-[#7c8387] font-body mb-5">
         Waehlen Sie die Positionen aus Ihrer Abrechnung
       </p>
 
@@ -57,24 +57,24 @@ export function CostForm({
                 onClick={() => onToggle(pos.id)}
                 className={`cursor-pointer flex flex-col items-center gap-1.5 p-4 rounded-2xl border transition-all duration-200 text-center min-h-[110px] justify-center ${
                   pos.enabled
-                    ? 'border-[#0d7a4f] bg-[#0d7a4f]/5 shadow-sm scale-[1.02]'
-                    : 'border-[#ddd9cd] bg-white hover:border-[#75736c] hover:shadow-sm'
+                    ? 'border-[#0c7a46] bg-[#0c7a46]/5 shadow-sm scale-[1.02]'
+                    : 'border-[#e4e8e5] bg-white hover:border-[#7c8387] hover:shadow-sm'
                 }`}
               >
                 <CategoryIcon
                   category={pos.category}
                   size={22}
                   strokeWidth={1.8}
-                  className={pos.enabled ? 'text-[#0d7a4f]' : 'text-[#75736c]'}
+                  className={pos.enabled ? 'text-[#0c7a46]' : 'text-[#7c8387]'}
                   aria-hidden="true"
                 />
                 <span className={`text-xs font-body font-medium leading-tight mt-1 ${
-                  pos.enabled ? 'text-[#0d7a4f]' : 'text-[#1d1d1f]'
+                  pos.enabled ? 'text-[#0c7a46]' : 'text-[#14181a]'
                 }`}>
                   {pos.category}
                 </span>
                 {benchmark?.legalRef && (
-                  <span className="text-[10px] text-[#75736c] leading-tight">{benchmark.legalRef}</span>
+                  <span className="text-[10px] text-[#7c8387] leading-tight">{benchmark.legalRef}</span>
                 )}
               </button>
               {pos.enabled && (
@@ -90,7 +90,7 @@ export function CostForm({
                       aria-label={`${pos.category} ${de.form.amount}`}
                       className={inputClass}
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#75736c] pointer-events-none font-body">EUR</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#7c8387] pointer-events-none font-body">EUR</span>
                   </div>
                   {fieldError(errors, `position.${pos.id}.amount`) && (
                     <p className="text-red-600 text-xs mt-1 font-body">{fieldError(errors, `position.${pos.id}.amount`)}</p>
@@ -104,10 +104,10 @@ export function CostForm({
 
       {/* Custom positions */}
       {customPositions.length > 0 && (
-        <div className="mt-6 pt-5 border-t border-[#ddd9cd]/40 space-y-3">
-          <p className="text-xs text-[#75736c] font-body font-medium uppercase tracking-wider mb-3">Weitere Positionen</p>
+        <div className="mt-6 pt-5 border-t border-[#e4e8e5]/40 space-y-3">
+          <p className="text-xs text-[#7c8387] font-body font-medium uppercase tracking-wider mb-3">Weitere Positionen</p>
           {customPositions.map((pos) => (
-            <div key={pos.id} className="group flex items-start gap-2 bg-white rounded-2xl p-4 border border-[#ddd9cd]">
+            <div key={pos.id} className="group flex items-start gap-2 bg-white rounded-2xl p-4 border border-[#e4e8e5]">
               <div className="flex-1 grid grid-cols-2 gap-2">
                 <input type="text" placeholder={de.form.customLabel} value={pos.customLabel}
                   onChange={e => onCustomLabelChange(pos.id, e.target.value)}
@@ -117,11 +117,11 @@ export function CostForm({
                     value={pos.amount} onChange={e => onAmountChange(pos.id, e.target.value)}
                     aria-label={`${pos.customLabel || 'Andere Position'} ${de.form.amount}`}
                     className={inputClass} />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#75736c] pointer-events-none font-body">EUR</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#7c8387] pointer-events-none font-body">EUR</span>
                 </div>
               </div>
               <button type="button" onClick={() => onRemoveCustom(pos.id)}
-                className="mt-2 text-[#ddd9cd] hover:text-[#c23b4b] transition-colors cursor-pointer" aria-label="Entfernen">
+                className="mt-2 text-[#e4e8e5] hover:text-[#cf4b52] transition-colors cursor-pointer" aria-label="Entfernen">
                 <X size={16} />
               </button>
               {fieldError(errors, `position.${pos.id}.amount`) && (
@@ -133,7 +133,7 @@ export function CostForm({
       )}
 
       <button type="button" onClick={onAddCustom}
-        className="mt-5 flex items-center gap-1.5 text-sm text-[#0d7a4f] hover:text-[#0a6943] font-heading font-semibold cursor-pointer transition-colors">
+        className="mt-5 flex items-center gap-1.5 text-sm text-[#0c7a46] hover:text-[#06452a] font-heading font-semibold cursor-pointer transition-colors">
         <Plus size={15} />
         {de.form.addCustomPosition}
       </button>

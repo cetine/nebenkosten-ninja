@@ -4,17 +4,17 @@ import { de } from '../i18n/de';
 function LogoMark() {
   return (
     <svg viewBox="0 0 32 32" className="w-9 h-9" aria-hidden="true">
-      <rect width="32" height="32" rx="7" fill="#1d1d1f" />
-      <text x="16" y="22.5" textAnchor="middle" fontSize="17" fontWeight="600" fill="#faf9f6" fontFamily="Georgia, serif">§</text>
-      <line x1="7" y1="26" x2="25" y2="6" stroke="#2eb872" strokeWidth="2.4" strokeLinecap="round" />
+      <rect width="32" height="32" rx="7" fill="#14181a" />
+      <text x="16" y="22.5" textAnchor="middle" fontSize="17" fontWeight="600" fill="#f4f6f4" fontFamily="Georgia, serif">§</text>
+      <line x1="7" y1="26" x2="25" y2="6" stroke="#35d183" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   );
 }
 
 function LegalSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="text-xs text-[#75736c] font-body">
-      <summary className="cursor-pointer hover:text-[#1d1d1f] transition-colors inline-block font-medium">{title}</summary>
+    <details className="text-xs text-[#7c8387] font-body">
+      <summary className="cursor-pointer hover:text-[#14181a] transition-colors inline-block font-medium">{title}</summary>
       <div className="mt-2 max-w-xl text-left leading-relaxed">{children}</div>
     </details>
   );
@@ -22,15 +22,15 @@ function LegalSection({ title, children }: { title: string; children: React.Reac
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#faf9f6] flex flex-col">
-      <header className="bg-[#faf9f6]/95 backdrop-blur border-b border-[#ddd9cd] py-3.5 px-6 sticky top-0 z-30">
+    <div className="min-h-screen bg-[#f4f6f4] flex flex-col">
+      <header className="bg-[#f4f6f4]/95 backdrop-blur border-b border-[#e4e8e5] py-3.5 px-6 sticky top-0 z-30">
         <div className="max-w-5xl mx-auto flex items-center gap-3">
           <LogoMark />
           <div>
-            <h1 className="text-lg font-heading font-semibold text-[#1d1d1f] leading-tight tracking-tight">
+            <h1 className="text-lg font-heading font-semibold text-[#14181a] leading-tight tracking-tight">
               {de.app.title}
             </h1>
-            <p className="text-xs text-[#75736c] font-body leading-tight">
+            <p className="text-xs text-[#7c8387] font-body leading-tight">
               {de.app.subtitle}
             </p>
           </div>
@@ -43,30 +43,30 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </main>
 
-      <footer className="border-t border-[#ddd9cd] py-10 px-6 bg-[#f1efe9]">
+      <footer className="border-t border-[#e4e8e5] py-10 px-6 bg-[#eef1ef]">
         <div className="max-w-5xl mx-auto">
           <div className="grid sm:grid-cols-[1.2fr_1fr_1fr_1fr] gap-8 mb-8">
             <div>
               <div className="flex items-center gap-2.5 mb-3">
                 <LogoMark />
-                <span className="font-heading font-semibold text-[#1d1d1f]">{de.app.title}</span>
+                <span className="font-heading font-semibold text-[#14181a]">{de.app.title}</span>
               </div>
-              <p className="text-xs text-[#75736c] font-body leading-relaxed max-w-xs">
+              <p className="text-xs text-[#7c8387] font-body leading-relaxed max-w-xs">
                 {de.app.disclaimer}
               </p>
             </div>
-            <nav className="text-xs text-[#75736c] font-body leading-relaxed" aria-label="Ratgeber">
-              <p className="font-semibold text-[#1d1d1f] mb-2">Ratgeber</p>
+            <nav className="text-xs text-[#7c8387] font-body leading-relaxed" aria-label="Ratgeber">
+              <p className="font-semibold text-[#14181a] mb-2">Ratgeber</p>
               <ul className="space-y-1.5">
-                <li><a className="hover:text-[#1d1d1f] transition-colors" href="/ratgeber/nebenkostenabrechnung-pruefen">Abrechnung prüfen: Anleitung</a></li>
-                <li><a className="hover:text-[#1d1d1f] transition-colors" href="/ratgeber/nebenkostenabrechnung-frist">Fristen (§556 BGB)</a></li>
-                <li><a className="hover:text-[#1d1d1f] transition-colors" href="/ratgeber/nicht-umlagefaehige-nebenkosten">Nicht umlagefähige Kosten</a></li>
-                <li><a className="hover:text-[#1d1d1f] transition-colors" href="/ratgeber/nebenkosten-pro-qm">Nebenkosten pro m² (2024)</a></li>
-                <li><a className="hover:text-[#1d1d1f] transition-colors" href="/ratgeber/widerspruch-nebenkostenabrechnung">Widerspruch einlegen</a></li>
+                <li><a className="hover:text-[#14181a] transition-colors" href="/ratgeber/nebenkostenabrechnung-pruefen">Abrechnung prüfen: Anleitung</a></li>
+                <li><a className="hover:text-[#14181a] transition-colors" href="/ratgeber/nebenkostenabrechnung-frist">Fristen (§556 BGB)</a></li>
+                <li><a className="hover:text-[#14181a] transition-colors" href="/ratgeber/nicht-umlagefaehige-nebenkosten">Nicht umlagefähige Kosten</a></li>
+                <li><a className="hover:text-[#14181a] transition-colors" href="/ratgeber/nebenkosten-pro-qm">Nebenkosten pro m² (2024)</a></li>
+                <li><a className="hover:text-[#14181a] transition-colors" href="/ratgeber/widerspruch-nebenkostenabrechnung">Widerspruch einlegen</a></li>
               </ul>
             </nav>
-            <div className="text-xs text-[#75736c] font-body leading-relaxed">
-              <p className="font-semibold text-[#1d1d1f] mb-2">Datengrundlage</p>
+            <div className="text-xs text-[#7c8387] font-body leading-relaxed">
+              <p className="font-semibold text-[#14181a] mb-2">Datengrundlage</p>
               <p>
                 Betriebskostenspiegel des Deutschen Mieterbunds (DMB) ·
                 Betriebskostenverordnung (BetrKV) · §§ 556, 259 BGB ·
@@ -89,7 +89,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   Enver Cetin (Anschrift wie oben)<br /><br />
                   <strong>EU-Streitschlichtung</strong><br />
                   Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit:{' '}
-                  <a className="underline hover:text-[#1d1d1f]" href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noopener noreferrer">
+                  <a className="underline hover:text-[#14181a]" href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noopener noreferrer">
                     ec.europa.eu/consumers/odr
                   </a>. Unsere E-Mail-Adresse finden Sie oben.<br /><br />
                   <strong>Verbraucherstreitbeilegung</strong><br />
@@ -111,7 +111,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   Beim Kauf des Komplett-Reports verarbeitet Stripe Payments Europe, Ltd. Ihre Zahlungsdaten
                   (u. a. Name, Zahlungsmittel, Transaktionsdaten) zur Vertragserfüllung (Art. 6 Abs. 1 lit. b
                   DSGVO). Es gilt die Datenschutzerklärung von Stripe:{' '}
-                  <a className="underline hover:text-[#1d1d1f]" href="https://stripe.com/de/privacy" target="_blank" rel="noopener noreferrer">
+                  <a className="underline hover:text-[#14181a]" href="https://stripe.com/de/privacy" target="_blank" rel="noopener noreferrer">
                     stripe.com/de/privacy
                   </a>.<br /><br />
                   <strong>Reichweitenmessung</strong><br />
@@ -178,7 +178,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </LegalSection>
             </div>
           </div>
-          <p className="text-xs text-[#75736c] font-body border-t border-[#ddd9cd] pt-5">
+          <p className="text-xs text-[#7c8387] font-body border-t border-[#e4e8e5] pt-5">
             Analyse läuft im Browser · Keine Rechtsberatung · Schnell-Check kostenlos · 14 Tage Geld-zurück
           </p>
         </div>
