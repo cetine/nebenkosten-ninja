@@ -102,6 +102,9 @@ export const de = {
     unlocked: 'Komplett-Report freigeschaltet',
     verifying: 'Zahlung wird geprüft …',
     error: 'Die Zahlung konnte nicht bestätigt werden. Bitte versuchen Sie es erneut oder schreiben Sie uns.',
+    promoToggle: 'Gutscheincode?',
+    promoPlaceholder: 'Code eingeben',
+    promoInvalid: 'Dieser Gutscheincode ist ungültig.',
   },
   letter: {
     title: 'Ihr Widerspruchsbrief',

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { de } from '../i18n/de';
-import { startCheckout } from '../payment/client';
-import { Check, Loader2, ShieldCheck, Undo2 } from 'lucide-react';
+import { startCheckout, InvalidPromoError } from '../payment/client';
+import { Check, Loader2, ShieldCheck, Undo2, Tag } from 'lucide-react';
 
 type Props = {
   onBeforeRedirect: () => void;
@@ -10,16 +10,18 @@ type Props = {
 export function Paywall({ onBeforeRedirect }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPromo, setShowPromo] = useState(false);
+  const [promoCode, setPromoCode] = useState('');
 
   const handlePay = async () => {
     setBusy(true);
     setError(null);
     try {
       onBeforeRedirect();
-      const url = await startCheckout();
+      const url = await startCheckout(promoCode.trim() || undefined);
       window.location.href = url;
-    } catch {
-      setError(de.paywall.error);
+    } catch (e) {
+      setError(e instanceof InvalidPromoError ? de.paywall.promoInvalid : de.paywall.error);
       setBusy(false);
     }
   };
@@ -51,6 +53,30 @@ export function Paywall({ onBeforeRedirect }: Props) {
             {busy ? de.paywall.processing : `${de.paywall.cta} – ${de.paywall.price}`}
           </button>
           <p className="text-xs text-[#75736c] font-body mt-3">{de.paywall.priceNote}</p>
+
+          {showPromo ? (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <Tag size={13} className="text-[#75736c]" />
+              <input
+                type="text"
+                value={promoCode}
+                onChange={e => { setPromoCode(e.target.value); setError(null); }}
+                placeholder={de.paywall.promoPlaceholder}
+                aria-label={de.paywall.promoToggle}
+                autoCapitalize="characters"
+                className="bg-white border border-[#ddd9cd] rounded-lg px-3 py-2 text-sm font-body text-[#1d1d1f] uppercase placeholder:normal-case placeholder:text-[#a5a294] focus:outline-none focus:ring-2 focus:ring-[#0d7a4f]/30 focus:border-[#0d7a4f] transition-all duration-150 w-40"
+              />
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowPromo(true)}
+              className="mt-4 inline-flex items-center gap-1.5 text-xs text-[#75736c] hover:text-[#0d7a4f] font-body transition-colors cursor-pointer"
+            >
+              <Tag size={12} />
+              {de.paywall.promoToggle}
+            </button>
+          )}
 
           <div className="flex flex-wrap gap-x-5 gap-y-1.5 mt-4 text-xs text-[#75736c] font-body">
             <span className="flex items-center gap-1.5">

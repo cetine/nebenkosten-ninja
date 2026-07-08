@@ -6,6 +6,14 @@ export { PRICE_EUR_CENTS, PRODUCT_NAME, PRODUCT_DESCRIPTION };
 export type CheckoutResult = { url: string; demo: boolean };
 export type VerifyResult = { paid: boolean; demo: boolean };
 
+/** Thrown when the customer entered a promo code that isn't valid/active. */
+export class InvalidPromoError extends Error {
+  constructor() {
+    super('invalid_promo');
+    this.name = 'InvalidPromoError';
+  }
+}
+
 /**
  * Tags every session so it can be told apart from other products on the SAME
  * Stripe account (this account is shared with Vertragsklar). Used for revenue
@@ -34,11 +42,31 @@ function statementDescriptorSuffix(): string | undefined {
 }
 
 /**
- * Creates a Stripe Checkout session for the one-time unlock (PRICE_EUR_CENTS).
- * Without STRIPE_SECRET_KEY (local dev / demo) it short-circuits to the
- * success URL with a demo session id, so the whole flow stays testable.
+ * Looks up an active promotion code by its customer-facing string and returns
+ * its id, or null if the string is empty. Throws InvalidPromoError if a
+ * non-empty code doesn't match an active promotion code.
+ *
+ * We apply promo codes server-side (via `discounts`) rather than Stripe's
+ * `allow_promotion_codes` field: in live mode Stripe refuses to let a manually
+ * entered code reduce the total to exactly 0 €, but a server-applied discount
+ * (100 % founder code → "Complete order") works. See docs/stripe-go-live.md.
  */
-export async function createCheckout(origin: string): Promise<CheckoutResult> {
+async function resolvePromotionCode(stripe: Stripe, code: string | undefined): Promise<string | null> {
+  const trimmed = code?.trim();
+  if (!trimmed) return null;
+  const matches = await stripe.promotionCodes.list({ code: trimmed, active: true, limit: 1 });
+  const promo = matches.data[0];
+  if (!promo) throw new InvalidPromoError();
+  return promo.id;
+}
+
+/**
+ * Creates a Stripe Checkout session for the one-time unlock (PRICE_EUR_CENTS),
+ * optionally applying a promo code (server-side). Without STRIPE_SECRET_KEY
+ * (local dev / demo) it short-circuits to the success URL with a demo session
+ * id, so the whole flow stays testable.
+ */
+export async function createCheckout(origin: string, promoCode?: string): Promise<CheckoutResult> {
   const stripe = getStripe();
 
   if (!stripe) {
@@ -46,6 +74,7 @@ export async function createCheckout(origin: string): Promise<CheckoutResult> {
     return { url: `${origin}/?session_id=${demoId}`, demo: true };
   }
 
+  const promotionCodeId = await resolvePromotionCode(stripe, promoCode);
   const suffix = statementDescriptorSuffix();
 
   const session = await stripe.checkout.sessions.create({
@@ -66,8 +95,10 @@ export async function createCheckout(origin: string): Promise<CheckoutResult> {
     success_url: `${origin}/?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/?canceled=1`,
     locale: 'de',
-    // Show the promo-code field (e.g. a 100 % founder code) in Checkout.
-    allow_promotion_codes: true,
+    // Codes are entered in our own field and applied here server-side. We do
+    // NOT set allow_promotion_codes: Stripe's field rejects 100 % codes in live
+    // mode, and two entry points would confuse users.
+    ...(promotionCodeId ? { discounts: [{ promotion_code: promotionCodeId }] } : {}),
     // Tag the session (shared account → revenue split + verify guard).
     metadata: { product: PRODUCT_TAG },
     payment_intent_data: {

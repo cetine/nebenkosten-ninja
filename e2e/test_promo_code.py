@@ -30,6 +30,10 @@ def check(name: str, ok: bool) -> None:
         failures.append(name)
 
 
+def de_promo_toggle() -> str:
+    return "Gutscheincode?"
+
+
 def load_key() -> str | None:
     key = os.environ.get("STRIPE_SECRET_KEY")
     if key:
@@ -44,7 +48,9 @@ def load_key() -> str | None:
     return None
 
 
-def apply_promo(page) -> None:
+def complete_stripe_zero_order(page) -> None:
+    """The discount is applied server-side, so Stripe opens straight at 0 € with
+    a 'Complete order' button (no card, no promo field)."""
     page.wait_for_url(re.compile(r"checkout\.stripe\.com"), timeout=30000)
     page.wait_for_timeout(2500)
 
@@ -52,22 +58,10 @@ def apply_promo(page) -> None:
     if email.count() and email.is_visible() and not email.input_value():
         email.fill("e2e-promo@nebenkosten-ninja.de")
 
-    # Reveal the promo field (Stripe styling covers the trigger → force click),
-    # then apply the code.
-    if page.locator('input[name="promotionCode"], input[id="promotionCode"]').count() == 0:
-        add = page.get_by_text("Promo-Code hinzufügen", exact=False)
-        if add.count():
-            add.first.click(force=True)
-            page.wait_for_timeout(1000)
+    body = page.inner_text("body")
+    check("Stripe zeigt 0 € (Rabatt server-seitig)", "0,00" in body or "0.00" in body or "0 €" in body)
 
-    promo_input = page.locator(
-        'input[name="promotionCode"], input[id="promotionCode"], input[placeholder*="Code"], input[placeholder*="code"]'
-    ).first
-    promo_input.wait_for(state="visible", timeout=15000)
-    promo_input.fill(PROMO)
-    page.get_by_text("Anwenden", exact=True).first.click(force=True)
-    # Wait until the code is accepted and the total drops to 0.
-    page.wait_for_timeout(3500)
+    page.get_by_test_id("hosted-payment-submit-button").click()
 
 
 def main() -> None:
@@ -90,16 +84,14 @@ def main() -> None:
         page.wait_for_timeout(3000)
         page.get_by_role("button", name="Abrechnung prüfen").click()
         page.wait_for_timeout(800)
+
+        # Enter the promo code in OUR field (not Stripe's), then unlock.
+        page.get_by_text(de_promo_toggle(), exact=False).first.click()
+        page.wait_for_timeout(300)
+        page.get_by_placeholder("Code eingeben").fill(PROMO)
         page.get_by_role("button", name="Report freischalten").click()
 
-        apply_promo(page)
-
-        # After a 100 % code the page should show a 0 € total somewhere.
-        body = page.inner_text("body")
-        check("Rabatt angewendet (0 € sichtbar)", "0,00" in body or "0 €" in body)
-
-        # Submit the 0 € order (button text becomes e.g. "Bestellung aufgeben").
-        page.get_by_test_id("hosted-payment-submit-button").click()
+        complete_stripe_zero_order(page)
 
         page.wait_for_url(re.compile(r"localhost:5173.*"), timeout=45000)
         page.wait_for_timeout(2500)

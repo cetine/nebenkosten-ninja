@@ -1,7 +1,23 @@
 const UNLOCK_KEY = 'nn_unlocked';
 
-export async function startCheckout(): Promise<string> {
-  const res = await fetch('/api/checkout', { method: 'POST' });
+/** Raised when the server rejected the entered promo code (HTTP 400 invalid_promo). */
+export class InvalidPromoError extends Error {
+  constructor() {
+    super('invalid_promo');
+    this.name = 'InvalidPromoError';
+  }
+}
+
+export async function startCheckout(promoCode?: string): Promise<string> {
+  const res = await fetch('/api/checkout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(promoCode ? { promoCode } : {}),
+  });
+  if (res.status === 400) {
+    const data: { error?: string } = await res.json().catch(() => ({}));
+    if (data.error === 'invalid_promo') throw new InvalidPromoError();
+  }
   if (!res.ok) {
     throw new Error(`Checkout fehlgeschlagen (${res.status})`);
   }
