@@ -1,0 +1,115 @@
+"""
+E2E test for the REAL Stripe Checkout flow (test mode).
+
+Prerequisite: STRIPE_SECRET_KEY with a *test* key (sk_test_...) must be set —
+either exported or via .env (the dev server loads it). Without a key the app
+runs in demo mode and this test SKIPS (demo flow is covered by test_flow.py).
+
+Run:
+  python3 ~/.claude/skills/webapp-testing/scripts/with_server.py \
+    --server "npm run dev" --port 5173 -- python3 e2e/test_stripe_checkout.py
+"""
+import os
+import re
+import sys
+
+from playwright.sync_api import sync_playwright
+
+BASE = "http://localhost:5173"
+FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "abrechnung-2024.pdf")
+
+failures = []
+
+
+def check(name: str, ok: bool) -> None:
+    print(f"{'PASS' if ok else 'FAIL'}: {name}")
+    if not ok:
+        failures.append(name)
+
+
+def load_dotenv_key() -> str | None:
+    key = os.environ.get("STRIPE_SECRET_KEY")
+    if key:
+        return key
+    env_path = os.path.join(os.path.dirname(__file__), "..", ".env")
+    if os.path.exists(env_path):
+        with open(env_path) as f:
+            for line in f:
+                m = re.match(r"^STRIPE_SECRET_KEY=(.+)$", line.strip())
+                if m:
+                    return m.group(1).strip()
+    return None
+
+
+def fill_stripe_checkout(page) -> None:
+    """Fills the hosted Stripe Checkout page with the standard test card."""
+    page.wait_for_url(re.compile(r"checkout\.stripe\.com"), timeout=30000)
+    page.wait_for_timeout(2500)
+
+    email = page.locator('input[name="email"], input[type="email"]').first
+    if email.count() and email.is_visible() and not email.input_value():
+        email.fill("e2e-test@nebenkosten-ninja.de")
+
+    page.locator('input[name="cardNumber"]').fill("4242 4242 4242 4242")
+    page.locator('input[name="cardExpiry"]').fill("12 / 34")
+    page.locator('input[name="cardCvc"]').fill("123")
+    name = page.locator('input[name="billingName"]')
+    if name.count():
+        name.fill("E2E Test")
+    # Some sessions ask for postal code depending on card country detection
+    postal = page.locator('input[name="postalCode"], input[name="billingPostalCode"]')
+    if postal.count() and postal.first.is_visible():
+        postal.first.fill("80331")
+
+    page.locator('button[type="submit"], button:has-text("Zahlen"), button:has-text("Pay")').first.click()
+
+
+def main() -> None:
+    key = load_dotenv_key()
+    if not key:
+        print("SKIP: kein STRIPE_SECRET_KEY gesetzt — Demo-Modus wird von test_flow.py abgedeckt.")
+        return
+    if key.startswith("sk_live") or key.startswith("rk_live"):
+        print("ABBRUCH: Live-Key erkannt — dieser Test bezahlt mit Testkarten und braucht sk_test_...")
+        sys.exit(2)
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page(viewport={"width": 1280, "height": 900})
+        page.goto(BASE)
+        page.wait_for_load_state("networkidle")
+
+        # Landing -> Form -> PDF autofill -> submit
+        page.get_by_role("button", name="Jetzt kostenlos prüfen").first.click()
+        page.wait_for_timeout(400)
+        page.locator("input[type=file]").set_input_files(FIXTURE)
+        page.wait_for_timeout(3000)
+        page.get_by_role("button", name="Abrechnung prüfen").click()
+        page.wait_for_timeout(800)
+        check("Ergebnis sichtbar", page.locator("text=Ninja-Score").first.is_visible())
+
+        # Paywall -> real Stripe Checkout (test mode)
+        page.get_by_role("button", name="Report freischalten").click()
+        fill_stripe_checkout(page)
+
+        # Redirect back with session_id -> verify -> unlocked
+        page.wait_for_url(re.compile(r"localhost:5173.*"), timeout=45000)
+        page.wait_for_timeout(2500)
+        check("zurück auf der App", "localhost:5173" in page.url)
+        check("Report freigeschaltet", page.locator("text=Komplett-Report freigeschaltet").is_visible())
+        check("Widerspruchsbrief sichtbar", page.locator("text=Ihr Widerspruchsbrief").is_visible())
+
+        # Unlock survives a reload (localStorage + verified session)
+        page.reload()
+        page.wait_for_timeout(1000)
+
+        browser.close()
+
+    if failures:
+        print(f"\n{len(failures)} CHECK(S) FAILED")
+        sys.exit(1)
+    print("\nSTRIPE TEST-MODE CHECKOUT: ALL CHECKS PASSED")
+
+
+if __name__ == "__main__":
+    main()

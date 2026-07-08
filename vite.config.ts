@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -44,10 +44,19 @@ function devApiPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-    devApiPlugin(),
-  ],
+export default defineConfig(({ mode }) => {
+  // Make .env values (STRIPE_SECRET_KEY) visible to the dev API middleware,
+  // which reads process.env like the real Vercel functions do.
+  const env = loadEnv(mode, process.cwd(), 'STRIPE_');
+  if (env.STRIPE_SECRET_KEY && !process.env.STRIPE_SECRET_KEY) {
+    process.env.STRIPE_SECRET_KEY = env.STRIPE_SECRET_KEY;
+  }
+
+  return {
+    plugins: [
+      react(),
+      tailwindcss(),
+      devApiPlugin(),
+    ],
+  };
 })
