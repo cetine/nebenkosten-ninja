@@ -2,6 +2,13 @@
 
 Stand: 11.06.2026 · Produkt: fertig gebaut & getestet · Preis: 5 € einmalig (Freemium)
 
+> **UPDATE 07/2026:** Aktualisierter, research-basierter Business Case in
+> [`docs/business-case-2026-07.md`](docs/business-case-2026-07.md) (8-Agenten-Marktforschung
+> in `docs/research/`). Wichtigste Korrekturen: Preis-Empfehlung 9,90 € statt 5 €
+> (KI-Wettbewerber Lena/MieterGenie existieren bereits bei 9,90–24,95 €!), Benchmarks auf
+> Spiegel 2024, Vercel Hobby verbietet kommerzielle Nutzung (Pro nötig), neue Checks
+> HeizkostenV + CO2KostAufG, 5 SEO-Ratgeber-Seiten live. Kanal-Playbook unten gilt weiter.
+
 ## 1. Warum das funktioniert
 
 - **Markt**: ~21 Mio. Mieterhaushalte in Deutschland, jeder bekommt jährlich eine
