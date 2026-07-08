@@ -3,7 +3,33 @@
 Architektur-Kontext: Der Checkout erzeugt die Position inline (`price_data` aus
 `api/_lib/pricing.ts`) — es braucht **kein** Produkt/Price-Objekt im Dashboard, keinen
 Webhook und keine Kundenverwaltung. Einzige nötige Verbindung: `STRIPE_SECRET_KEY`.
-Verifikation läuft über `GET /api/verify` (Session-Retrieve, `payment_status === 'paid'`).
+Verifikation läuft über `GET /api/verify` (Session-Retrieve: `payment_status === 'paid'`
+UND `metadata.product === 'nebenkosten-ninja'`).
+
+## ⚠️ Wichtigster Kontext: geteilter Account mit Vertragsklar
+
+Der verbundene Stripe-Account (`acct_1RsRR02aYP1cJiwg`, Anzeigename **„Vertragsklar"**) ist
+**live und voll funktionsfähig** (`charges_enabled`, `payouts_enabled`, Comdirect-Konto
+hinterlegt, Identität verifiziert). Nebenkosten-Ninja würde denselben Account nutzen. Daraus
+folgen drei Dinge, die der Code bzw. dieses Runbook adressieren:
+
+1. **Umsatztrennung (im Code gelöst):** Jede Session trägt `metadata.product = 'nebenkosten-ninja'`
+   (Session + PaymentIntent). Reporting/Export: im Dashboard nach diesem Metadatum filtern.
+2. **Verify-Sicherheit (im Code gelöst):** `verifySession` schaltet nur frei, wenn die Session
+   *bezahlt ist UND* dieses Metadatum trägt — eine bezahlte Vertragsklar-Session-ID kann den
+   Nebenkosten-Report also nicht freischalten.
+3. **§19 UStG (deine Aufgabe):** Die Kleinunternehmer-Grenze (25.000 €/Jahr) gilt **pro Person,
+   nicht pro Produkt** — Vertragsklar- und Nebenkosten-Umsätze **addieren sich**. Im Blick behalten;
+   bei Überschreitung wird USt-Pflicht ausgelöst und die AGB/Preis-Auszeichnung muss angepasst werden.
+
+**Statement Descriptor:** Der Account zeigt aktuell `VERTRAGSKLAR ANALYSE` auf dem Kontoauszug.
+Ein Nebenkosten-Kunde sähe also „Vertragsklar" → Verwirrung, Chargeback-Risiko. Zwei Optionen:
+- **A (empfohlen, geteilter Account):** Im Dashboard einen kurzen, neutralen *Prefix* setzen
+  (Einstellungen → Öffentliche Details, z. B. `CETIN`). Dann `STRIPE_STATEMENT_SUFFIX=NEBENKOSTEN`
+  als Vercel-Env setzen → Kunde sieht `CETIN* NEBENKOSTEN`. Ohne konfigurierten Prefix bleibt der
+  Suffix **absichtlich ungesetzt** (sonst lehnt Stripe die Session ab).
+- **B (sauberste Trennung):** Eigener Stripe-Account nur für Nebenkosten-Ninja — komplett getrennte
+  Buchhaltung, eigener Descriptor, eigene §19-Grenze. Kostet eine neue Kontoaktivierung/Verifizierung.
 
 ## Phase 1 — Test-Modus lokal (5 Minuten, gefahrlos)
 
@@ -40,9 +66,11 @@ Verifikation läuft über `GET /api/verify` (Session-Retrieve, `payment_status =
   - Statement Descriptor: `NEBENKOSTEN-NINJA` (erscheint auf Kontoauszügen; ohne
     diesen Eintrag drohen Chargebacks durch „unbekannte Abbuchung")
   - Support-E-Mail = die im Impressum genannte Adresse
-- **Zahlungsmethoden** (Einstellungen → Zahlungsmethoden): Karten + **PayPal** +
-  Apple Pay/Google Pay aktivieren (in DE stark; Checkout zeigt sie automatisch).
-  Klarna optional; SEPA-Lastschrift für 5–10 € NICHT aktivieren (Rückbuchungsrisiko 8 Wochen).
+- **Zahlungsmethoden** (Einstellungen → Zahlungsmethoden): Bereits aktiv auf dem Account sind
+  Karte, Klarna, Link, Amazon Pay, Revolut u. a. — **PayPal fehlt** und ist in DE für
+  Impulskäufe conversion-relevant → aktivieren (Capability beantragen). Apple Pay/Google Pay
+  laufen über „Karte" automatisch. SEPA-Lastschrift für einen 5–10-€-Artikel NICHT aktivieren
+  (8 Wochen Rückbuchungsrisiko). Der Checkout zeigt aktivierte Methoden automatisch an.
 - **E-Mail-Belege** (Einstellungen → E-Mails): „Belege an Kunden senden" aktivieren —
   ersetzt unsere fehlende Bestell-Mail und ist der Kauf-Nachweis des Kunden.
 - **Steuern:** Kleinunternehmer § 19 UStG → Stripe Tax NICHT aktivieren, Preis ist
