@@ -49,7 +49,7 @@ with sync_playwright() as p:
     date_inputs.nth(2).fill('2026-03-15')  # received > 12 months after period end
 
     # --- Submit ---
-    page.locator('text=Abrechnung prüfen').last.click()
+    page.get_by_role('button', name='Abrechnung prüfen').click()
     page.wait_for_timeout(800)
     check('results view: Ninja-Score visible', page.locator('text=Ninja-Score').is_visible())
     check('savings teaser visible', page.locator('text=Strittige Beträge bis zu').is_visible())

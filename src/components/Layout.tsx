@@ -45,7 +45,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       <footer className="border-t border-[#ddd9cd] py-10 px-6 bg-[#f1efe9]">
         <div className="max-w-5xl mx-auto">
-          <div className="grid sm:grid-cols-[1.2fr_1fr_1fr] gap-8 mb-8">
+          <div className="grid sm:grid-cols-[1.2fr_1fr_1fr_1fr] gap-8 mb-8">
             <div>
               <div className="flex items-center gap-2.5 mb-3">
                 <LogoMark />
@@ -55,6 +55,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 {de.app.disclaimer}
               </p>
             </div>
+            <nav className="text-xs text-[#75736c] font-body leading-relaxed" aria-label="Ratgeber">
+              <p className="font-semibold text-[#1d1d1f] mb-2">Ratgeber</p>
+              <ul className="space-y-1.5">
+                <li><a className="hover:text-[#1d1d1f] transition-colors" href="/ratgeber/nebenkostenabrechnung-pruefen">Abrechnung prüfen: Anleitung</a></li>
+                <li><a className="hover:text-[#1d1d1f] transition-colors" href="/ratgeber/nebenkostenabrechnung-frist">Fristen (§556 BGB)</a></li>
+                <li><a className="hover:text-[#1d1d1f] transition-colors" href="/ratgeber/nicht-umlagefaehige-nebenkosten">Nicht umlagefähige Kosten</a></li>
+                <li><a className="hover:text-[#1d1d1f] transition-colors" href="/ratgeber/nebenkosten-pro-qm">Nebenkosten pro m² (2024)</a></li>
+                <li><a className="hover:text-[#1d1d1f] transition-colors" href="/ratgeber/widerspruch-nebenkostenabrechnung">Widerspruch einlegen</a></li>
+              </ul>
+            </nav>
             <div className="text-xs text-[#75736c] font-body leading-relaxed">
               <p className="font-semibold text-[#1d1d1f] mb-2">Datengrundlage</p>
               <p>
