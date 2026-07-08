@@ -94,3 +94,22 @@ Ein Nebenkosten-Kunde sähe also „Vertragsklar" → Verwirrung, Chargeback-Ris
 - Kann: Account-Status prüfen, Produkte/Preise/PaymentLinks anlegen, Zahlungen einsehen.
 - Kann NICHT: API-Keys erzeugen/auslesen — den Secret/Restricted Key musst du
   einmalig selbst aus dem Dashboard kopieren (Phase 1.1 bzw. 2.2).
+
+## Gutscheincodes (100 %) — wichtige Falle
+
+Ein 100 %-Rabattcode darf im **Live-Modus** NICHT über Stripes eingebautes Promo-Feld
+(`allow_promotion_codes`) eingelöst werden — Stripe lehnt die Reduktion auf exakt 0 € dort
+ab ("Code ungültig"). Im Testmodus geht es, daher fällt es lokal nicht auf. Deshalb:
+
+- Der Code wird über ein **eigenes Feld auf der Paywall** ("Gutscheincode?") eingegeben und
+  **server-seitig** in `createCheckout` via `discounts: [{ promotion_code }]` angewendet
+  (dann zeigt Stripe direkt 0 € + "Bestellung abschließen").
+- **Coupons können produktgebunden sein.** Der bestehende `enver`-Code (Vertragsklar, 73×
+  genutzt) ist an das Vertragsklar-Produkt gebunden und gilt NICHT für Nebenkosten
+  ("does not apply to anything in this order"). Für Nebenkosten immer einen eigenen,
+  unbeschränkten 100 %-Coupon anlegen.
+- Aktiver Code: **`NINJA`** (100 %, Live promo `promo_1TqxHh…` → Coupon `w4INmsHT`).
+  Kundennutzung: Paywall → "Gutscheincode?" → `NINJA` → "Report freischalten".
+- Neue Codes anlegen: Dashboard → Produktkatalog → Gutscheincodes (oder API
+  `POST /v1/coupons` + `POST /v1/promotion_codes`). Kein Code-Deploy nötig — die App
+  schlägt jeden aktiven Code zur Laufzeit nach.
