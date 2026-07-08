@@ -22,7 +22,8 @@ with sync_playwright() as p:
     page.goto(BASE)
     page.wait_for_load_state('networkidle')
     check('landing hero visible', page.locator('text=Nebenkosten').first.is_visible())
-    check('pricing shows 5 EUR tier', page.locator('text=Komplett-Report').first.is_visible())
+    check('pricing shows paid tier', page.locator('text=Komplett-Report').first.is_visible())
+    check('price is 9,90 €', page.locator('text=9,90').first.is_visible())
     check('FAQ present', page.locator('text=Häufige Fragen').is_visible())
     page.screenshot(path='/tmp/nn_01_landing.png', full_page=True)
 
