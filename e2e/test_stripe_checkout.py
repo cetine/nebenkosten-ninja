@@ -50,18 +50,40 @@ def fill_stripe_checkout(page) -> None:
     if email.count() and email.is_visible() and not email.input_value():
         email.fill("e2e-test@nebenkosten-ninja.de")
 
+    # Stripe Checkout shows payment methods as an accordion; the card fields only
+    # render once the "Karte" row is selected. The real radio input is visually
+    # covered by Stripe's styling, so click the visible row text; force-click the
+    # radio as a last resort.
+    if page.locator('input[name="cardNumber"]').count() == 0:
+        clicked = False
+        for target in (
+            page.get_by_text("Karte", exact=True),
+            page.locator('[id="payment-method-label-card"]'),
+        ):
+            if target.count():
+                try:
+                    target.first.click(timeout=5000)
+                    clicked = True
+                    break
+                except Exception:
+                    continue
+        if not clicked:
+            page.locator("#payment-method-accordion-item-title-card").click(force=True)
+        page.wait_for_timeout(1200)
+
+    page.wait_for_selector('input[name="cardNumber"]', timeout=20000)
     page.locator('input[name="cardNumber"]').fill("4242 4242 4242 4242")
     page.locator('input[name="cardExpiry"]').fill("12 / 34")
     page.locator('input[name="cardCvc"]').fill("123")
     name = page.locator('input[name="billingName"]')
-    if name.count():
+    if name.count() and name.is_visible():
         name.fill("E2E Test")
     # Some sessions ask for postal code depending on card country detection
     postal = page.locator('input[name="postalCode"], input[name="billingPostalCode"]')
     if postal.count() and postal.first.is_visible():
         postal.first.fill("80331")
 
-    page.locator('button[type="submit"], button:has-text("Zahlen"), button:has-text("Pay")').first.click()
+    page.get_by_test_id("hosted-payment-submit-button").click()
 
 
 def main() -> None:
