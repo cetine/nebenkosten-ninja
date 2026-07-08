@@ -1,13 +1,11 @@
 import { de } from '../i18n/de';
 
-/** Wordmark: a § glyph cut by a diagonal slash — the ninja cut through the paragraph */
-function LogoMark() {
+/** Pure typographic wordmark — no boxed glyph */
+function Wordmark({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className="w-9 h-9" aria-hidden="true">
-      <rect width="32" height="32" rx="7" fill="#14181a" />
-      <text x="16" y="22.5" textAnchor="middle" fontSize="17" fontWeight="600" fill="#f4f6f4" fontFamily="Georgia, serif">§</text>
-      <line x1="7" y1="26" x2="25" y2="6" stroke="#35d183" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
+    <span className={`font-heading font-extrabold tracking-[-0.03em] text-ink ${className}`}>
+      Nebenkosten<span className="text-green"> Ninja</span>
+    </span>
   );
 }
 
@@ -24,16 +22,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[#f4f6f4] flex flex-col">
       <header className="bg-[#f4f6f4]/95 backdrop-blur border-b border-[#e4e8e5] py-3.5 px-6 sticky top-0 z-30">
-        <div className="max-w-5xl mx-auto flex items-center gap-3">
-          <LogoMark />
-          <div>
-            <h1 className="text-lg font-heading font-semibold text-[#14181a] leading-tight tracking-tight">
-              {de.app.title}
-            </h1>
-            <p className="text-xs text-[#7c8387] font-body leading-tight">
-              {de.app.subtitle}
-            </p>
-          </div>
+        <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
+          <a href="/" className="text-[19px] leading-none"><Wordmark /></a>
+          <span className="hidden sm:block font-mono text-[11px] text-ink-faint uppercase tracking-wider">
+            {de.app.subtitle}
+          </span>
         </div>
       </header>
 
@@ -47,9 +40,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="max-w-5xl mx-auto">
           <div className="grid sm:grid-cols-[1.2fr_1fr_1fr_1fr] gap-8 mb-8">
             <div>
-              <div className="flex items-center gap-2.5 mb-3">
-                <LogoMark />
-                <span className="font-heading font-semibold text-[#14181a]">{de.app.title}</span>
+              <div className="mb-3 text-[17px]">
+                <Wordmark />
               </div>
               <p className="text-xs text-[#7c8387] font-body leading-relaxed max-w-xs">
                 {de.app.disclaimer}
