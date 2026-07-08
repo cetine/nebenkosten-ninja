@@ -28,6 +28,12 @@ Diese Session: 8-Agenten-Marktforschung (docs/research/) → Business Case v2 + 
 - [x] sitemap.xml + robots.txt + vercel.json (cleanUrls, SPA-Rewrites /check /ergebnis)
 - [x] @vercel/analytics + virtuelle Routen (Funnel messbar; Analytics im Vercel-Dashboard noch aktivieren!)
 
+### Nachschub-Runde („mach weiter", 08.07.)
+- [x] 15 programmatische Kostenarten-Ratgeber (npm run generate:seo; Daten in scripts/kostenarten-data.ts, Sync-Test gegen benchmarks.ts)
+- [x] sitemap.xml generiert (21 URLs), Footer-Ratgeber-Links, Canonical + preis-agnostische OG-Description
+- [x] e2e-Selektor-Fix (Footer-Link kollidierte mit Submit-Button-Text)
+- [x] Launch-Content fertig: 6 TikTok-Skripte, Reddit-Post, Foren-Template, Data-PR-Vorlage (docs/marketing/launch-content.md)
+
 ### Business Case & Doku
 - [x] docs/business-case-2026-07.md — Artifact: https://claude.ai/code/artifact/fa06b36b-996a-4ea3-8009-97030710e57c
 - [x] BUSINESS_PLAN.md Update-Hinweis (Preis 9,90 € empfohlen, Lena & Co., Vercel-Hobby-ToS)
