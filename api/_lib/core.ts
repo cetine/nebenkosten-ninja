@@ -66,6 +66,8 @@ export async function createCheckout(origin: string): Promise<CheckoutResult> {
     success_url: `${origin}/?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/?canceled=1`,
     locale: 'de',
+    // Show the promo-code field (e.g. a 100 % founder code) in Checkout.
+    allow_promotion_codes: true,
     // Tag the session (shared account → revenue split + verify guard).
     metadata: { product: PRODUCT_TAG },
     payment_intent_data: {
@@ -106,6 +108,10 @@ export async function verifySession(sessionId: string): Promise<VerifyResult> {
   }
 
   const session = await stripe.checkout.sessions.retrieve(sessionId);
-  const paid = session.payment_status === 'paid' && session.metadata?.product === PRODUCT_TAG;
+  // 'no_payment_required' covers a 0 € total from a 100 % promotion code. It is
+  // only reachable via a valid code because the line-item amount is fixed
+  // server-side — the customer cannot set the price to zero themselves.
+  const settled = session.payment_status === 'paid' || session.payment_status === 'no_payment_required';
+  const paid = settled && session.metadata?.product === PRODUCT_TAG;
   return { paid, demo: false };
 }
