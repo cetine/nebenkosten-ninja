@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:5173"
 FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "abrechnung-2024.pdf")
-PROMO = "ENVER"
+PROMO = "NINJA"
 
 failures = []
 
