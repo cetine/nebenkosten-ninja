@@ -64,15 +64,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </p>
 
             <p className="max-w-3xl">
-              <span className="font-mono text-[11px] uppercase tracking-[0.08em]">Ratgeber</span>{' — '}
-              {RATGEBER_LINKS.map((link, i) => (
+              <a className="font-mono text-[11px] uppercase tracking-[0.08em] hover:text-ink transition-colors duration-150" href="/ratgeber/">Ratgeber</a>{' — '}
+              {RATGEBER_LINKS.map(link => (
                 <span key={link.href}>
                   <a className="underline decoration-line underline-offset-2 hover:text-ink hover:decoration-ink transition-colors duration-150" href={link.href}>
                     {link.label}
                   </a>
-                  {i < RATGEBER_LINKS.length - 1 ? ' · ' : ''}
+                  {' · '}
                 </span>
               ))}
+              <a className="underline decoration-line underline-offset-2 hover:text-ink hover:decoration-ink transition-colors duration-150" href="/ratgeber/">
+                alle Artikel
+              </a>
             </p>
 
             <div className="flex flex-wrap gap-x-6 gap-y-1">

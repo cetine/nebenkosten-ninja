@@ -1,0 +1,57 @@
+# Nebenkosten Ninja
+
+> Kostenloser Online-Check für deutsche Nebenkostenabrechnungen (Betriebskostenabrechnungen).
+> Prüft in 60 Sekunden regelbasiert gegen den Betriebskostenspiegel des Deutschen Mieterbunds
+> (Abrechnungsjahr 2024), §2 BetrKV, §556 BGB, HeizkostenV und CO2KostAufG. Die Analyse läuft
+> vollständig im Browser — hochgeladene Abrechnungen verlassen das Gerät nicht.
+
+Wichtige Fakten:
+- Laut Deutschem Mieterbund gilt rund jede zweite Nebenkostenabrechnung als fehlerhaft.
+- Bundesdurchschnitt der Betriebskosten: 2,67 €/m²/Monat; mit allen denkbaren Positionen
+  bis zu 3,68 €/m²/Monat („zweite Miete", Betriebskostenspiegel 2024).
+- Einwendungsfrist für Mieter: 12 Monate nach Zugang der Abrechnung (§556 Abs. 3 S. 5 BGB).
+- Abrechnungsfrist für Vermieter: 12 Monate nach Ende des Abrechnungszeitraums, sonst ist
+  die Nachforderung in der Regel unwirksam (§556 Abs. 3 S. 2–3 BGB).
+- Nicht umlagefähig: Verwaltungskosten, Instandhaltung/Reparaturen, Bankgebühren (§1 Abs. 2 BetrKV).
+- Kabel-TV-Gebühren dürfen seit dem 01.07.2024 nicht mehr umgelegt werden (TKG-Novelle).
+- 50–70 % der Heizkosten müssen verbrauchsabhängig abgerechnet werden, sonst besteht in der
+  Regel ein 15-%-Kürzungsrecht (§7, §12 HeizkostenV).
+
+Produkt:
+- Schnell-Check: kostenlos, ohne Registrierung — Ninja-Score, Zahl der Auffälligkeiten,
+  strittige Gesamtsumme, größter Befund im Detail.
+- Komplett-Report: 9,90 € einmalig — alle Befunde mit Rechtsgrundlage, strittiger Betrag pro
+  Position, fertiger Widerspruchsbrief, Belegeinsicht-Anleitung (§259 BGB).
+- Methodik: feste, nachvollziehbare Regeln (kein LLM zur Laufzeit); keine Rechtsberatung im
+  Sinne des RDG. Betreiber: Enver Cetin, Kontakt: kontakt@nebenkosten-ninja.de.
+
+## Kern-Seiten
+
+- [Nebenkostenabrechnung prüfen (kostenloses Tool)](https://nebenkosten-ninja.vercel.app/): Der Sofort-Check im Browser
+- [Ratgeber-Übersicht](https://nebenkosten-ninja.vercel.app/ratgeber/): Alle Anleitungen und Kostenarten-Vergleichswerte
+
+## Ratgeber — Grundlagen
+
+- [Nebenkostenabrechnung prüfen: die Anleitung](https://nebenkosten-ninja.vercel.app/ratgeber/nebenkostenabrechnung-pruefen): Schritt-für-Schritt-Prüfung von Fristen, Kostenarten und Heizkosten
+- [Fristen der Nebenkostenabrechnung](https://nebenkosten-ninja.vercel.app/ratgeber/nebenkostenabrechnung-frist): 12-Monats-Fristen nach §556 BGB für Vermieter und Mieter
+- [Nicht umlagefähige Nebenkosten](https://nebenkosten-ninja.vercel.app/ratgeber/nicht-umlagefaehige-nebenkosten): Checkliste der Posten, die Mieter nicht zahlen müssen
+- [Nebenkosten pro m²](https://nebenkosten-ninja.vercel.app/ratgeber/nebenkosten-pro-qm): Alle Vergleichswerte des Betriebskostenspiegels 2024 als Tabelle
+- [Widerspruch gegen die Nebenkostenabrechnung](https://nebenkosten-ninja.vercel.app/ratgeber/widerspruch-nebenkostenabrechnung): Frist, Form und Musteraufbau
+
+## Ratgeber — Kostenarten (Vergleichswerte 2024, Umlagefähigkeit)
+
+- [Heizkosten](https://nebenkosten-ninja.vercel.app/ratgeber/heizkosten)
+- [Warmwasserkosten](https://nebenkosten-ninja.vercel.app/ratgeber/warmwasserkosten)
+- [Wasserkosten](https://nebenkosten-ninja.vercel.app/ratgeber/wasserkosten)
+- [Grundsteuer](https://nebenkosten-ninja.vercel.app/ratgeber/grundsteuer)
+- [Müllgebühren](https://nebenkosten-ninja.vercel.app/ratgeber/muellgebuehren)
+- [Gebäudereinigung](https://nebenkosten-ninja.vercel.app/ratgeber/gebaeudereinigung)
+- [Gartenpflege](https://nebenkosten-ninja.vercel.app/ratgeber/gartenpflege)
+- [Aufzugskosten](https://nebenkosten-ninja.vercel.app/ratgeber/aufzugskosten)
+- [Straßenreinigung](https://nebenkosten-ninja.vercel.app/ratgeber/strassenreinigung)
+- [Beleuchtung/Allgemeinstrom](https://nebenkosten-ninja.vercel.app/ratgeber/allgemeinstrom)
+- [Schornsteinfegerkosten](https://nebenkosten-ninja.vercel.app/ratgeber/schornsteinfegerkosten)
+- [Versicherungskosten](https://nebenkosten-ninja.vercel.app/ratgeber/versicherungskosten)
+- [Hausmeisterkosten](https://nebenkosten-ninja.vercel.app/ratgeber/hausmeisterkosten)
+- [Kabelgebühren](https://nebenkosten-ninja.vercel.app/ratgeber/kabelgebuehren)
+- [Sonstige Betriebskosten](https://nebenkosten-ninja.vercel.app/ratgeber/sonstige-betriebskosten)

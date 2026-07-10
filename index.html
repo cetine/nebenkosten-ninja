@@ -2,18 +2,162 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d1d1f'/%3E%3Ctext x='16' y='22.5' text-anchor='middle' font-size='17' font-weight='600' fill='%23faf9f6' font-family='Georgia, serif'%3E%C2%A7%3C/text%3E%3Cline x1='7' y1='26' x2='25' y2='6' stroke='%232eb872' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e1512'/%3E%3Cline x1='6' y1='26' x2='26' y2='6' stroke='%2335d183' stroke-width='2.4' stroke-linecap='round'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='18' font-weight='800' fill='%23f2f5f2' font-family='system-ui, sans-serif'%3EN%3C/text%3E%3C/svg%3E" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nebenkosten-Ninja – Nebenkostenabrechnung prüfen in 60 Sekunden</title>
-    <meta name="description" content="Nebenkostenabrechnung kostenlos prüfen: Benchmark-Vergleich, BetrKV-Check, 12-Monats-Frist. Jede zweite Abrechnung ist fehlerhaft – hol dir dein Geld zurück." />
-    <meta property="og:title" content="Nebenkosten-Ninja – Stimmt deine Nebenkostenabrechnung?" />
-    <meta property="og:description" content="Kostenloser Sofort-Check deiner Nebenkostenabrechnung. Komplett-Report mit fertigem Widerspruchsbrief." />
+    <meta name="theme-color" content="#f2f5f2" />
+
+    <title>Nebenkostenabrechnung prüfen: kostenloser Sofort-Check | Nebenkosten Ninja</title>
+    <meta name="description" content="Nebenkostenabrechnung kostenlos prüfen: Vergleich mit dem Betriebskostenspiegel 2024, §2 BetrKV, 12-Monats-Frist, Heizkosten-Check. In 60 Sekunden im Browser, ohne Registrierung." />
+    <link rel="canonical" href="https://nebenkosten-ninja.vercel.app/" />
+
+    <meta property="og:title" content="Jede zweite Nebenkostenabrechnung ist falsch. Deine auch?" />
+    <meta property="og:description" content="Kostenloser Sofort-Check deiner Nebenkostenabrechnung gegen Betriebskostenspiegel, BetrKV und BGB-Fristen. Komplett-Report mit fertigem Widerspruchsbrief für 9,90 €." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="de_DE" />
-    <link rel="canonical" href="https://nebenkosten-ninja.vercel.app/" />
+    <meta property="og:url" content="https://nebenkosten-ninja.vercel.app/" />
+    <meta property="og:site_name" content="Nebenkosten Ninja" />
+    <meta property="og:image" content="https://nebenkosten-ninja.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Jede zweite Nebenkostenabrechnung ist falsch. Deine auch?" />
+    <meta name="twitter:description" content="Kostenloser Sofort-Check im Browser – Betriebskostenspiegel, §2 BetrKV, 12-Monats-Frist." />
+    <meta name="twitter:image" content="https://nebenkosten-ninja.vercel.app/og.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://nebenkosten-ninja.vercel.app/#org",
+          "name": "Nebenkosten Ninja",
+          "url": "https://nebenkosten-ninja.vercel.app/",
+          "email": "kontakt@nebenkosten-ninja.de",
+          "founder": { "@type": "Person", "name": "Enver Cetin" },
+          "description": "Regelbasierter Online-Check für Nebenkostenabrechnungen nach deutschem Mietrecht (BetrKV, BGB, HeizkostenV, CO2KostAufG) auf Basis des Betriebskostenspiegels des Deutschen Mieterbunds."
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://nebenkosten-ninja.vercel.app/#website",
+          "url": "https://nebenkosten-ninja.vercel.app/",
+          "name": "Nebenkosten Ninja",
+          "inLanguage": "de-DE",
+          "publisher": { "@id": "https://nebenkosten-ninja.vercel.app/#org" }
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://nebenkosten-ninja.vercel.app/#app",
+          "name": "Nebenkosten Ninja – Nebenkostenabrechnung prüfen",
+          "url": "https://nebenkosten-ninja.vercel.app/",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Web",
+          "browserRequirements": "Requires JavaScript",
+          "inLanguage": "de-DE",
+          "description": "Prüft Nebenkostenabrechnungen in 60 Sekunden: Kostenhöhe je Position gegen den Betriebskostenspiegel des Deutschen Mieterbunds, Umlagefähigkeit nach §2 BetrKV, 12-Monats-Frist nach §556 BGB, Heizkosten-Verteilung nach HeizkostenV und CO₂-Kostenaufteilung. Die Analyse läuft vollständig im Browser – Daten verlassen das Gerät nicht.",
+          "featureList": [
+            "PDF-Upload mit automatischer Positionserkennung (lokal im Browser)",
+            "Benchmark-Vergleich je Kostenart (Betriebskostenspiegel 2024)",
+            "Umlagefähigkeits-Check nach §2 BetrKV",
+            "Fristen-Check nach §556 Abs. 3 BGB",
+            "Heizkosten-Check nach §7, §12 HeizkostenV",
+            "CO₂-Kostenaufteilung nach CO2KostAufG",
+            "Fertiger Widerspruchsbrief als Vorlage"
+          ],
+          "offers": [
+            {
+              "@type": "Offer",
+              "name": "Schnell-Check",
+              "price": "0",
+              "priceCurrency": "EUR",
+              "description": "Ninja-Score, Zahl der Auffälligkeiten, strittige Gesamtsumme und der größte Befund im Detail – kostenlos, ohne Registrierung."
+            },
+            {
+              "@type": "Offer",
+              "name": "Komplett-Report",
+              "price": "9.90",
+              "priceCurrency": "EUR",
+              "description": "Alle Befunde mit Erklärung und Rechtsgrundlage, strittiger Betrag pro Position, fertiger Widerspruchsbrief, Belegeinsicht-Anleitung (§259 BGB). Einmalig, kein Abo."
+            }
+          ],
+          "publisher": { "@id": "https://nebenkosten-ninja.vercel.app/#org" }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://nebenkosten-ninja.vercel.app/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Werden meine Daten hochgeladen?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Nein. Die komplette Analyse läuft in Ihrem Browser. Ihre Abrechnung verlässt Ihr Gerät nicht – auch nicht beim PDF-Upload. Nur die Zahlung läuft über den Zahlungsdienstleister Stripe."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Was genau wird geprüft?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Die Kostenhöhe jeder Position gegen den Betriebskostenspiegel des Deutschen Mieterbunds, die Umlagefähigkeit nach §2 BetrKV (z. B. sind Verwaltung und Reparaturen nicht umlegbar), die 12-Monats-Frist nach §556 BGB, das Kabel-TV-Verbot seit Juli 2024 und der Abrechnungszeitraum. Jeder Befund nennt seine Rechtsgrundlage."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Ist das eine Rechtsberatung?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Nein. Nebenkosten Ninja ist eine automatisierte Plausibilitätsprüfung und ersetzt keine Rechtsberatung. Für verbindliche Auskünfte wenden Sie sich an einen Mieterverein oder eine Anwältin – der Report ist dafür eine gut vorbereitete Grundlage."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Was bekomme ich für 9,90 €?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Den vollständigen Bericht: jede Auffälligkeit mit Erklärung und Rechtsgrundlage, den strittigen Betrag pro Position sowie einen fertigen Widerspruchsbrief. Zum Vergleich: Eine Mieterverein-Mitgliedschaft kostet 62–99 € im Jahr, eine anwaltliche Prüfung ab 200 €."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Lohnt sich die Prüfung der Nebenkostenabrechnung?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Laut Deutschem Mieterbund ist etwa jede zweite Abrechnung fehlerhaft; strittige Posten von 100–300 € sind typisch. Der Komplett-Report kostet 9,90 € – einmalig, ohne Abo."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Kann ich mein Geld zurückbekommen?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Ja. Wenn der Report Ihnen nicht weiterhilft, schreiben Sie uns innerhalb von 14 Tagen eine E-Mail – Sie erhalten den Kaufpreis ohne Diskussion zurück."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:640px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6">
+        <h1>Nebenkostenabrechnung prüfen – Nebenkosten Ninja</h1>
+        <p>Kostenloser Sofort-Check Ihrer Nebenkostenabrechnung gegen den Betriebskostenspiegel des
+        Deutschen Mieterbunds, §2 BetrKV und die Fristen des §556 BGB. Die Analyse läuft vollständig
+        im Browser und benötigt JavaScript.</p>
+        <p>Ohne JavaScript erreichbar: <a href="/ratgeber/">alle Ratgeber-Artikel</a>, z.&nbsp;B.
+        <a href="/ratgeber/nebenkostenabrechnung-pruefen">Nebenkostenabrechnung prüfen: die Anleitung</a>,
+        <a href="/ratgeber/nicht-umlagefaehige-nebenkosten">nicht umlagefähige Kosten</a> und
+        <a href="/ratgeber/nebenkosten-pro-qm">Vergleichswerte pro m²</a>.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

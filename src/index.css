@@ -4,7 +4,7 @@
  * axes: light / grotesk-sans / chromatic-green · nav: N1a · footer: Ft4 colophon · enrichment: none
  * design-system: design.md · designed-as-app
  * pre-emit critique: P4 H5 E4 S5 R5 V4 */
-@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+/* Fonts werden in index.html per <link> geladen (Preconnect, kein render-blocking @import) */
 @import "tailwindcss";
 
 @theme {
