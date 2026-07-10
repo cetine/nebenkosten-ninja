@@ -1,124 +1,86 @@
 import type { CheckResult } from '../engine/types';
 import { de } from '../i18n/de';
-import { CheckCircle2, AlertTriangle, XCircle } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import { CategoryIcon } from './categoryIcons';
 import { FORMAL_LABELS } from './formalLabels';
 
 type StatusConfig = {
-  border: string;
-  icon: LucideIcon;
-  iconColor: string;
+  square: string;
+  text: string;
+  bar: string;
   label: string;
-  barColor: string;
 };
 
 const STATUS_CONFIG: Record<string, StatusConfig> = {
   ok: {
-    border: 'border-l-[#1f9d57]',
-    icon: CheckCircle2,
-    iconColor: 'text-[#1f9d57]',
+    square: 'bg-ok',
+    text: 'text-ok',
+    bar: 'bg-ok',
     label: de.results.statusOk,
-    barColor: 'bg-[#1f9d57]',
   },
   warning: {
-    border: 'border-l-[#b8791c]',
-    icon: AlertTriangle,
-    iconColor: 'text-[#b8791c]',
+    square: 'bg-warn',
+    text: 'text-warn',
+    bar: 'bg-warn',
     label: de.results.statusWarning,
-    barColor: 'bg-[#b8791c]',
   },
   alert: {
-    border: 'border-l-[#cf4b52]',
-    icon: XCircle,
-    iconColor: 'text-[#cf4b52]',
+    square: 'bg-alert',
+    text: 'text-alert',
+    bar: 'bg-alert',
     label: de.results.statusAlert,
-    barColor: 'bg-[#cf4b52]',
   },
 };
 
+/** Eine Befund-Zeile im Prüfbericht: Hairline-Rahmen, Status-Quadrat, Mono-Referenzen */
 export function ResultCard({ result }: { result: CheckResult }) {
   const config = STATUS_CONFIG[result.status];
-  const Icon = config.icon;
-  const isFormal = result.category.startsWith('_');
 
   return (
-    <div className={`bg-[#eef1ef] rounded-2xl border border-transparent border-l-4 ${config.border} p-5 sm:p-6 transition-all duration-200 hover:bg-white hover:border-[#e4e8e5] hover:border-l-4 hover:${config.border} hover:shadow-md`}>
-      <div className="flex items-start gap-3">
-        <div className="flex-shrink-0 mt-0.5">
-          {!isFormal ? (
-            <CategoryIcon category={result.category} size={20} strokeWidth={1.8} className="text-[#14181a]/60" aria-hidden="true" />
-          ) : (
-            <Icon size={20} className={config.iconColor} />
-          )}
-        </div>
+    <article className="bg-surface border border-line rounded-card p-5 sm:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-1.5">
+        <h4 className="flex items-center gap-2.5 text-[15px] font-heading font-semibold text-ink">
+          <span aria-hidden="true" className={`w-2 h-2 rounded-[2px] flex-shrink-0 ${config.square}`} />
+          {FORMAL_LABELS[result.category] ?? result.category}
+        </h4>
+        <span className={`font-mono text-[11px] ${config.text}`}>{config.label}</span>
+      </div>
 
-        <div className="flex-1 min-w-0">
-          {/* Header row */}
-          <div className="flex items-center justify-between gap-2 mb-1.5">
-            <h4 className="text-sm font-heading font-semibold text-[#14181a]">
-              {FORMAL_LABELS[result.category] ?? result.category}
-            </h4>
-            <span className={`inline-flex items-center gap-1 text-[11px] font-body font-medium px-2.5 py-1 rounded-full bg-white ${
-              result.status === 'ok' ? 'text-[#1f9d57]' :
-              result.status === 'warning' ? 'text-[#b8791c]' :
-              'text-[#cf4b52]'
-            }`}>
-              <Icon size={11} />
-              {config.label}
+      <p className="text-sm text-ink-soft font-body leading-relaxed">{result.message}</p>
+
+      {result.details && (
+        <p className="text-[13px] text-ink-faint font-body mt-2 leading-relaxed">{result.details}</p>
+      )}
+
+      {/* Benchmark-Vergleich gegen den Betriebskostenspiegel */}
+      {result.actualPerSqm !== undefined && result.benchmarkPerSqm !== undefined && (
+        <div className="mt-3.5 space-y-1.5">
+          <div className="flex items-center justify-between gap-3 font-mono text-[11px] text-ink-faint tabular-nums">
+            <span>
+              {de.results.yourValue}: <span className="font-semibold text-ink">{result.actualPerSqm.toFixed(2)}</span> {de.results.perSqmLabel}
+            </span>
+            <span>
+              {de.results.nationalAverage}: {result.benchmarkPerSqm.toFixed(2)}
             </span>
           </div>
-
-          {/* Message */}
-          <p className="text-sm text-[#14181a]/70 font-body leading-relaxed">{result.message}</p>
-
-          {/* Details */}
-          {result.details && (
-            <p className="text-xs text-[#7c8387] font-body mt-2 leading-relaxed">{result.details}</p>
-          )}
-
-          {/* Benchmark comparison bar */}
-          {result.actualPerSqm !== undefined && result.benchmarkPerSqm !== undefined && (
-            <div className="mt-3 space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-body">
-                <span className="text-[#7c8387]">
-                  {de.results.yourValue}: <span className="font-semibold text-[#14181a]">{result.actualPerSqm.toFixed(2)}</span> {de.results.perSqmLabel}
-                </span>
-                <span className="text-[#7c8387]">
-                  {de.results.nationalAverage}: {result.benchmarkPerSqm.toFixed(2)}
-                </span>
-              </div>
-              {/* Visual comparison bar */}
-              <div className="relative h-1.5 bg-[#e4e8e5] rounded-full overflow-hidden">
-                <div
-                  className={`absolute inset-y-0 left-0 rounded-full ${config.barColor} transition-all duration-700`}
-                  style={{
-                    width: `${Math.min((result.actualPerSqm / (result.benchmarkPerSqm * 2)) * 100, 100)}%`,
-                  }}
-                />
-                {/* Average marker */}
-                <div
-                  className="absolute top-0 h-full w-0.5 bg-[#7c8387]"
-                  style={{ left: '50%' }}
-                />
-              </div>
-              <div className="flex justify-between text-[10px] text-[#7c8387] font-body">
-                <span>0</span>
-                <span className="text-[#7c8387] font-medium">{'\u2190'} Durchschnitt</span>
-                <span>{(result.benchmarkPerSqm * 2).toFixed(2)}</span>
-              </div>
-            </div>
-          )}
-
-          {/* Legal reference */}
-          {result.legalRef && (
-            <p className="text-[11px] text-[#7c8387] font-body mt-2.5 flex items-center gap-1">
-              <span className="inline-block w-1 h-1 rounded-full bg-[#e4e8e5]" />
-              {result.legalRef}
-            </p>
-          )}
+          <div className="relative h-1 bg-line rounded-full overflow-hidden">
+            <div
+              className={`absolute inset-y-0 left-0 rounded-full ${config.bar} origin-left animate-[barGrow_0.6s_ease-out]`}
+              style={{
+                width: `${Math.min((result.actualPerSqm / (result.benchmarkPerSqm * 2)) * 100, 100)}%`,
+              }}
+            />
+            <div className="absolute top-0 h-full w-0.5 bg-ink-faint" style={{ left: '50%' }} />
+          </div>
+          <div className="flex justify-between font-mono text-[10px] text-ink-faint tabular-nums">
+            <span>0</span>
+            <span>{'←'} Durchschnitt</span>
+            <span>{(result.benchmarkPerSqm * 2).toFixed(2)}</span>
+          </div>
         </div>
-      </div>
-    </div>
+      )}
+
+      {result.legalRef && (
+        <p className="font-mono text-[11px] text-ink-faint mt-3">{result.legalRef}</p>
+      )}
+    </article>
   );
 }

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { de } from '../i18n/de';
 import type { ExtractedStatement } from '../pdf/parseStatementText';
-import { FileUp, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { FileUp, Loader2 } from 'lucide-react';
 
 type Props = {
   onExtracted: (statement: ExtractedStatement) => void;
@@ -39,7 +39,7 @@ export function PdfUpload({ onExtracted }: Props) {
   };
 
   return (
-    <div className="mb-6">
+    <div className="mb-5">
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
@@ -50,25 +50,23 @@ export function PdfUpload({ onExtracted }: Props) {
           setDragOver(false);
           void handleFile(e.dataTransfer.files[0]);
         }}
-        className={`w-full cursor-pointer rounded-3xl border-2 border-dashed p-8 sm:p-10 text-center transition-all duration-200 ${
+        className={`w-full cursor-pointer rounded-card border-2 border-dashed p-8 sm:p-10 text-center transition-[border-color,background-color] duration-150 ${
           dragOver
-            ? 'border-[#0c7a46] bg-[#0c7a46]/5 scale-[1.01]'
-            : 'border-[#e4e8e5] bg-[#eef1ef] hover:border-[#7c8387]'
+            ? 'border-green bg-green/5'
+            : 'border-line-strong bg-surface hover:border-ink-faint'
         }`}
         aria-label={de.form.pdfUpload}
       >
         <div className="flex flex-col items-center gap-2.5">
           {state.kind === 'processing' ? (
-            <Loader2 size={26} className="text-[#0c7a46] animate-spin" />
+            <Loader2 size={24} className="text-green animate-spin" aria-hidden="true" />
           ) : (
-            <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-[#0c7a46]/10 text-[#0c7a46]">
-              <FileUp size={22} />
-            </div>
+            <FileUp size={24} strokeWidth={1.8} className="text-ink-faint" aria-hidden="true" />
           )}
-          <p className="font-heading font-semibold text-[#14181a] text-sm">
+          <p className="font-heading font-semibold text-ink text-sm">
             {state.kind === 'processing' ? de.form.pdfUploadProcessing : de.form.pdfUpload}
           </p>
-          <p className="text-xs text-[#7c8387] font-body max-w-sm">{de.form.pdfUploadHint}</p>
+          <p className="text-xs text-ink-faint font-body max-w-sm">{de.form.pdfUploadHint}</p>
         </div>
       </button>
       <input
@@ -80,16 +78,16 @@ export function PdfUpload({ onExtracted }: Props) {
       />
 
       {state.kind === 'success' && (
-        <div className="mt-3 flex items-start gap-2 rounded-2xl bg-[#1f9d57]/8 border border-[#1f9d57]/25 p-4 text-sm text-[#14181a] font-body animate-[fadeSlideIn_0.2s_ease-out]">
-          <CheckCircle2 size={16} className="text-[#1f9d57] mt-0.5 flex-shrink-0" />
+        <p className="mt-3 flex items-start gap-2.5 rounded-input bg-surface border border-line p-3.5 text-sm text-ink font-body animate-[fadeSlideIn_0.2s_ease-out]">
+          <span aria-hidden="true" className="mt-1.5 w-2 h-2 rounded-[2px] bg-ok flex-shrink-0" />
           {de.form.pdfUploadSuccess.replace('{count}', String(state.count))}
-        </div>
+        </p>
       )}
       {state.kind === 'error' && (
-        <div className="mt-3 flex items-start gap-2 rounded-2xl bg-[#b8791c]/8 border border-[#b8791c]/25 p-4 text-sm text-[#14181a] font-body animate-[fadeSlideIn_0.2s_ease-out]">
-          <AlertTriangle size={16} className="text-[#b8791c] mt-0.5 flex-shrink-0" />
+        <p className="mt-3 flex items-start gap-2.5 rounded-input bg-surface border border-line p-3.5 text-sm text-ink font-body animate-[fadeSlideIn_0.2s_ease-out]">
+          <span aria-hidden="true" className="mt-1.5 w-2 h-2 rounded-[2px] bg-warn flex-shrink-0" />
           {state.message}
-        </div>
+        </p>
       )}
     </div>
   );

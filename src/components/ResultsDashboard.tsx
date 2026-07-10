@@ -1,11 +1,10 @@
 import type { CheckResult, ResultSummary } from '../engine/types';
 import { ResultCard } from './ResultCard';
 import { FORMAL_LABELS } from './formalLabels';
-import { CategoryIcon } from './categoryIcons';
 import { Paywall } from './Paywall';
 import { LetterView } from './LetterView';
 import { de } from '../i18n/de';
-import { RotateCcw, AlertTriangle, XCircle, CheckCircle2, Sparkles, Lock, FileText } from 'lucide-react';
+import { RotateCcw, Lock } from 'lucide-react';
 
 type Props = {
   results: CheckResult[];
@@ -20,61 +19,50 @@ type Props = {
 };
 
 function scoreColor(score: number): string {
-  if (score >= 80) return '#1f9d57';
-  if (score >= 55) return '#b8791c';
-  return '#cf4b52';
+  if (score >= 80) return 'var(--color-ok)';
+  if (score >= 55) return 'var(--color-warn)';
+  return 'var(--color-alert)';
 }
 
-function ScoreRing({ score }: { score: number }) {
-  const r = 54;
-  const circumference = 2 * Math.PI * r;
-  const filled = (score / 100) * circumference;
+/** Typografisches Verdikt: große Tabular-Zahl + schmaler Meter, kein Gauge */
+function ScoreBlock({ score }: { score: number }) {
   const color = scoreColor(score);
-
   return (
-    <div className="relative w-36 h-36 animate-[score-pop_0.5s_ease-out]">
-      <svg viewBox="0 0 128 128" className="w-full h-full -rotate-90">
-        <circle cx="64" cy="64" r={r} fill="none" stroke="#e4e8e5" strokeWidth="11" />
-        <circle
-          cx="64" cy="64" r={r} fill="none"
-          stroke={color} strokeWidth="11" strokeLinecap="round"
-          strokeDasharray={`${filled} ${circumference - filled}`}
-          className="animate-[ring-draw_1s_ease-out]"
+    <div>
+      <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint mb-2">{de.results.scoreLabel}</p>
+      <p className="font-heading text-5xl font-extrabold tracking-tight leading-none tabular-nums" style={{ color }}>
+        {score}
+        <span className="text-xl font-semibold text-ink-faint">/100</span>
+      </p>
+      <div className="mt-3 h-1 max-w-[10rem] bg-line rounded-full overflow-hidden">
+        <div
+          className="h-full rounded-full origin-left animate-[barGrow_0.6s_ease-out]"
+          style={{ width: `${score}%`, background: color }}
         />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-heading text-4xl font-semibold" style={{ color }}>{score}</span>
-        <span className="text-[10px] text-[#7c8387] font-body uppercase tracking-wider">{de.results.scoreLabel}</span>
       </div>
     </div>
   );
 }
 
 function LockedFindingRow({ result }: { result: CheckResult }) {
-  const isFormal = result.category.startsWith('_');
   const label = FORMAL_LABELS[result.category] ?? result.category;
-  const severityColor = result.status === 'alert' ? '#cf4b52' : '#b8791c';
-  const severityLabel = result.status === 'alert' ? de.results.statusAlert : de.results.statusWarning;
-  const SeverityIcon = result.status === 'alert' ? XCircle : AlertTriangle;
+  const isAlert = result.status === 'alert';
 
   return (
-    <div className="flex items-center gap-3.5 bg-white border border-[#e4e8e5] rounded-xl px-5 py-4">
-      {isFormal
-        ? <FileText size={18} strokeWidth={1.8} className="text-[#7c8387] flex-shrink-0" />
-        : <CategoryIcon category={result.category} size={18} strokeWidth={1.8} className="text-[#7c8387] flex-shrink-0" />}
+    <div className="flex items-center gap-3.5 bg-surface border border-line rounded-card px-5 py-4">
+      <span aria-hidden="true" className={`w-2 h-2 rounded-[2px] flex-shrink-0 ${isAlert ? 'bg-alert' : 'bg-warn'}`} />
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2.5 mb-0.5">
-          <span className="text-sm font-body font-semibold text-[#14181a]">{label}</span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-body font-medium" style={{ color: severityColor }}>
-            <SeverityIcon size={11} />
-            {severityLabel}
+        <div className="flex flex-wrap items-baseline gap-x-2.5 mb-0.5">
+          <span className="text-sm font-body font-semibold text-ink">{label}</span>
+          <span className={`font-mono text-[11px] ${isAlert ? 'text-alert' : 'text-warn'}`}>
+            {isAlert ? de.results.statusAlert : de.results.statusWarning}
           </span>
         </div>
-        <p className="text-xs text-[#7c8387] font-body blur-[5px] select-none truncate" aria-hidden="true">
+        <p className="text-xs text-ink-faint font-body blur-[5px] select-none truncate" aria-hidden="true">
           {result.message}
         </p>
       </div>
-      <Lock size={15} className="text-[#7c8387] flex-shrink-0" />
+      <Lock size={15} className="text-ink-faint flex-shrink-0" aria-hidden="true" />
     </div>
   );
 }
@@ -97,80 +85,92 @@ export function ResultsDashboard({
 
   return (
     <div className="animate-[fadeSlideIn_0.3s_ease-out]">
-      <h2 className="font-heading text-3xl font-semibold text-[#14181a] mb-6">{de.results.title}</h2>
+      <h2 className="font-heading text-3xl font-extrabold tracking-tight text-ink mb-2">{de.results.title}</h2>
+      <p className="font-mono text-[11px] text-ink-faint mb-8 tabular-nums">
+        {positionResults.length} {positionResults.length === 1 ? 'Position' : 'Positionen'} geprüft · Zeitraum {billingPeriodMonths} {billingPeriodMonths === 1 ? 'Monat' : 'Monate'}
+      </p>
 
       {billingPeriodMonths < 12 && (
-        <div className="bg-white border border-[#e4e8e5] rounded-xl p-4 mb-5 text-sm text-[#565d61] font-body">
+        <p className="text-sm text-ink-soft font-body mb-4 max-w-2xl">
           {de.results.annualizedNote.replace('{months}', String(billingPeriodMonths))}
-        </div>
+        </p>
       )}
 
       {einwendungsfristEnd && (
-        <div className="bg-[#0c7a46]/5 border border-[#0c7a46]/20 rounded-xl p-4 mb-5 text-sm text-[#0c7a46] font-body">
+        <p className="text-sm text-ink-soft font-body mb-4 max-w-2xl">
           {de.results.einwendungsfrist.replace('{date}', einwendungsfristEnd)}
-        </div>
+        </p>
       )}
 
-      {/* Free summary: score + counts + savings */}
-      <div className="bg-white border border-[#e4e8e5] rounded-2xl p-7 sm:p-9 mb-8">
-        <div className="flex flex-col sm:flex-row items-center gap-8 sm:gap-12 justify-center">
-          <ScoreRing score={summary.score} />
-          <div className="flex flex-col items-center sm:items-start gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
+      {/* Verdikt — Doppellinie, drei Kennzahlen, dokumentarisch */}
+      <section className="border-y-2 border-ink py-7 mb-10">
+        <div className="grid sm:grid-cols-3 gap-x-8 gap-y-7">
+          <ScoreBlock score={summary.score} />
+
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint mb-2">Befunde</p>
+            <div className="space-y-1.5">
               {summary.alertCount > 0 && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#cf4b52]/8 text-[#cf4b52] text-sm font-body font-semibold">
-                  <XCircle size={14} />
+                <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <span aria-hidden="true" className="w-2 h-2 rounded-[2px] bg-alert" />
                   {de.results.alertCount.replace('{count}', String(summary.alertCount))}
-                </span>
+                </p>
               )}
               {summary.warningCount > 0 && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#b8791c]/10 text-[#9a6415] text-sm font-body font-semibold">
-                  <AlertTriangle size={14} />
+                <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <span aria-hidden="true" className="w-2 h-2 rounded-[2px] bg-warn" />
                   {de.results.warningCount.replace('{count}', String(summary.warningCount))}
-                </span>
+                </p>
               )}
               {!hasFindings && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1f9d57]/10 text-[#1f9d57] text-sm font-body font-semibold">
-                  <CheckCircle2 size={14} />
+                <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <span aria-hidden="true" className="w-2 h-2 rounded-[2px] bg-ok" />
                   {de.results.noIssues}
-                </span>
+                </p>
+              )}
+              {okCount > 0 && (
+                <p className="flex items-center gap-2 text-sm text-ink-soft">
+                  <span aria-hidden="true" className="w-2 h-2 rounded-[2px] bg-ok" />
+                  {okCount} Positionen im Normalbereich
+                </p>
               )}
             </div>
-            {summary.totalSavingPotentialEur > 0 && (
-              <div className="text-center sm:text-left">
-                <p className="text-xs text-[#7c8387] font-body uppercase tracking-wider mb-0.5">{de.results.savingTeaser}</p>
-                <p className="font-heading text-4xl font-semibold text-[#0c7a46]">
-                  {summary.totalSavingPotentialEur.toLocaleString('de-DE')} €
-                </p>
-              </div>
-            )}
           </div>
+
+          {summary.totalSavingPotentialEur > 0 ? (
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint mb-2">{de.results.savingTeaser}</p>
+              <p className="font-heading text-5xl font-extrabold tracking-tight leading-none text-green tabular-nums">
+                {summary.totalSavingPotentialEur.toLocaleString('de-DE')}<span className="text-xl font-semibold"> €</span>
+              </p>
+            </div>
+          ) : <div className="hidden sm:block" />}
         </div>
 
         {totalResult && totalResult.actualPerSqm !== undefined && totalResult.benchmarkPerSqm !== undefined && (
-          <p className="text-sm text-[#7c8387] font-body text-center mt-7 leading-relaxed">
+          <p className="text-sm text-ink-soft font-body mt-6 pt-5 border-t border-line leading-relaxed tabular-nums">
             {totalResult.message} ({totalResult.actualPerSqm.toFixed(2)} {de.results.perSqmLabel}, {de.results.nationalAverage}: {totalResult.benchmarkPerSqm.toFixed(2)})
           </p>
         )}
-      </div>
+      </section>
 
       {unlocked ? (
         <>
-          <div className="inline-flex items-center gap-1.5 mb-4 px-3 py-1.5 rounded-lg bg-[#1f9d57]/10 text-[#0c7a46] text-sm font-body font-semibold">
-            <Sparkles size={14} />
+          <p className="flex items-center gap-2 mb-5 text-sm font-semibold text-green">
+            <span aria-hidden="true" className="w-2 h-2 rounded-[2px] bg-green" />
             {de.paywall.unlocked}
-          </div>
-          <div className="space-y-3">
+          </p>
+          <div className="space-y-2.5">
             {formalResults.map((r, i) => <ResultCard key={`formal-${i}`} result={r} />)}
             {positionResults.length > 0 && (
               <>
-                <h3 className="font-body text-xs font-bold text-[#7c8387] uppercase tracking-wider pt-2">Einzelpositionen</h3>
+                <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-faint pt-4 pb-1">Einzelpositionen</h3>
                 {positionResults.map((r, i) => <ResultCard key={`pos-${i}`} result={r} />)}
               </>
             )}
             {infoResults.length > 0 && (
               <>
-                <h3 className="font-body text-xs font-bold text-[#7c8387] uppercase tracking-wider pt-2">Hinweise</h3>
+                <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-faint pt-4 pb-1">Hinweise</h3>
                 {infoResults.map((r, i) => <ResultCard key={`info-${i}`} result={r} />)}
               </>
             )}
@@ -181,7 +181,7 @@ export function ResultsDashboard({
         <>
           {sampleFinding && (
             <section className="mb-8">
-              <h3 className="font-heading text-xl font-semibold text-[#14181a] mb-3">
+              <h3 className="font-heading text-xl font-bold text-ink mb-3">
                 {de.results.sampleFindingTitle}
               </h3>
               <ResultCard result={sampleFinding} />
@@ -190,14 +190,14 @@ export function ResultsDashboard({
 
           {lockedFindings.length > 0 && (
             <section className="mb-8">
-              <h3 className="font-heading text-xl font-semibold text-[#14181a] mb-3">
+              <h3 className="font-heading text-xl font-bold text-ink mb-3">
                 {de.results.lockedTitle}
               </h3>
               <div className="space-y-2.5">
                 {lockedFindings.map((r, i) => <LockedFindingRow key={`locked-${i}`} result={r} />)}
               </div>
               {okCount > 0 && (
-                <p className="text-xs text-[#7c8387] font-body mt-3">
+                <p className="text-xs text-ink-faint font-body mt-3">
                   {de.results.lockedOkNote.replace('{count}', String(okCount))}
                 </p>
               )}
@@ -210,9 +210,9 @@ export function ResultsDashboard({
 
       <button
         onClick={onReset}
-        className="flex items-center gap-2 mx-auto mt-10 px-6 py-3 rounded-xl bg-white border border-[#e4e8e5] text-[#14181a] font-body font-semibold text-sm hover:bg-[#eef1ef] active:scale-[0.99] transition-all cursor-pointer"
+        className="flex items-center gap-2 mx-auto mt-10 px-6 py-3 rounded-btn bg-surface border border-line-strong text-ink font-body font-semibold text-sm hover:border-ink active:translate-y-px transition-[border-color] duration-150 ease-out cursor-pointer"
       >
-        <RotateCcw size={15} />
+        <RotateCcw size={15} aria-hidden="true" />
         {de.form.resetButton}
       </button>
     </div>

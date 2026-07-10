@@ -1,6 +1,6 @@
 import { de } from '../i18n/de';
 
-/** Pure typographic wordmark — no boxed glyph */
+/** Rein typografische Wortmarke — kein Glyph-Kasten */
 function Wordmark({ className = '' }: { className?: string }) {
   return (
     <span className={`font-heading font-extrabold tracking-[-0.03em] text-ink ${className}`}>
@@ -11,17 +11,27 @@ function Wordmark({ className = '' }: { className?: string }) {
 
 function LegalSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="text-xs text-[#7c8387] font-body">
-      <summary className="cursor-pointer hover:text-[#14181a] transition-colors inline-block font-medium">{title}</summary>
-      <div className="mt-2 max-w-xl text-left leading-relaxed">{children}</div>
+    <details className="inline-block">
+      <summary className="cursor-pointer font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint hover:text-ink transition-colors duration-150">
+        {title}
+      </summary>
+      <div className="mt-3 mb-4 max-w-xl text-left text-xs text-ink-faint font-body leading-relaxed">{children}</div>
     </details>
   );
 }
 
+const RATGEBER_LINKS = [
+  { href: '/ratgeber/nebenkostenabrechnung-pruefen', label: 'Abrechnung prüfen' },
+  { href: '/ratgeber/nebenkostenabrechnung-frist', label: 'Fristen (§556 BGB)' },
+  { href: '/ratgeber/nicht-umlagefaehige-nebenkosten', label: 'Nicht umlagefähige Kosten' },
+  { href: '/ratgeber/nebenkosten-pro-qm', label: 'Nebenkosten pro m²' },
+  { href: '/ratgeber/widerspruch-nebenkostenabrechnung', label: 'Widerspruch einlegen' },
+];
+
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#f4f6f4] flex flex-col">
-      <header className="bg-[#f4f6f4]/95 backdrop-blur border-b border-[#e4e8e5] py-3.5 px-6 sticky top-0 z-30">
+    <div className="min-h-screen bg-paper flex flex-col">
+      <header className="bg-paper/95 backdrop-blur border-b border-line py-3.5 px-6 sticky top-0 z-30">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
           <a href="/" className="text-[19px] leading-none"><Wordmark /></a>
           <span className="hidden sm:block font-mono text-[11px] text-ink-faint uppercase tracking-wider">
@@ -36,36 +46,36 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </main>
 
-      <footer className="border-t border-[#e4e8e5] py-10 px-6 bg-[#eef1ef]">
+      {/* Kolophon — ein dichter typografischer Abschluss statt Link-Spalten */}
+      <footer className="border-t border-line py-10 px-6">
         <div className="max-w-5xl mx-auto">
-          <div className="grid sm:grid-cols-[1.2fr_1fr_1fr_1fr] gap-8 mb-8">
-            <div>
-              <div className="mb-3 text-[17px]">
-                <Wordmark />
-              </div>
-              <p className="text-xs text-[#7c8387] font-body leading-relaxed max-w-xs">
-                {de.app.disclaimer}
-              </p>
-            </div>
-            <nav className="text-xs text-[#7c8387] font-body leading-relaxed" aria-label="Ratgeber">
-              <p className="font-semibold text-[#14181a] mb-2">Ratgeber</p>
-              <ul className="space-y-1.5">
-                <li><a className="hover:text-[#14181a] transition-colors" href="/ratgeber/nebenkostenabrechnung-pruefen">Abrechnung prüfen: Anleitung</a></li>
-                <li><a className="hover:text-[#14181a] transition-colors" href="/ratgeber/nebenkostenabrechnung-frist">Fristen (§556 BGB)</a></li>
-                <li><a className="hover:text-[#14181a] transition-colors" href="/ratgeber/nicht-umlagefaehige-nebenkosten">Nicht umlagefähige Kosten</a></li>
-                <li><a className="hover:text-[#14181a] transition-colors" href="/ratgeber/nebenkosten-pro-qm">Nebenkosten pro m² (2024)</a></li>
-                <li><a className="hover:text-[#14181a] transition-colors" href="/ratgeber/widerspruch-nebenkostenabrechnung">Widerspruch einlegen</a></li>
-              </ul>
-            </nav>
-            <div className="text-xs text-[#7c8387] font-body leading-relaxed">
-              <p className="font-semibold text-[#14181a] mb-2">Datengrundlage</p>
-              <p>
-                Betriebskostenspiegel des Deutschen Mieterbunds (DMB) ·
-                Betriebskostenverordnung (BetrKV) · §§ 556, 259 BGB ·
-                TKG-Novelle 2024
-              </p>
-            </div>
-            <div className="space-y-2.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pb-5 border-b border-line">
+            <span className="text-[17px]"><Wordmark /></span>
+            <span className="font-mono text-[11px] text-ink-faint">
+              Prüfung im Browser · keine Rechtsberatung · 14 Tage Geld-zurück
+            </span>
+          </div>
+
+          <div className="pt-5 space-y-4 text-xs text-ink-faint font-body leading-relaxed">
+            <p className="max-w-3xl">
+              Nebenkosten Ninja prüft Nebenkostenabrechnungen regelbasiert gegen §2 BetrKV, §556 BGB,
+              die HeizkostenV, das CO2KostAufG, die TKG-Novelle 2024 und den Betriebskostenspiegel des
+              Deutschen Mieterbunds (DMB). {de.app.disclaimer}
+            </p>
+
+            <p className="max-w-3xl">
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em]">Ratgeber</span>{' — '}
+              {RATGEBER_LINKS.map((link, i) => (
+                <span key={link.href}>
+                  <a className="underline decoration-line underline-offset-2 hover:text-ink hover:decoration-ink transition-colors duration-150" href={link.href}>
+                    {link.label}
+                  </a>
+                  {i < RATGEBER_LINKS.length - 1 ? ' · ' : ''}
+                </span>
+              ))}
+            </p>
+
+            <div className="flex flex-wrap gap-x-6 gap-y-1">
               <LegalSection title="Impressum">
                 <p>
                   Angaben gemäß § 5 TMG / § 5 DDG<br /><br />
@@ -81,7 +91,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   Enver Cetin (Anschrift wie oben)<br /><br />
                   <strong>EU-Streitschlichtung</strong><br />
                   Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit:{' '}
-                  <a className="underline hover:text-[#14181a]" href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noopener noreferrer">
+                  <a className="underline hover:text-ink" href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noopener noreferrer">
                     ec.europa.eu/consumers/odr
                   </a>. Unsere E-Mail-Adresse finden Sie oben.<br /><br />
                   <strong>Verbraucherstreitbeilegung</strong><br />
@@ -103,7 +113,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   Beim Kauf des Komplett-Reports verarbeitet Stripe Payments Europe, Ltd. Ihre Zahlungsdaten
                   (u. a. Name, Zahlungsmittel, Transaktionsdaten) zur Vertragserfüllung (Art. 6 Abs. 1 lit. b
                   DSGVO). Es gilt die Datenschutzerklärung von Stripe:{' '}
-                  <a className="underline hover:text-[#14181a]" href="https://stripe.com/de/privacy" target="_blank" rel="noopener noreferrer">
+                  <a className="underline hover:text-ink" href="https://stripe.com/de/privacy" target="_blank" rel="noopener noreferrer">
                     stripe.com/de/privacy
                   </a>.<br /><br />
                   <strong>Reichweitenmessung</strong><br />
@@ -170,9 +180,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </LegalSection>
             </div>
           </div>
-          <p className="text-xs text-[#7c8387] font-body border-t border-[#e4e8e5] pt-5">
-            Analyse läuft im Browser · Keine Rechtsberatung · Schnell-Check kostenlos · 14 Tage Geld-zurück
-          </p>
         </div>
       </footer>
     </div>
