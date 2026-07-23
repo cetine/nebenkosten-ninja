@@ -22,36 +22,38 @@ Produkt:
   strittige Gesamtsumme, größter Befund im Detail.
 - Komplett-Report: 9,90 € einmalig — alle Befunde mit Rechtsgrundlage, strittiger Betrag pro
   Position, fertiger Widerspruchsbrief, Belegeinsicht-Anleitung (§259 BGB).
-- Methodik: feste, nachvollziehbare Regeln (kein LLM zur Laufzeit); keine Rechtsberatung im
+- Methodik: feste, nachvollziehbare Regeln entscheiden über jeden Befund; der kostenlose
+  Check läuft vollständig im Browser. Im Komplett-Report optional: KI-Ausformulierung der
+  regelbasierten Befunde (nur mit ausdrücklicher Einwilligung). Keine Rechtsberatung im
   Sinne des RDG. Betreiber: Enver Cetin, Kontakt: kontakt@nebenkosten-ninja.de.
 
 ## Kern-Seiten
 
-- [Nebenkostenabrechnung prüfen (kostenloses Tool)](https://nebenkosten-ninja.vercel.app/): Der Sofort-Check im Browser
-- [Ratgeber-Übersicht](https://nebenkosten-ninja.vercel.app/ratgeber/): Alle Anleitungen und Kostenarten-Vergleichswerte
+- [Nebenkostenabrechnung prüfen (kostenloses Tool)](https://nebenkosten-ninja.de/): Der Sofort-Check im Browser
+- [Ratgeber-Übersicht](https://nebenkosten-ninja.de/ratgeber/): Alle Anleitungen und Kostenarten-Vergleichswerte
 
 ## Ratgeber — Grundlagen
 
-- [Nebenkostenabrechnung prüfen: die Anleitung](https://nebenkosten-ninja.vercel.app/ratgeber/nebenkostenabrechnung-pruefen): Schritt-für-Schritt-Prüfung von Fristen, Kostenarten und Heizkosten
-- [Fristen der Nebenkostenabrechnung](https://nebenkosten-ninja.vercel.app/ratgeber/nebenkostenabrechnung-frist): 12-Monats-Fristen nach §556 BGB für Vermieter und Mieter
-- [Nicht umlagefähige Nebenkosten](https://nebenkosten-ninja.vercel.app/ratgeber/nicht-umlagefaehige-nebenkosten): Checkliste der Posten, die Mieter nicht zahlen müssen
-- [Nebenkosten pro m²](https://nebenkosten-ninja.vercel.app/ratgeber/nebenkosten-pro-qm): Alle Vergleichswerte des Betriebskostenspiegels 2024 als Tabelle
-- [Widerspruch gegen die Nebenkostenabrechnung](https://nebenkosten-ninja.vercel.app/ratgeber/widerspruch-nebenkostenabrechnung): Frist, Form und Musteraufbau
+- [Nebenkostenabrechnung prüfen: die Anleitung](https://nebenkosten-ninja.de/ratgeber/nebenkostenabrechnung-pruefen): Schritt-für-Schritt-Prüfung von Fristen, Kostenarten und Heizkosten
+- [Fristen der Nebenkostenabrechnung](https://nebenkosten-ninja.de/ratgeber/nebenkostenabrechnung-frist): 12-Monats-Fristen nach §556 BGB für Vermieter und Mieter
+- [Nicht umlagefähige Nebenkosten](https://nebenkosten-ninja.de/ratgeber/nicht-umlagefaehige-nebenkosten): Checkliste der Posten, die Mieter nicht zahlen müssen
+- [Nebenkosten pro m²](https://nebenkosten-ninja.de/ratgeber/nebenkosten-pro-qm): Alle Vergleichswerte des Betriebskostenspiegels 2024 als Tabelle
+- [Widerspruch gegen die Nebenkostenabrechnung](https://nebenkosten-ninja.de/ratgeber/widerspruch-nebenkostenabrechnung): Frist, Form und Musteraufbau
 
 ## Ratgeber — Kostenarten (Vergleichswerte 2024, Umlagefähigkeit)
 
-- [Heizkosten](https://nebenkosten-ninja.vercel.app/ratgeber/heizkosten)
-- [Warmwasserkosten](https://nebenkosten-ninja.vercel.app/ratgeber/warmwasserkosten)
-- [Wasserkosten](https://nebenkosten-ninja.vercel.app/ratgeber/wasserkosten)
-- [Grundsteuer](https://nebenkosten-ninja.vercel.app/ratgeber/grundsteuer)
-- [Müllgebühren](https://nebenkosten-ninja.vercel.app/ratgeber/muellgebuehren)
-- [Gebäudereinigung](https://nebenkosten-ninja.vercel.app/ratgeber/gebaeudereinigung)
-- [Gartenpflege](https://nebenkosten-ninja.vercel.app/ratgeber/gartenpflege)
-- [Aufzugskosten](https://nebenkosten-ninja.vercel.app/ratgeber/aufzugskosten)
-- [Straßenreinigung](https://nebenkosten-ninja.vercel.app/ratgeber/strassenreinigung)
-- [Beleuchtung/Allgemeinstrom](https://nebenkosten-ninja.vercel.app/ratgeber/allgemeinstrom)
-- [Schornsteinfegerkosten](https://nebenkosten-ninja.vercel.app/ratgeber/schornsteinfegerkosten)
-- [Versicherungskosten](https://nebenkosten-ninja.vercel.app/ratgeber/versicherungskosten)
-- [Hausmeisterkosten](https://nebenkosten-ninja.vercel.app/ratgeber/hausmeisterkosten)
-- [Kabelgebühren](https://nebenkosten-ninja.vercel.app/ratgeber/kabelgebuehren)
-- [Sonstige Betriebskosten](https://nebenkosten-ninja.vercel.app/ratgeber/sonstige-betriebskosten)
+- [Heizkosten](https://nebenkosten-ninja.de/ratgeber/heizkosten)
+- [Warmwasserkosten](https://nebenkosten-ninja.de/ratgeber/warmwasserkosten)
+- [Wasserkosten](https://nebenkosten-ninja.de/ratgeber/wasserkosten)
+- [Grundsteuer](https://nebenkosten-ninja.de/ratgeber/grundsteuer)
+- [Müllgebühren](https://nebenkosten-ninja.de/ratgeber/muellgebuehren)
+- [Gebäudereinigung](https://nebenkosten-ninja.de/ratgeber/gebaeudereinigung)
+- [Gartenpflege](https://nebenkosten-ninja.de/ratgeber/gartenpflege)
+- [Aufzugskosten](https://nebenkosten-ninja.de/ratgeber/aufzugskosten)
+- [Straßenreinigung](https://nebenkosten-ninja.de/ratgeber/strassenreinigung)
+- [Beleuchtung/Allgemeinstrom](https://nebenkosten-ninja.de/ratgeber/allgemeinstrom)
+- [Schornsteinfegerkosten](https://nebenkosten-ninja.de/ratgeber/schornsteinfegerkosten)
+- [Versicherungskosten](https://nebenkosten-ninja.de/ratgeber/versicherungskosten)
+- [Hausmeisterkosten](https://nebenkosten-ninja.de/ratgeber/hausmeisterkosten)
+- [Kabelgebühren](https://nebenkosten-ninja.de/ratgeber/kabelgebuehren)
+- [Sonstige Betriebskosten](https://nebenkosten-ninja.de/ratgeber/sonstige-betriebskosten)

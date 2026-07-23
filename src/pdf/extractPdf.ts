@@ -40,5 +40,6 @@ export async function extractStatementFromPdf(file: File): Promise<ExtractedStat
     throw new Error('NO_TEXT');
   }
 
-  return parseStatementText(fullText);
+  // Raw text is kept (capped) so the paid tier can offer AI re-extraction.
+  return { ...parseStatementText(fullText), rawText: fullText.slice(0, 150_000) };
 }

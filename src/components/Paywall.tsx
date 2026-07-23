@@ -55,23 +55,30 @@ export function Paywall({ onBeforeRedirect }: Props) {
           <p className="text-xs text-ink-faint font-body mt-3">{de.paywall.priceNote}</p>
 
           {showPromo ? (
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <Tag size={13} className="text-ink-faint" aria-hidden="true" />
+            <div className="mt-4">
+              <label
+                htmlFor="promo-code"
+                className="flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-faint mb-1.5"
+              >
+                <Tag size={12} aria-hidden="true" />
+                {de.paywall.promoLabel}
+              </label>
               <input
                 type="text"
+                id="promo-code"
+                name="promo-code"
                 value={promoCode}
                 onChange={e => { setPromoCode(e.target.value); setError(null); }}
                 placeholder={de.paywall.promoPlaceholder}
-                aria-label={de.paywall.promoToggle}
                 autoCapitalize="characters"
-                className="bg-surface border border-line-strong rounded-input px-3 py-2 text-sm font-mono text-ink uppercase placeholder:normal-case placeholder:font-body placeholder:text-ink-faint focus:outline-none focus:border-green focus:ring-2 focus:ring-green/25 transition-[border-color] duration-150 w-40"
+                className="bg-surface border border-line-strong rounded-input px-3 py-2 text-base sm:text-sm font-mono text-ink uppercase placeholder:normal-case placeholder:font-body placeholder:text-ink-faint focus:outline-none focus:border-green focus:ring-2 focus:ring-green/25 transition-[border-color] duration-150 w-40"
               />
             </div>
           ) : (
             <button
               type="button"
               onClick={() => setShowPromo(true)}
-              className="mt-4 inline-flex items-center gap-1.5 text-xs text-ink-faint hover:text-green font-body transition-colors duration-150 cursor-pointer"
+              className="mt-2 py-2 inline-flex items-center gap-1.5 text-xs text-ink-faint hover:text-green font-body transition-colors duration-150 cursor-pointer"
             >
               <Tag size={12} aria-hidden="true" />
               {de.paywall.promoToggle}
@@ -92,7 +99,7 @@ export function Paywall({ onBeforeRedirect }: Props) {
           {error && <p className="mt-4 text-sm text-alert font-body">{error}</p>}
         </div>
 
-        {/* Preisanker — echte Vergleichswerte */}
+        {/* Preisanker: echte Vergleichswerte */}
         <div className="bg-panel rounded-card p-5 self-start">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-faint mb-3">
             {de.paywall.anchorTitle}

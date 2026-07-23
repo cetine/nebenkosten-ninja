@@ -44,4 +44,4 @@ User-agent: CCBot
 Allow: /
 
 # Maschinenlesbare Zusammenfassung für LLMs: /llms.txt
-Sitemap: https://nebenkosten-ninja.vercel.app/sitemap.xml
+Sitemap: https://nebenkosten-ninja.de/sitemap.xml

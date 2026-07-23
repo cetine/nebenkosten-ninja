@@ -1,8 +1,11 @@
-import type { CheckResult, ResultSummary } from '../engine/types';
+import { useState } from 'react';
+import type { CheckResult, ResultSummary, UserInput } from '../engine/types';
+import type { ExtractedStatement } from '../pdf/parseStatementText';
 import { ResultCard } from './ResultCard';
 import { FORMAL_LABELS } from './formalLabels';
 import { Paywall } from './Paywall';
 import { LetterView } from './LetterView';
+import { AiReport } from './AiReport';
 import { de } from '../i18n/de';
 import { RotateCcw, Lock } from 'lucide-react';
 
@@ -14,6 +17,12 @@ type Props = {
   einwendungsfristEnd?: string;
   unlocked: boolean;
   letterText: string;
+  /** The analysed input: used by the optional AI formulation */
+  input?: UserInput;
+  /** Raw PDF text, if available: enables the optional AI re-extraction */
+  statementText?: string;
+  /** Applies AI-found positions and re-runs the analysis */
+  onAiApply?: (statement: ExtractedStatement) => void;
   onBeforeRedirect: () => void;
   onReset: () => void;
 };
@@ -58,8 +67,10 @@ function LockedFindingRow({ result }: { result: CheckResult }) {
             {isAlert ? de.results.statusAlert : de.results.statusWarning}
           </span>
         </div>
+        {/* Locked content must NOT reach the DOM: a CSS blur over the real
+            message is removable in DevTools. Render a static teaser instead. */}
         <p className="text-xs text-ink-faint font-body blur-[5px] select-none truncate" aria-hidden="true">
-          {result.message}
+          {de.results.lockedTeaser}
         </p>
       </div>
       <Lock size={15} className="text-ink-faint flex-shrink-0" aria-hidden="true" />
@@ -68,8 +79,10 @@ function LockedFindingRow({ result }: { result: CheckResult }) {
 }
 
 export function ResultsDashboard({
-  results, summary, billingPeriodMonths, einwendungsfristEnd, unlocked, letterText, onBeforeRedirect, onReset,
+  results, summary, billingPeriodMonths, einwendungsfristEnd, unlocked, letterText,
+  input, statementText, onAiApply, onBeforeRedirect, onReset,
 }: Props) {
+  const [aiLetter, setAiLetter] = useState<string | null>(null);
   const positionResults = results.filter(r => !r.category.startsWith('_') && r.ruleId !== 'missing_category');
   const formalResults = results.filter(r => r.category.startsWith('_') && r.category !== '_total');
   const infoResults = results.filter(r => r.ruleId === 'missing_category');
@@ -102,7 +115,7 @@ export function ResultsDashboard({
         </p>
       )}
 
-      {/* Verdikt — Doppellinie, drei Kennzahlen, dokumentarisch */}
+      {/* Verdikt: Doppellinie, drei Kennzahlen, dokumentarisch */}
       <section className="border-y-2 border-ink py-7 mb-10">
         <div className="grid sm:grid-cols-3 gap-x-8 gap-y-7">
           <ScoreBlock score={summary.score} />
@@ -175,7 +188,16 @@ export function ResultsDashboard({
               </>
             )}
           </div>
-          {hasFindings && <LetterView letterText={letterText} />}
+          {(hasFindings || statementText) && onAiApply && (
+            <AiReport
+              findings={results.filter(r => r.status !== 'ok' && r.ruleId !== 'missing_category' && r.ruleId !== 'total')}
+              input={input}
+              statementText={statementText}
+              onApply={statement => { setAiLetter(null); onAiApply(statement); }}
+              onLetter={setAiLetter}
+            />
+          )}
+          {hasFindings && <LetterView letterText={aiLetter ?? letterText} />}
         </>
       ) : (
         <>

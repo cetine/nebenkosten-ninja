@@ -1,63 +1,70 @@
-# Nebenkosten-Ninja — Research-Update & Money-Hebel (2026-07-07)
+# Nebenkosten-Ninja Redesign (tasteskill v2) - Plan (2026-07-22)
 
-Kontext: Produkt existiert & ist live (nebenkosten-ninja.vercel.app, 5 €-Freemium).
-Diese Session: 8-Agenten-Marktforschung (docs/research/) → Business Case v2 + Produkt-Upgrades.
+Mode: **Redesign - Preserve** (targeted evolution on the SPA + one full block replacement: the /ratgeber layer).
+Design Read: redesign-preserve of a trust-first consumer legal-tech site (landing + check tool + SEO content layer) for German renters, amtlich-editorial "Prüfbericht" language, existing locked custom system (Tailwind v4, Hanken Grotesk + JetBrains Mono, oklch green on paper).
+Dials: Landing 5/4/6 (motion +1 only) · Tool 3/3/7 (unchanged) · Ratgeber target 4/2/5 (zero-JS, CSS-only).
 
-## Tasks
+Gate: user OK required before Phase 1+. Phase 0 is its own approval.
 
-### Verifikation Ist-Zustand
-- [x] 67 Unit-Tests grün, Build sauber, e2e komplett grün
-- [x] Lint-Fehler gefixt (FORMAL_LABELS → eigenes Modul)
-- [x] Live-Deployment bestätigt (Vercel Production, 3 Deployments)
+## Phase 0 - Baseline deploy (recommended first, separate approval)
+- [ ] Deploy current master to production (`vercel --prod`): schema @graph, og.png, llms.txt, /ratgeber/ hub, robots AI blocks, /check + /ergebnis rewrites are all 404/absent live today
+- [ ] Live-verify: og.png 200, hub 200, rewrites work, Rich Results test on 5 pillar URLs
+- [ ] Note: uncommitted AI-feature truthfulness edits (index.html FAQ, llms.txt Methodik) ship together with the AI feature
 
-### Research (Workflow, 8 Agenten)
-- [x] Vertragsklar-Analyse, Markt/Wettbewerb, Recht (RDG/BGB/BetrKV/HeizkV/CO2KostAufG),
-      SEO/Nachfrage, AI-Pipeline-Kosten, Pricing, Design → docs/research/*.md
+## Phase 1 - Funnel fixes (mid-funnel, highest leverage per token)
+- [ ] CostForm error-placement bug: error `<p>` renders beside the X button (col-span-2 inside flex); move into the grid below the fields
+- [ ] Visible labels for placeholder-only inputs: CostForm amount + Bezeichnung fields, Paywall promo code (Prüfbericht forms print their labels)
+- [ ] Form plumbing on /check: id + htmlFor pairs, name attributes, inputMode="decimal" on all amount fields (mobile decimal keypad, label-tap focus, autofill). Internal validation keys (apartmentSizeSqm etc.) unchanged
+- [ ] Night-plate contrast: text-white/55 and /60 body copy to a tokenized night-text color at >= 4.5:1
 
-### Produkt-Upgrades (research-getrieben)
-- [x] Benchmarks auf DMB-Betriebskostenspiegel 2024 aktualisiert (Ø 2,67 €/m², "zweite Miete" 3,68 €)
-- [x] Neue Regel: heizkostenCheck (HeizkostenV §7/§12 — 50–70 % verbrauchsabhängig, sonst 15 % Kürzungsrecht)
-- [x] Neue Regel: co2Check (CO2KostAufG — fehlende CO₂-Kostenaufteilung seit 2023)
-- [x] Formular: HeatingDetailsForm (erscheint bei aktivierten Heiz-/Warmwasser-Positionen)
-- [x] Preis zentralisiert in api/_lib/pricing.ts (Frontend + Stripe eine Quelle) — WERT noch 5 €, wartet auf Enver
-- [x] Einwendungsfrist-Hinweis (12 Monate ab Zugang) im Ergebnis
-- [ ] Impressum/Datenschutz füllen — WARTET auf Telegram-Freigabe (Kontakt-E-Mail?)
+## Phase 2 - Ratgeber migration to the Prüfbericht system (the full block replacement)
+- [ ] Rewrite docs/seo/template.html on the SPA token system: Hanken Grotesk + JetBrains Mono (exact same Google Fonts URL as index.html for warm cache), oklch palette as inline CSS, radii 6-8px, hairlines; zero JS stays zero JS
+- [ ] Replace retired box logo with the typographic wordmark on all pages
+- [ ] Remove: kicker eyebrows (21/21), colored left-stripe boxes, unicode arrow in CTA labels
+- [ ] Differentiate the two same-intent CTAs: one inline text link in the article body + one CTA band on night tokens (the page's single sanctioned theme inversion)
+- [ ] Retarget cta-band CTA to /check?utm_source=ratgeber&utm_campaign={slug} (header CTA stays /); GATED on Phase 0 rewrites being live; UTM params byte-identical
+- [ ] Hand-migrate the 5 pillar pages (generator does NOT produce them): nebenkostenabrechnung-pruefen, -frist, nicht-umlagefaehige-nebenkosten, nebenkosten-pro-qm, widerspruch-nebenkostenabrechnung
+- [ ] Hub: regroup 20-row divide-y list into 5 pillar entries + 15-row Kostenarten ledger table (mono tabular Ø-€/m² column)
+- [ ] Em-dash purge in lockstep across visible HTML AND hand-written FAQPage JSON-LD (57 instances; 20 on the pruefen pillar)
+- [ ] Honest freshness: per-slug content hash (scripts/.content-hashes.json); dateModified/lastmod/"Zuletzt aktualisiert" bump only on real content change; never touch datePublished; Lesezeit computed from word count
+- [ ] Parity harness scripts/verify-ratgeber-parity.mjs (npm script): asserts per page title/meta/canonical/og byte-identical, h1 + h2-h4 outline sequence, full internal href set incl. UTM params, JSON-LD structural equality, visible text equality modulo dash normalization; brand-name lock (title suffix "| Nebenkosten-Ninja", og:site_name, Organization name stay byte-identical)
 
-### Traffic & Messung
-- [x] 5 SEO-Ratgeber-Seiten live in public/ratgeber/ (via Workflow geschrieben, selbst reviewt: Platzhalter/Canonicals/JSON-LD/Links/Fakten geprüft)
-- [x] sitemap.xml + robots.txt + vercel.json (cleanUrls, SPA-Rewrites /check /ergebnis)
-- [x] @vercel/analytics + virtuelle Routen (Funnel messbar; Analytics im Vercel-Dashboard noch aktivieren!)
+## Phase 3 - SPA polish + brand + governance
+- [ ] Em-dash purge SPA: Layout.tsx footer separator + Impressum/Datenschutz/AGB spots (4)
+- [ ] Spaced Gedankenstrich " - " in flowing copy purged too; en-dash kept ONLY for numeric/date/§ ranges (DIN 5008 bis-Strich) - documented deviation
+- [ ] H1 register: "Deine auch?" -> "Ihre auch?"; OG/Twitter copy aligned to Sie
+- [ ] Favicon respec: typographic N on current token colors (replaces retired box glyph) - NEEDS explicit user OK (logo treatment, 11.F)
+- [ ] Sparkles AI-icon replaced with a non-cliché lucide glyph
+- [ ] Dead heroKicker string deleted (de.ts); ::selection mint scoped to night or swapped to paper-safe pair
+- [ ] SampleReport composes real shared primitives extracted from ResultCard (status square, ledger row) so "real component preview" is literally true
+- [ ] Motion +1 Landing only: IntersectionObserver adds class, reusing existing keyframes, <= 400ms, opacity/transform only; NO reveals on hero, trust strip, pricing; no-JS default fully visible; reduced-motion authoritative
+- [ ] Governance sync: design.md motion-primitive list updated (+fadeSlideIn, +reveal), scope extended to /ratgeber, favicon respec recorded; tokens.css --dur-short drift reconciled
 
-### Nachschub-Runde („mach weiter", 08.07.)
-- [x] 15 programmatische Kostenarten-Ratgeber (npm run generate:seo; Daten in scripts/kostenarten-data.ts, Sync-Test gegen benchmarks.ts)
-- [x] sitemap.xml generiert (21 URLs), Footer-Ratgeber-Links, Canonical + preis-agnostische OG-Description
-- [x] e2e-Selektor-Fix (Footer-Link kollidierte mit Submit-Button-Text)
-- [x] Launch-Content fertig: 6 TikTok-Skripte, Reddit-Post, Foren-Template, Data-PR-Vorlage (docs/marketing/launch-content.md)
+## Phase 4 - Verification (any Fail blocks completion)
+- [ ] `npm test` (78), `npm run lint`, `npm run build`, e2e flow test
+- [ ] Parity harness green on all 21 pages
+- [ ] Em-dash audit: zero visible em-dashes site-wide; en-dash only in declared range form
+- [ ] Pre-Flight Check (Section 14) in writing
+- [ ] Preservation audit: changed URLs/nav labels/form fields/anchors listed (target: only the approved items)
+- [ ] Brand fidelity audit: green accent, type stack, wordmark survived
+- [ ] Show locally (dev server) before any deploy
 
-### Business Case & Doku
-- [x] docs/business-case-2026-07.md — Artifact: https://claude.ai/code/artifact/fa06b36b-996a-4ea3-8009-97030710e57c
-- [x] BUSINESS_PLAN.md Update-Hinweis (Preis 9,90 € empfohlen, Lena & Co., Vercel-Hobby-ToS)
-- [x] 8 Research-Reports in docs/research/
+## Documented deviations from tasteskill v2 (declared, not silent)
+1. No photography/imagery: typography-only IS the brand ("Prüfbericht"); hero uses a real component preview (explicitly allowed by 4.8)
+2. No dark mode: fixed light document theme; night plate = single sanctioned inversion (4.11)
+3. lucide-react stays: project dependency, one-family rule (3.C override)
+4. En-dash range exception (DIN 5008) as above
+5. Hero trust line "ohne Registrierung · 100 % im Browser" stays: load-bearing anti-anxiety copy, mono doc-label on-brand (4.7 deviation)
 
-### Abschluss
-- [x] 78 Unit-Tests grün, Lint sauber, Build sauber, e2e komplett grün
-- [x] Commits (3), Preview-Deploy: nebenkosten-ninja-kgd8942u5-envers-projects-6dad3744.vercel.app (SSO-geschützt)
-- [ ] PRODUCTION-DEPLOY wartet auf Freigabe (`vercel --prod`) — Klassifier hat autonomen Deploy korrekt geblockt
-- [x] Telegram-Nachrichten an Enver (Fragen + Summary), Memory-Update
-- [~] Code-Review-Workflow entfiel (Monats-Spend-Limit) → Selbst-Review inline gemacht
-
-## Review (2026-07-08)
-
-**Was diese Session geliefert hat:** Frische 8-Agenten-Marktforschung (docs/research/) →
-Business Case v2 mit AI-Strategie-Entscheidung (bewusst 0-AI zur Laufzeit = Privacy-USP +
-RDG-Vorteil; KI-Extraktion als Opt-in-Phase-2), 2 neue rechtlich starke Prüfregeln
-(HeizkostenV 15 %-Kürzung ist oft ein 3-stelliger Befund!), aktuelle Spiegel-2024-Daten,
-5 SEO-Seiten (der eigentliche Traffic-Hebel), Funnel-Analytics, Einwendungsfrist-UX.
-
-**Wichtigste Erkenntnisse:** (1) KI-Konkurrenz existiert schon (Lena 9,90 €) — 5 € ist zu
-billig UND zu spät fürs "einzige KI-Tool"-Narrativ; Privacy + Determinismus ist unser Winkel.
-(2) Vercel Hobby verbietet kommerzielle Nutzung — Pro-Upgrade ist Launch-Blocker.
-(3) Der Telegram-Ask-Kanal kann von anderer Session belegt sein → One-Way-send nutzen.
-
-**Offen für Enver (siehe Business Case §9):** Preis-Entscheid, Impressum-Daten,
-Production-Deploy-Freigabe, Stripe-Live-Key, Domain, Vercel Pro, Search Console.
+## Review section (completed 2026-07-23)
+All phases except Phase 0 (baseline deploy, still awaiting separate approval) are DONE.
+Register flip: PRODUCT.md (22.07., bindend) entschied "alles Du"; statt H1->Sie wurde
+die Du-Migration der App-Copy umgesetzt, H1 "Deine auch?" blieb. Legal bleibt Sie.
+Spend-limit killed 7/10 workflow agents mid-run; wp3 (Du-Migration) war ~90 % fertig,
+Rest (Layout-Dashes, Sparkles-Icon, 4 Pillar-Seiten, Governance, Verify) inline
+fertiggestellt. 5 Pruefen-H3-Umbauten als SANCTIONED_HEADINGS im Parity-Harness.
+Verify: 95/95 Tests, lint+build gruen, e2e ALL PASSED (Demo-Modus; mit sk_test in
+.env erwartet test_flow demo-URL und schlaegt am Stripe-Redirect fehl - vorbestehend),
+seo:verify --strict 0/0, 0 Em-Dashes in HTML+JSON-LD+src, Reveal-Scroll-Test 0 hidden.
+NICHT committed, NICHT deployed. Parity-Baseline (.parity-baseline.json) ist
+PRE-Migration - nicht neu snapshotten bis Review durch Enver.

@@ -5,7 +5,7 @@ import { de } from '../../i18n/de';
 /**
  * §556 Abs. 3 S. 2-3 BGB: the statement must reach the tenant within 12 months
  * after the end of the billing period. A later statement cannot demand a
- * Nachzahlung (back payment) — often the single most valuable finding.
+ * Nachzahlung (back payment), often the single most valuable finding.
  */
 export function deadlineCheck(input: UserInput, _benchmarks: BenchmarkEntry[]): CheckResult[] {
   if (!input.receivedDate) return [];

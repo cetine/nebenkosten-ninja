@@ -119,7 +119,7 @@ def main() -> None:
         page.wait_for_timeout(2500)
         check("zurück auf der App", "localhost:5173" in page.url)
         check("Report freigeschaltet", page.locator("text=Komplett-Report freigeschaltet").is_visible())
-        check("Widerspruchsbrief sichtbar", page.locator("text=Ihr Widerspruchsbrief").is_visible())
+        check("Widerspruchsbrief sichtbar", page.locator("text=Dein Widerspruchsbrief").is_visible())
 
         # Unlock survives a reload (localStorage + verified session)
         page.reload()

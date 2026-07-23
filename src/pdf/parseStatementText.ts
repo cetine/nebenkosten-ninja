@@ -13,6 +13,8 @@ export type ExtractedStatement = {
   periodEnd?: string;
   nachzahlungEur?: number;
   receivedDate?: string;
+  /** Raw statement text, kept for the optional paid AI re-extraction */
+  rawText?: string;
 };
 
 /** Keyword → benchmark category, checked in order (more specific first) */
@@ -86,7 +88,7 @@ function detectNachzahlung(lines: string[]): number | undefined {
 
 /**
  * Heuristic extraction of cost positions from German Nebenkostenabrechnung text.
- * Tables usually end each row with the tenant's share — we take the LAST amount per line.
+ * Tables usually end each row with the tenant's share, we take the LAST amount per line.
  */
 export function parseStatementText(text: string): ExtractedStatement {
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);

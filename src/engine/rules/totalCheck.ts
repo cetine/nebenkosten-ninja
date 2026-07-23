@@ -8,7 +8,7 @@ const ALERT_THRESHOLD = 1.7;
 
 /**
  * Compares the statement total against the sum of benchmark averages for the
- * categories that are actually present — fairer than a flat national total,
+ * categories that are actually present, fairer than a flat national total,
  * which assumes every building has every cost type.
  */
 export function totalCheck(input: UserInput, _benchmarks: BenchmarkEntry[]): CheckResult[] {

@@ -98,7 +98,7 @@ def main() -> None:
         check("zurück auf der App", "localhost:5173" in page.url)
         check("Report per Gratis-Code freigeschaltet",
               page.locator("text=Komplett-Report freigeschaltet").is_visible())
-        check("Widerspruchsbrief sichtbar", page.locator("text=Ihr Widerspruchsbrief").is_visible())
+        check("Widerspruchsbrief sichtbar", page.locator("text=Dein Widerspruchsbrief").is_visible())
 
         browser.close()
 

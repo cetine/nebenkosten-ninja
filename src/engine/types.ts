@@ -25,11 +25,11 @@ export type UserInput = {
   billingPeriodStart: string;
   billingPeriodEnd: string;
   billingPeriodMonths: number;
-  /** Date the statement reached the tenant (DD.MM.YYYY), optional — enables §556 deadline check */
+  /** Date the statement reached the tenant (DD.MM.YYYY), optional, enables §556 deadline check */
   receivedDate?: string;
-  /** Nachzahlung demanded by the landlord in EUR, optional — quantifies deadline finding */
+  /** Nachzahlung demanded by the landlord in EUR, optional, quantifies deadline finding */
   nachzahlungEur?: number;
-  /** Share of heating/hot-water costs billed by consumption in %, optional — enables HeizkostenV §7 check */
+  /** Share of heating/hot-water costs billed by consumption in %, optional, enables HeizkostenV §7 check */
   heatingConsumptionSharePercent?: number;
   /** Whether the statement shows the CO₂ cost split (CO2KostAufG), optional */
   co2SplitShown?: 'yes' | 'no' | 'unknown';

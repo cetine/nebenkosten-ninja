@@ -15,7 +15,7 @@ export function LetterView({ letterText }: Props) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // clipboard unavailable — user can select the text manually
+      // clipboard unavailable: user can select the text manually
     }
   };
 

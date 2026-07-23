@@ -12,7 +12,7 @@
   --font-body: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  /* Ground & ink — kühle Neutrale mit grünem Stich; nie pures Weiß/Schwarz */
+  /* Ground & ink, kühle Neutrale mit grünem Stich; nie pures Weiß/Schwarz */
   --color-paper: oklch(96.5% 0.005 165);
   --color-surface: oklch(98.8% 0.003 165);
   --color-panel: oklch(94.8% 0.006 165);
@@ -22,17 +22,19 @@
   --color-line: oklch(90% 0.006 165);
   --color-line-strong: oklch(84% 0.008 165);
 
-  /* Marke — tiefes Emerald */
+  /* Marke, tiefes Emerald */
   --color-green: oklch(50% 0.125 155);
   --color-green-deep: oklch(35% 0.09 156);
   --color-mint: oklch(78% 0.15 156);
 
-  /* Signature-Dunkelsektion — night-green */
+  /* Signature-Dunkelsektion, night-green */
   --color-night: oklch(18% 0.014 170);
   --color-night-soft: oklch(23% 0.016 168);
   --color-night-line: oklch(30% 0.018 165);
+  /* Fliesstext auf night: gemessen 8.2:1 gegen --color-night (WCAG AA) */
+  --color-night-ink: oklch(74% 0.01 170);
 
-  /* Status — einheitliche Helligkeit, immer mit Text/Form gepaart */
+  /* Status, einheitliche Helligkeit, immer mit Text/Form gepaart */
   --color-ok: oklch(55% 0.13 152);
   --color-warn: oklch(55% 0.11 70);
   --color-alert: oklch(55% 0.155 22);
@@ -67,13 +69,13 @@ h1, h2, h3, h4, h5, h6 {
   hyphens: auto;
 }
 
-/* Fokusringe erscheinen sofort — nie animiert */
+/* Fokusringe erscheinen sofort, nie animiert */
 :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-/* Mono-Dokumentlabel — nur innerhalb von Artefakten (Report-Auszug, Kolophon),
+/* Mono-Dokumentlabel, nur innerhalb von Artefakten (Report-Auszug, Kolophon),
    nie als Section-Eyebrow */
 .doc-label {
   font-family: var(--font-mono);
@@ -83,7 +85,11 @@ h1, h2, h3, h4, h5, h6 {
   text-transform: uppercase;
 }
 
-::selection { background: var(--color-mint); color: var(--color-green-deep); }
+/* Selektion: papiersichere Paarung auf hellen Flaechen (weiss auf green-deep, 10.8:1),
+   Mint nur auf der Night-Sektion (green-deep auf mint, 5.7:1) */
+::selection { background: var(--color-green-deep); color: white; }
+.bg-night ::selection,
+.bg-night::selection { background: var(--color-mint); color: var(--color-green-deep); }
 
 @keyframes fadeSlideIn {
   from { opacity: 0; transform: translateY(-4px); }

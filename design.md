@@ -18,7 +18,12 @@ editorial
 - App-Seiten (/check „Prüfbogen", /ergebnis „Prüfbericht"): Workbench-document —
   Funktion trägt die Seite. Kein Enrichment. Verdikt-Block mit Doppellinie
   (border-y-2 ink) statt Gauge. Befunde als Ledger-Zeilen mit Hairline-Rahmen.
-- Content (ratgeber/*.html): statisch generiert, typografie-only.
+- Content (ratgeber/*.html): statisch generiert, typografie-only, ZERO JS.
+  Seit 2026-07-23 auf demselben Prüfbericht-System (Shell aus
+  docs/seo/template.html: Wortmarke, Hairlines, callout statt Farbstreifen-Box,
+  CTA-Band auf night-Tokens als einzige Theme-Inversion). Dieses Dokument gilt
+  für SPA UND Ratgeber; SEO-Oberflächen (title/h1/h2-h4/Slugs) sind eingefroren,
+  Wächter: `npm run seo:verify` (scripts/verify-ratgeber-parity.mjs).
 
 ## Theme — custom „Prüfbericht"
 Achsen: light paper / grotesk-sans display / chromatic-green accent.
@@ -36,6 +41,7 @@ Achsen: light paper / grotesk-sans display / chromatic-green accent.
 - `--color-mint`       oklch(78% 0.15 156)     — Akzent NUR auf night
 - `--color-night`      oklch(18% 0.014 170)    — Signature-Sektion
 - `--color-night-line` oklch(30% 0.018 165)
+- `--color-night-ink`  oklch(74% 0.01 170)     — Fließtext auf night, 8.2:1
 - `--color-ok`         oklch(55% 0.13 152)
 - `--color-warn`       oklch(55% 0.11 70)
 - `--color-alert`      oklch(55% 0.155 22)
@@ -55,10 +61,22 @@ Dokument, nicht Blase: `--radius-card` 8px · `--radius-input` 6px ·
 ## Motion
 - Motion-cut Projekt. Easings: `--ease-out` cubic-bezier(0.16,1,0.3,1),
   `--ease-in` cubic-bezier(0.7,0,0.84,0).
-- Ein orchestrierter Seiten-Einstieg (riseIn) + barGrow auf Metern +
-  Button-Press (translateY 1px). Maximal 3 Primitive pro Seite.
-- `transition-all` ist verboten — Properties immer benennen.
-- Reduced-motion: global auf 0.01ms kollabiert.
+- Erlaubte Primitive: Seiten-Einstieg (riseIn), fadeSlideIn (View-/Form-Mount),
+  barGrow auf Metern, Button-Press (translateY 1px), Scroll-Reveal via
+  IntersectionObserver (src/hooks/useReveal.ts, riseIn ≤400ms, Stagger ≤60ms).
+- Reveals sind element-motiviert (night-Zeilen, Steps, FAQ), NIE auf Hero,
+  Trust-Strip oder Pricing: Vertrauen und Preis stehen nie auf opacity 0.
+  Ohne JS ist alles sichtbar; Ratgeber-Seiten bleiben komplett statisch.
+- `transition-all` ist verboten: Properties immer benennen.
+- Reduced-motion: global auf 0.01ms kollabiert; useReveal steigt zusätzlich
+  selbst aus.
+
+## Logo / Favicon
+- Wortmarke rein typografisch: „Nebenkosten" ink + „ Ninja" green. Kein
+  Glyph-Kasten im Seiteninhalt.
+- Favicon (respec 2026-07-23, freigegeben): abgerundetes Quadrat in
+  `--color-green` #007742 mit extrabold „N" in surface #f9fcfa. Ersetzt das
+  alte §-Kastenzeichen mit Alt-Palette.
 
 ## Microinteractions stance
 - Silent success (Copy-Button tauscht Label, kein Toast).

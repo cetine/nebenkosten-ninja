@@ -72,7 +72,10 @@ export function PdfUpload({ onExtracted }: Props) {
       <input
         ref={inputRef}
         type="file"
+        id="pdf-upload"
+        name="pdf-upload"
         accept="application/pdf"
+        aria-label={de.form.pdfUpload}
         className="hidden"
         onChange={e => void handleFile(e.target.files?.[0] ?? undefined)}
       />

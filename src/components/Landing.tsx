@@ -1,5 +1,7 @@
 import { de } from '../i18n/de';
 import { ArrowRight, ChevronDown } from 'lucide-react';
+import { LedgerRowHeader } from './report/primitives';
+import { useReveal } from '../hooks/useReveal';
 
 /** Echtes Produkt-Artefakt: ein Auszug aus dem Prüfbericht, als Ledger gesetzt */
 function SampleReport() {
@@ -12,26 +14,28 @@ function SampleReport() {
 
       <div className="px-5 divide-y divide-line">
         <div className="py-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-2 mb-1">
-            <span className="flex items-center gap-2 text-[15px] font-semibold text-ink">
-              <span aria-hidden="true" className="w-2 h-2 rounded-[2px] bg-alert" />
-              Verwaltungskosten
-            </span>
-            <span className="font-mono text-[11px] text-alert whitespace-nowrap">nicht umlagefähig</span>
-          </div>
+          <LedgerRowHeader
+            className="gap-x-2 mb-1"
+            titleClassName="gap-2 text-[15px] font-semibold text-ink"
+            squareTone="bg-alert"
+            title="Verwaltungskosten"
+            status="nicht umlagefähig"
+            statusClassName="text-alert whitespace-nowrap"
+          />
           <p className="text-[13px] text-ink-soft leading-relaxed">
             Dürfen nicht auf Mieter umgelegt werden. Die Position lässt sich vollständig bestreiten.
           </p>
           <p className="font-mono text-[11px] text-ink-faint mt-2 tabular-nums">§2 BetrKV · strittig 138,56 €</p>
         </div>
 
-        <div className="py-4 flex flex-wrap items-baseline justify-between gap-x-2">
-          <span className="flex items-center gap-2 text-[15px] font-semibold text-ink">
-            <span aria-hidden="true" className="w-2 h-2 rounded-[2px] bg-ok" />
-            Grundsteuer
-          </span>
-          <span className="font-mono text-[11px] text-ok whitespace-nowrap">im Normbereich</span>
-        </div>
+        <LedgerRowHeader
+          className="py-4 gap-x-2"
+          titleClassName="gap-2 text-[15px] font-semibold text-ink"
+          squareTone="bg-ok"
+          title="Grundsteuer"
+          status="im Normbereich"
+          statusClassName="text-ok whitespace-nowrap"
+        />
 
         <div className="py-3.5 flex items-center gap-2">
           <span className="font-mono text-[11px] text-ink-faint">+2</span>
@@ -43,6 +47,10 @@ function SampleReport() {
 }
 
 export function Landing({ onStart }: { onStart: () => void }) {
+  const checksRef = useReveal<HTMLDivElement>({ stagger: 50 });
+  const stepsRef = useReveal<HTMLOListElement>({ stagger: 50 });
+  const faqRef = useReveal<HTMLDivElement>({ stagger: 40 });
+
   const cta = (extra = '') => (
     <button
       onClick={onStart}
@@ -79,7 +87,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
         </div>
       </section>
 
-      {/* Trust strip — belegte Zahlen, keine erfundenen Metriken */}
+      {/* Trust strip: belegte Zahlen, keine erfundenen Metriken */}
       <section className="grid grid-cols-1 sm:grid-cols-3 border-y border-line">
         {de.landing.stats.map((stat, i) => (
           <div key={stat.value} className={`py-7 sm:py-8 ${i > 0 ? 'sm:pl-8 sm:border-l border-line border-t sm:border-t-0' : ''}`}>
@@ -90,34 +98,34 @@ export function Landing({ onStart }: { onStart: () => void }) {
         ))}
       </section>
 
-      {/* Signature-Sektion — die Prüfungen, jede mit ihrer Rechtsgrundlage */}
+      {/* Signature-Sektion: die Prüfungen, jede mit ihrer Rechtsgrundlage */}
       <section className="-mx-5 sm:-mx-6 my-20 px-5 sm:px-6 py-16 sm:py-20 bg-night text-white sm:rounded-card">
         <div className="max-w-5xl mx-auto">
           <h2 className="font-heading text-3xl sm:text-[2.6rem] font-extrabold tracking-[-0.02em] leading-tight mb-3 max-w-2xl">
             {de.landing.checksTitle} – jede Prüfung mit klarem Paragraf.
           </h2>
-          <p className="text-[15px] text-white/60 leading-relaxed mb-12 max-w-2xl">{de.landing.checksIntro}</p>
+          <p className="text-[15px] text-night-ink leading-relaxed mb-12 max-w-2xl">{de.landing.checksIntro}</p>
 
-          <div className="grid sm:grid-cols-2 gap-x-12">
+          <div ref={checksRef} className="grid sm:grid-cols-2 gap-x-12">
             {de.landing.checks.map(check => (
               <div key={check.title} className="border-t border-night-line py-5">
                 <div className="flex flex-wrap items-baseline gap-x-2.5 mb-1.5">
                   <h3 className="text-[15px] font-semibold text-white">{check.title}</h3>
                   <span className="font-mono text-[11px] text-mint/80 whitespace-nowrap">{check.ref}</span>
                 </div>
-                <p className="text-[13.5px] text-white/55 leading-relaxed">{check.text}</p>
+                <p className="text-[13.5px] text-night-ink leading-relaxed">{check.text}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* So funktioniert es — echte Ordinalfolge, Nummern erlaubt */}
+      {/* So funktioniert es: echte Ordinalfolge, Nummern erlaubt */}
       <section className="mb-20">
         <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-ink tracking-tight mb-10">
           {de.landing.howTitle}
         </h2>
-        <ol className="grid sm:grid-cols-3 gap-x-8 gap-y-8">
+        <ol ref={stepsRef} className="grid sm:grid-cols-3 gap-x-8 gap-y-8">
           {de.landing.steps.map((step, i) => (
             <li key={step.title} className="border-t-2 border-ink pt-4">
               <p className="font-heading text-2xl font-extrabold text-green leading-none mb-3 tabular-nums" aria-hidden="true">{i + 1}.</p>
@@ -173,7 +181,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
         <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-ink tracking-tight mb-8">
           {de.landing.faqTitle}
         </h2>
-        <div className="divide-y divide-line border-y border-line">
+        <div ref={faqRef} className="divide-y divide-line border-y border-line">
           {de.landing.faq.map(({ q, a }) => (
             <details key={q} className="group py-4">
               <summary className="flex items-center justify-between gap-3 cursor-pointer list-none font-semibold text-[15px] text-ink [&::-webkit-details-marker]:hidden">

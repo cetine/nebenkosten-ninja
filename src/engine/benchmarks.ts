@@ -2,7 +2,7 @@ import type { BenchmarkEntry } from './types';
 
 /**
  * DMB Betriebskostenspiegel, Abrechnungsjahr 2024 (veröffentlicht 18.12.2025).
- * Quelle: mieterbund.de / haufe.de — Werte in EUR/m²/Monat.
+ * Quelle: mieterbund.de / haufe.de, Werte in EUR/m²/Monat.
  * Der Spiegel weist Heizung+Warmwasser kombiniert mit 1,32 €/m² aus; hier
  * proportional auf die beiden Formular-Kategorien aufgeteilt (1,05 + 0,27).
  * Median ≈ 0,85 × Durchschnitt (DMB veröffentlicht keine Mediane).

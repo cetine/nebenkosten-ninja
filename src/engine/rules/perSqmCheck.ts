@@ -4,7 +4,7 @@ import { de } from '../../i18n/de';
 
 /**
  * Benchmark values are EUR/m²/MONTH (Betriebskostenspiegel), while users enter
- * the total EUR for the billing period — so we normalize to monthly per m².
+ * the total EUR for the billing period, so we normalize to monthly per m².
  */
 export function monthlyPerSqm(amount: number, sqm: number, months: number): number {
   return amount / Math.max(months, 1) / sqm;

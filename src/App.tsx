@@ -21,7 +21,7 @@ import { Loader2 } from 'lucide-react';
 
 type View = 'landing' | 'form' | 'results';
 
-/** URL paths per view — enables back-button navigation and funnel tracking in Vercel Analytics. */
+/** URL paths per view: enables back-button navigation and funnel tracking in Vercel Analytics. */
 const VIEW_PATHS: Record<View, string> = {
   landing: '/',
   form: '/check',
@@ -59,6 +59,37 @@ function isoFromDDMMYYYY(ddmmyyyy: string): string {
 
 let customCounter = 0;
 
+/**
+ * Merges extracted positions (regex parser or AI re-extraction) into the form
+ * state: known categories are enabled + filled, unknown ones become custom
+ * rows. Custom rows already present (same label) are not duplicated.
+ */
+function mergeStatementIntoPositions(prev: FormPosition[], statement: ExtractedStatement): FormPosition[] {
+  const next = prev.map(p => {
+    const extracted = statement.positions.find(e => e.category === p.category);
+    return extracted
+      ? { ...p, enabled: true, amount: String(extracted.amount) }
+      : p;
+  });
+  const customs = statement.positions
+    .filter(e => e.category === '_custom')
+    .filter(e => !prev.some(p =>
+      p.category === '_custom'
+      && p.customLabel.trim().toLowerCase() === (e.customLabel ?? '').trim().toLowerCase()
+    ))
+    .map(e => {
+      customCounter++;
+      return {
+        id: `custom_${customCounter}`,
+        category: '_custom',
+        customLabel: e.customLabel ?? '',
+        amount: String(e.amount),
+        enabled: true,
+      };
+    });
+  return [...next, ...customs];
+}
+
 function App() {
   const [view, setView] = useState<View>(() => {
     // Deep links: /check opens the form directly; /ergebnis without state falls back to landing.
@@ -73,6 +104,7 @@ function App() {
   const [nachzahlung, setNachzahlung] = useState('');
   const [heatingShare, setHeatingShare] = useState('');
   const [co2Split, setCo2Split] = useState<Co2Answer | ''>('');
+  const [statementText, setStatementText] = useState('');
   const [positions, setPositions] = useState<FormPosition[]>(buildInitialPositions);
   const [errors, setErrors] = useState<ValidationError[]>([]);
   const [results, setResults] = useState<CheckResult[]>([]);
@@ -168,6 +200,7 @@ function App() {
       setNachzahlung(snapshot.nachzahlung);
       setHeatingShare(snapshot.heatingShare ?? '');
       setCo2Split(snapshot.co2Split ?? '');
+      setStatementText(snapshot.statementText ?? '');
       setPositions(snapshot.positions);
       runAnalysis(buildInput(snapshot));
     }
@@ -191,35 +224,36 @@ function App() {
   const makeSnapshot = (): FormSnapshot => ({
     sizeSqm, persons, billingStart, billingEnd, receivedDate, nachzahlung,
     heatingShare, co2Split, positions,
+    statementText: statementText || undefined,
   });
 
   const handlePdfExtracted = useCallback((statement: ExtractedStatement) => {
-    setPositions(prev => {
-      const next = prev.map(p => {
-        const extracted = statement.positions.find(e => e.category === p.category);
-        return extracted
-          ? { ...p, enabled: true, amount: String(extracted.amount) }
-          : p;
-      });
-      const customs = statement.positions
-        .filter(e => e.category === '_custom')
-        .map(e => {
-          customCounter++;
-          return {
-            id: `custom_${customCounter}`,
-            category: '_custom',
-            customLabel: e.customLabel ?? '',
-            amount: String(e.amount),
-            enabled: true,
-          };
-        });
-      return [...next, ...customs];
-    });
+    setPositions(prev => mergeStatementIntoPositions(prev, statement));
     if (statement.sizeSqm) setSizeSqm(String(statement.sizeSqm));
     if (statement.periodStart) setBillingStart(isoFromDDMMYYYY(statement.periodStart));
     if (statement.periodEnd) setBillingEnd(isoFromDDMMYYYY(statement.periodEnd));
     if (statement.nachzahlungEur) setNachzahlung(String(statement.nachzahlungEur));
+    if (statement.rawText) setStatementText(statement.rawText);
   }, []);
+
+  /** AI re-extraction (paid tier): merge the found positions and re-run the check. */
+  const handleAiApply = useCallback((statement: ExtractedStatement) => {
+    const nextPositions = mergeStatementIntoPositions(positions, statement);
+    const nextSize = sizeSqm || (statement.sizeSqm ? String(statement.sizeSqm) : '');
+    const nextStart = billingStart || (statement.periodStart ? isoFromDDMMYYYY(statement.periodStart) : '');
+    const nextEnd = billingEnd || (statement.periodEnd ? isoFromDDMMYYYY(statement.periodEnd) : '');
+    const nextNachzahlung = nachzahlung || (statement.nachzahlungEur ? String(statement.nachzahlungEur) : '');
+    setPositions(nextPositions);
+    setSizeSqm(nextSize);
+    setBillingStart(nextStart);
+    setBillingEnd(nextEnd);
+    setNachzahlung(nextNachzahlung);
+    runAnalysis(buildInput({
+      sizeSqm: nextSize, persons, billingStart: nextStart, billingEnd: nextEnd,
+      receivedDate, nachzahlung: nextNachzahlung, heatingShare, co2Split,
+      positions: nextPositions,
+    }));
+  }, [positions, sizeSqm, billingStart, billingEnd, nachzahlung, persons, receivedDate, heatingShare, co2Split, buildInput, runAnalysis]);
 
   const handleSubmit = () => {
     runAnalysis(buildInput({
@@ -267,9 +301,12 @@ function App() {
   }, [results.length]);
 
   const summary = useMemo(() => summarize(results), [results]);
+  // The Widerspruchsbrief is the paid deliverable: do not materialise it until
+  // the report is unlocked, so it never sits in client memory before payment.
+  // (The check itself stays fully client-side; only this artifact is deferred.)
   const letterText = useMemo(
-    () => (lastInput ? generateLetter(lastInput, results) : ''),
-    [lastInput, results]
+    () => (unlocked && lastInput ? generateLetter(lastInput, results) : ''),
+    [unlocked, lastInput, results]
   );
   const einwendungsfristEnd = useMemo(() => {
     if (!lastInput?.receivedDate) return undefined;
@@ -349,6 +386,9 @@ function App() {
             einwendungsfristEnd={einwendungsfristEnd}
             unlocked={unlocked}
             letterText={letterText}
+            input={lastInput ?? undefined}
+            statementText={statementText || undefined}
+            onAiApply={handleAiApply}
             onBeforeRedirect={() => savePendingCheck(makeSnapshot())}
             onReset={handleReset}
           />

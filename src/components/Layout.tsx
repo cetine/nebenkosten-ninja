@@ -1,6 +1,6 @@
 import { de } from '../i18n/de';
 
-/** Rein typografische Wortmarke — kein Glyph-Kasten */
+/** Rein typografische Wortmarke, kein Glyph-Kasten */
 function Wordmark({ className = '' }: { className?: string }) {
   return (
     <span className={`font-heading font-extrabold tracking-[-0.03em] text-ink ${className}`}>
@@ -46,7 +46,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </main>
 
-      {/* Kolophon — ein dichter typografischer Abschluss statt Link-Spalten */}
+      {/* Kolophon: ein dichter typografischer Abschluss statt Link-Spalten */}
       <footer className="border-t border-line py-10 px-6">
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pb-5 border-b border-line">
@@ -64,7 +64,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </p>
 
             <p className="max-w-3xl">
-              <a className="font-mono text-[11px] uppercase tracking-[0.08em] hover:text-ink transition-colors duration-150" href="/ratgeber/">Ratgeber</a>{' — '}
+              <a className="font-mono text-[11px] uppercase tracking-[0.08em] hover:text-ink transition-colors duration-150" href="/ratgeber/">Ratgeber</a>{': '}
               {RATGEBER_LINKS.map(link => (
                 <span key={link.href}>
                   <a className="underline decoration-line underline-offset-2 hover:text-ink hover:decoration-ink transition-colors duration-150" href={link.href}>
@@ -89,7 +89,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <strong>Kontakt</strong><br />
                   E-Mail: kontakt@nebenkosten-ninja.de<br /><br />
                   <strong>Umsatzsteuer</strong><br />
-                  Kleinunternehmer gemäß § 19 UStG — es wird keine Umsatzsteuer ausgewiesen.<br /><br />
+                  Kleinunternehmer gemäß § 19 UStG – es wird keine Umsatzsteuer ausgewiesen.<br /><br />
                   <strong>Verantwortlich für den Inhalt gemäß § 18 Abs. 2 MStV</strong><br />
                   Enver Cetin (Anschrift wie oben)<br /><br />
                   <strong>EU-Streitschlichtung</strong><br />
@@ -107,7 +107,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <strong>Verantwortlicher</strong><br />
                   Enver Cetin, Lärchenstraße 20C, 84435 Lengdorf, kontakt@nebenkosten-ninja.de<br /><br />
                   <strong>Analyse Ihrer Abrechnung</strong><br />
-                  Die Prüfung Ihrer Nebenkostenabrechnung erfolgt vollständig in Ihrem Browser — auch die
+                  Die Prüfung Ihrer Nebenkostenabrechnung erfolgt vollständig in Ihrem Browser – auch die
                   PDF-Texterkennung. Hochgeladene Dateien und eingegebene Daten werden zu keinem Zeitpunkt
                   an unsere Server übertragen oder von uns gespeichert; wir können technisch nicht auf sie
                   zugreifen. Rechtsgrundlage für diese Verarbeitung ist Ihr berechtigtes Interesse an der
@@ -119,6 +119,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <a className="underline hover:text-ink" href="https://stripe.com/de/privacy" target="_blank" rel="noopener noreferrer">
                     stripe.com/de/privacy
                   </a>.<br /><br />
+                  <strong>Optionale KI-Analyse (nur Komplett-Report)</strong><br />
+                  Wenn Sie nach dem Kauf die KI-Analyse ausdrücklich starten (Einwilligung per
+                  Checkbox, Art. 6 Abs. 1 lit. a DSGVO), übertragen wir den Text Ihrer Abrechnung
+                  bzw. Ihre Prüfbefunde einmalig verschlüsselt an Anthropic PBC (USA) zur
+                  Auswertung durch ein KI-Sprachmodell. Anthropic verarbeitet die Daten als
+                  Auftragsverarbeiter und verwendet API-Daten nicht zum Training seiner Modelle;
+                  die Übermittlung ist durch EU-Standardvertragsklauseln abgesichert. Wir selbst
+                  speichern die übertragenen Inhalte nicht. Die Einwilligung ist freiwillig und
+                  jederzeit mit Wirkung für die Zukunft widerrufbar – der Komplett-Report ist auch
+                  ohne KI-Analyse vollständig nutzbar.<br /><br />
                   <strong>Reichweitenmessung</strong><br />
                   Wir nutzen Vercel Web Analytics zur anonymen, aggregierten Reichweitenmessung. Der Dienst
                   arbeitet ohne Cookies und ohne personenbezogene Kennungen (keine IP-Speicherung, kein
@@ -138,15 +148,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <p>
                   <strong>§ 1 Geltungsbereich</strong><br />
                   Diese Bedingungen gelten für Verträge zwischen Enver Cetin (Anbieter) und Nutzern über
-                  nebenkosten-ninja.vercel.app. Abweichende Bedingungen des Nutzers werden nicht anerkannt,
+                  nebenkosten-ninja.de. Abweichende Bedingungen des Nutzers werden nicht anerkannt,
                   es sei denn, der Anbieter stimmt ihrer Geltung ausdrücklich schriftlich zu.<br /><br />
                   <strong>§ 2 Leistungsbeschreibung</strong><br />
                   Der Schnell-Check ist eine automatisierte, regelbasierte Prüfung Ihrer Nebenkostenabrechnung
                   anhand gesetzlich definierter Kriterien (u. a. § 2 BetrKV, § 556 BGB, HeizkostenV,
                   CO2KostAufG) sowie ein Abgleich mit dem Betriebskostenspiegel des Deutschen Mieterbunds. Die
-                  Prüfung erfolgt nach festen, nachvollziehbaren Regeln — nicht durch individuelle
+                  Prüfung erfolgt nach festen, nachvollziehbaren Regeln – nicht durch individuelle
                   KI-Bewertung des Einzelfalls. Der kostenpflichtige Komplett-Report enthält zusätzlich alle
                   Einzelbefunde im Detail sowie eine Musterformulierung für ein Widerspruchsschreiben.
+                  Auf Wunsch können die regelbasiert festgestellten Befunde im Komplett-Report durch ein
+                  KI-Sprachmodell verständlich ausformuliert werden (nur mit ausdrücklicher Einwilligung,
+                  siehe Datenschutzerklärung); die Prüfung und Einordnung selbst bleibt dabei regelbasiert.
                   <strong> Die Nutzung stellt keine Rechtsberatung im Sinne des Rechtsdienstleistungsgesetzes
                   (RDG) dar</strong> und ersetzt keine anwaltliche oder mietvereinsseitige Beratung im
                   Einzelfall.<br /><br />

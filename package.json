@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "generate:seo": "node scripts/generate-kostenarten.mjs"
+    "generate:seo": "node scripts/generate-kostenarten.mjs",
+    "seo:snapshot": "node scripts/verify-ratgeber-parity.mjs --snapshot",
+    "seo:verify": "node scripts/verify-ratgeber-parity.mjs --verify"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.1",

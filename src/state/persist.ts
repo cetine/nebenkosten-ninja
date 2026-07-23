@@ -17,13 +17,15 @@ export type FormSnapshot = {
     amount: string;
     enabled: boolean;
   }>;
+  /** Raw PDF text (capped), survives the Stripe redirect for the AI re-extraction */
+  statementText?: string;
 };
 
 export function savePendingCheck(snapshot: FormSnapshot): void {
   try {
     sessionStorage.setItem(PENDING_KEY, JSON.stringify(snapshot));
   } catch {
-    // storage unavailable — user will have to re-enter after redirect
+    // storage unavailable, user will have to re-enter after redirect
   }
 }
 

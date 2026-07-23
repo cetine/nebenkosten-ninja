@@ -1,6 +1,7 @@
 import type { CheckResult } from '../engine/types';
 import { de } from '../i18n/de';
 import { FORMAL_LABELS } from './formalLabels';
+import { LedgerRowHeader } from './report/primitives';
 
 type StatusConfig = {
   square: string;
@@ -36,13 +37,16 @@ export function ResultCard({ result }: { result: CheckResult }) {
 
   return (
     <article className="bg-surface border border-line rounded-card p-5 sm:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-1.5">
-        <h4 className="flex items-center gap-2.5 text-[15px] font-heading font-semibold text-ink">
-          <span aria-hidden="true" className={`w-2 h-2 rounded-[2px] flex-shrink-0 ${config.square}`} />
-          {FORMAL_LABELS[result.category] ?? result.category}
-        </h4>
-        <span className={`font-mono text-[11px] ${config.text}`}>{config.label}</span>
-      </div>
+      <LedgerRowHeader
+        as="h4"
+        className="gap-x-3 gap-y-1 mb-1.5"
+        titleClassName="gap-2.5 text-[15px] font-heading font-semibold text-ink"
+        squareTone={config.square}
+        squareClassName="flex-shrink-0"
+        title={FORMAL_LABELS[result.category] ?? result.category}
+        status={config.label}
+        statusClassName={config.text}
+      />
 
       <p className="text-sm text-ink-soft font-body leading-relaxed">{result.message}</p>
 

@@ -3,25 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f2f5f2" />
   <title>Gartenpflege: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja</title>
   <meta name="description" content="Gartenpflege in der Nebenkostenabrechnung: Bundesschnitt 0,15 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 10) und wie Sie die Position kostenlos prüfen." />
-  <link rel="canonical" href="https://nebenkosten-ninja.vercel.app/ratgeber/gartenpflege" />
+  <link rel="canonical" href="https://nebenkosten-ninja.de/ratgeber/gartenpflege" />
   <meta property="og:title" content="Gartenpflege: umlagefähig? Vergleichswert 2024" />
   <meta property="og:description" content="Gartenpflege in der Nebenkostenabrechnung: Bundesschnitt 0,15 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 10) und wie Sie die Position kostenlos prüfen." />
   <meta property="og:type" content="article" />
   <meta property="og:locale" content="de_DE" />
-  <meta property="og:url" content="https://nebenkosten-ninja.vercel.app/ratgeber/gartenpflege" />
+  <meta property="og:url" content="https://nebenkosten-ninja.de/ratgeber/gartenpflege" />
   <meta property="og:site_name" content="Nebenkosten Ninja" />
-  <meta property="og:image" content="https://nebenkosten-ninja.vercel.app/og.png" />
+  <meta property="og:image" content="https://nebenkosten-ninja.de/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Gartenpflege: umlagefähig? Vergleichswert 2024" />
   <meta name="twitter:description" content="Gartenpflege in der Nebenkostenabrechnung: Bundesschnitt 0,15 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 10) und wie Sie die Position kostenlos prüfen." />
-  <meta name="twitter:image" content="https://nebenkosten-ninja.vercel.app/og.png" />
+  <meta name="twitter:image" content="https://nebenkosten-ninja.de/og.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -61,19 +62,19 @@
   "headline": "Gartenpflege: Was Ihr Vermieter umlegen darf – und was nicht",
   "description": "Gartenpflege in der Nebenkostenabrechnung: Bundesschnitt 0,15 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 10) und wie Sie die Position kostenlos prüfen.",
   "inLanguage": "de-DE",
-  "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/gartenpflege",
-  "image": "https://nebenkosten-ninja.vercel.app/og.png",
+  "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/gartenpflege",
+  "image": "https://nebenkosten-ninja.de/og.png",
   "datePublished": "2026-07-08",
-  "dateModified": "2026-07-10",
+  "dateModified": "2026-07-22",
   "author": {
     "@type": "Organization",
     "name": "Nebenkosten Ninja",
-    "url": "https://nebenkosten-ninja.vercel.app/"
+    "url": "https://nebenkosten-ninja.de/"
   },
   "publisher": {
     "@type": "Organization",
     "name": "Nebenkosten Ninja",
-    "url": "https://nebenkosten-ninja.vercel.app/"
+    "url": "https://nebenkosten-ninja.de/"
   }
 }
   </script>
@@ -86,13 +87,13 @@
       "@type": "ListItem",
       "position": 1,
       "name": "Start",
-      "item": "https://nebenkosten-ninja.vercel.app/"
+      "item": "https://nebenkosten-ninja.de/"
     },
     {
       "@type": "ListItem",
       "position": 2,
       "name": "Ratgeber",
-      "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+      "item": "https://nebenkosten-ninja.de/ratgeber/"
     },
     {
       "@type": "ListItem",
@@ -103,86 +104,164 @@
 }
   </script>
   <style>
+    /* Design-System "Prüfbericht" (design.md) · Hex-Fallbacks, oklch-Override darunter */
     :root {
-      --bg: #faf9f6; --panel: #f1efe9; --ink: #1d1d1f; --muted: #75736c;
-      --border: #ddd9cd; --green: #0d7a4f; --green-bright: #2eb872;
-      --ok: #2e9e5b; --warn: #d98b1f; --alert: #c23b4b;
-      --heading: 'Fraunces', Georgia, serif; --body: 'Instrument Sans', system-ui, sans-serif;
+      --paper: #f0f4f2; --surface: #f9fcfa; --panel: #eaefed;
+      --ink: #141c1d; --ink-soft: #4e5758; --ink-faint: #656e6e;
+      --line: #dadfdd; --line-strong: #c6ccc9;
+      --green: #007742; --green-deep: #004826; --mint: #56d38e;
+      --night: #0b1411; --night-soft: #161f1b; --night-line: #26312c;
+      --night-ink: #e9efec; --night-ink-soft: #aab8b0;
+      --radius-card: 8px; --radius-btn: 6px;
+      --font-body: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    }
+    @supports (color: oklch(50% 0.1 150)) {
+      :root {
+        --paper: oklch(96.5% 0.005 165); --surface: oklch(98.8% 0.003 165); --panel: oklch(94.8% 0.006 165);
+        --ink: oklch(22% 0.012 200); --ink-soft: oklch(45% 0.012 200); --ink-faint: oklch(53% 0.01 200);
+        --line: oklch(90% 0.006 165); --line-strong: oklch(84% 0.008 165);
+        --green: oklch(50% 0.125 155); --green-deep: oklch(35% 0.09 156); --mint: oklch(78% 0.15 156);
+        --night: oklch(18% 0.014 170); --night-soft: oklch(23% 0.016 168); --night-line: oklch(30% 0.018 165);
+        --night-ink: oklch(94% 0.006 165); --night-ink-soft: oklch(76% 0.012 165);
+      }
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: var(--body); background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; line-height: 1.65; }
-    h1, h2, h3 { font-family: var(--heading); letter-spacing: -0.01em; line-height: 1.15; }
-    a { color: var(--green); }
-    header.site { position: sticky; top: 0; z-index: 30; background: rgba(250,249,246,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); padding: 14px 24px; }
-    .site-inner { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
-    .site-inner .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
-    .site-inner h1, .site-inner .brand-name { font-family: var(--heading); font-size: 18px; font-weight: 600; }
-    .site-inner .brand-sub { font-size: 12px; color: var(--muted); line-height: 1.2; }
-    .site-inner .header-cta { margin-left: auto; background: var(--green); color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; padding: 9px 18px; border-radius: 12px; white-space: nowrap; }
-    .site-inner .header-cta:hover { background: #0a6943; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: var(--font-body); background: var(--paper); color: var(--ink);
+      line-height: 1.65; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    }
+    h1, h2, h3 { letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; hyphens: auto; }
+    a { color: var(--green); text-underline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    ::selection { background: var(--mint); color: var(--green-deep); }
+    .mono { font-family: var(--font-mono); }
+
+    /* Wortmarke: rein typografisch, kein Glyph-Kasten */
+    .wordmark { font-weight: 800; letter-spacing: -0.03em; color: var(--ink); text-decoration: none; }
+    .wordmark .wm-green { color: var(--green); }
+
+    header.site {
+      position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--paper) 95%, transparent);
+      backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 14px 24px;
+    }
+    .site-inner { max-width: 1000px; margin: 0 auto; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+    .site-inner .wordmark { font-size: 19px; line-height: 1; }
+    .site-sub {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--ink-faint);
+      text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap;
+    }
+    @media (max-width: 560px) { .site-sub { display: none; } }
+
     main { max-width: 720px; margin: 0 auto; padding: 56px 24px 40px; }
-    .kicker { color: var(--green); font-weight: 600; font-size: 13px; text-transform: none; margin-bottom: 14px; }
-    main h1.hero { font-size: clamp(32px, 6vw, 46px); font-weight: 600; margin-bottom: 18px; }
-    .lede { font-size: 18px; color: var(--muted); margin-bottom: 8px; }
-    .updated { font-size: 13px; color: var(--muted); margin-bottom: 36px; }
-    article h2 { font-size: 26px; font-weight: 600; margin: 44px 0 14px; }
-    article h3 { font-size: 19px; font-weight: 600; margin: 28px 0 10px; }
+    main h1.hero { font-size: clamp(30px, 5.5vw, 42px); font-weight: 800; margin-bottom: 16px; }
+    .lede { font-size: 17px; color: var(--ink-soft); margin-bottom: 14px; }
+    .updated {
+      font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint);
+      font-variant-numeric: tabular-nums; padding-bottom: 20px; margin-bottom: 36px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    article h2 { font-size: 21px; font-weight: 700; margin: 40px 0 12px; padding-top: 20px; border-top: 1px solid var(--line); }
+    article h3 { font-size: 17px; font-weight: 700; margin: 26px 0 10px; }
     article p { margin-bottom: 14px; }
     article ul, article ol { margin: 0 0 16px 22px; }
     article li { margin-bottom: 6px; }
-    .box { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; margin: 22px 0; }
-    .box.green { border-left: 4px solid var(--green); }
-    .box.alert { border-left: 4px solid var(--alert); }
-    .box .box-title { font-weight: 700; margin-bottom: 6px; font-size: 15px; }
-    .legal-ref { font-size: 12px; color: var(--muted); }
-    table { width: 100%; border-collapse: collapse; margin: 18px 0 22px; font-size: 15px; background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); }
-    th { background: var(--panel); font-weight: 600; font-size: 13px; }
+
+    /* Dokument-Callout: Hairline-Vollrahmen + Mono-Label, kein Farbstreifen */
+    .callout {
+      background: var(--surface); border: 1px solid var(--line-strong);
+      border-radius: var(--radius-card); padding: 18px 20px; margin: 24px 0;
+    }
+    .callout-label {
+      font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+      font-variant-numeric: tabular-nums; letter-spacing: 0.02em; margin-bottom: 8px;
+    }
+    .legal-ref {
+      font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint);
+      font-variant-numeric: tabular-nums; margin-bottom: 0;
+    }
+
+    /* Ledger-Tabelle (Hub) */
+    .table-wrap {
+      border: 1px solid var(--line-strong); border-radius: var(--radius-card);
+      background: var(--surface); overflow-x: auto; margin: 18px 0 22px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+    th {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--ink-faint);
+      text-transform: uppercase; letter-spacing: 0.06em; background: var(--panel);
+    }
     tr:last-child td { border-bottom: none; }
-    .table-wrap { overflow-x: auto; }
-    .cta-band { background: var(--ink); color: #faf9f6; border-radius: 20px; padding: 30px 28px; margin: 44px 0; }
-    .cta-band h2 { color: #fff; margin: 0 0 8px; font-size: 24px; }
-    .cta-band p { color: #c9c6bc; margin-bottom: 18px; font-size: 15px; }
-    .cta-band a.btn { display: inline-block; background: var(--green-bright); color: #06281a; font-weight: 700; text-decoration: none; padding: 13px 26px; border-radius: 12px; }
-    .cta-band a.btn:hover { filter: brightness(1.06); }
-    .cta-band .cta-sub { font-size: 12px; color: #a5a294; margin-top: 10px; }
-    .faq details { border-bottom: 1px solid var(--border); padding: 14px 0; }
-    .faq summary { cursor: pointer; font-weight: 600; font-size: 16px; }
-    .faq details p { margin-top: 10px; color: var(--muted); }
-    .related { margin: 44px 0 0; }
-    .related h2 { font-size: 20px; }
-    .related ul { list-style: none; margin: 12px 0 0; }
+    th.num, td.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .table-wrap a, .pillar-list a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); }
+    .table-wrap a:hover, .pillar-list a:hover { color: var(--green); }
+
+    /* CTA-Band: die einzige Theme-Inversion der Seite (night-Tokens) */
+    .cta-band {
+      background: var(--night); border: 1px solid var(--night-line);
+      border-radius: var(--radius-card); padding: 28px; margin: 48px 0; color: var(--night-ink);
+    }
+    .cta-band h2 { color: var(--night-ink); font-size: 21px; font-weight: 700; margin: 0 0 8px; border: 0; padding: 0; }
+    .cta-band p { color: var(--night-ink-soft); font-size: 15px; margin-bottom: 18px; }
+    .cta-band a.btn {
+      display: inline-block; background: var(--mint); color: var(--green-deep);
+      font-weight: 700; font-size: 15px; text-decoration: none; padding: 12px 22px;
+      border-radius: var(--radius-btn); white-space: nowrap;
+      transition: filter 150ms, transform 100ms;
+    }
+    .cta-band a.btn:hover { filter: brightness(1.05); }
+    .cta-band a.btn:active { transform: translateY(1px); }
+    .cta-band .cta-sub {
+      font-family: var(--font-mono); font-size: 11px; color: var(--night-ink-soft);
+      margin: 12px 0 0;
+    }
+
+    .faq h2, .related h2 { font-size: 21px; font-weight: 700; margin: 40px 0 8px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .faq details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+    .faq summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+    .faq details p { margin-top: 10px; color: var(--ink-soft); }
+    .related ul { list-style: none; margin: 10px 0 0; }
     .related li { margin-bottom: 8px; }
-    footer.site { border-top: 1px solid var(--border); background: var(--panel); padding: 36px 24px; margin-top: 64px; }
-    .footer-inner { max-width: 1000px; margin: 0 auto; font-size: 12px; color: var(--muted); line-height: 1.7; }
-    .footer-inner .foot-links { margin-top: 10px; }
-    .footer-inner a { color: var(--muted); }
+
+    /* Kolophon */
+    footer.site { border-top: 1px solid var(--line); padding: 36px 24px; margin-top: 64px; }
+    .footer-inner { max-width: 1000px; margin: 0 auto; }
+    .footer-top {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 8px 24px; padding-bottom: 18px; border-bottom: 1px solid var(--line);
+    }
+    .footer-top .wordmark { font-size: 17px; }
+    .footer-tag { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); }
+    .footer-inner .foot-body { margin-top: 18px; font-size: 12px; color: var(--ink-faint); line-height: 1.7; max-width: 760px; }
+    .foot-links { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); margin-top: 10px; font-variant-numeric: tabular-nums; }
+    .foot-links a { color: var(--ink-faint); }
+    .foot-links a:hover { color: var(--ink); }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
   <header class="site">
     <div class="site-inner">
-      <a class="brand" href="/">
-        <svg viewBox="0 0 32 32" width="36" height="36" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1d1d1f"/><text x="16" y="22.5" text-anchor="middle" font-size="17" font-weight="600" fill="#faf9f6" font-family="Georgia, serif">§</text><line x1="7" y1="26" x2="25" y2="6" stroke="#2eb872" stroke-width="2.4" stroke-linecap="round"/></svg>
-        <span>
-          <span class="brand-name">Nebenkosten-Ninja</span><br />
-          <span class="brand-sub">Nebenkostenabrechnung prüfen</span>
-        </span>
-      </a>
-      <a class="header-cta" href="/?utm_source=ratgeber&utm_campaign=gartenpflege">Jetzt kostenlos prüfen</a>
+      <a class="wordmark" href="/">Nebenkosten<span class="wm-green"> Ninja</span></a>
+      <span class="site-sub">Nebenkostenabrechnung prüfen</span>
     </div>
   </header>
 
   <main>
-    <p class="kicker">Ratgeber · Kostenarten der BetrKV</p>
     <h1 class="hero">Gartenpflege: Was Ihr Vermieter umlegen darf – und was nicht</h1>
     <p class="lede">Die Pflege von Gartenflächen, Spielplätzen und Zugängen kostet im Schnitt 0,15 €/m²/Monat und ist umlagefähig – auch wenn Sie den Garten gar nicht nutzen.</p>
-    <p class="updated">Zuletzt aktualisiert: Juli 2026 · Lesezeit ca. 4 Minuten</p>
+    <p class="updated">Zuletzt aktualisiert: 22.07.2026 · Lesezeit 3 Min.</p>
 
     <article>
       
-      <div class="box green">
-        <p class="box-title">Vergleichswert: 0,15 €/m²/Monat</p>
+      <div class="callout">
+        <p class="callout-label">Vergleichswert: 0,15 €/m²/Monat</p>
         <p>So viel kosten Gartenpflege laut Betriebskostenspiegel des Deutschen Mieterbunds im Bundesschnitt (Abrechnungsjahr 2024). Rechnen Sie Ihre Abrechnung um: Jahresbetrag der Position ÷ Wohnfläche ÷ 12. Werte deutlich darüber sind ein Prüfsignal – kein Beweis, aber ein guter Grund für Belegeinsicht.</p>
         <p class="legal-ref">BetrKV §2 Nr. 10 · DMB Betriebskostenspiegel 2024</p>
       </div>
@@ -197,7 +276,7 @@
       </ul>
 
       <h2>Was NICHT in die Abrechnung gehört</h2>
-      <div class="box alert">
+      <div class="callout">
         <ul>
         <li>Erstanlage eines Gartens oder komplette Neugestaltung</li>
         <li>Anschaffung von Gartengeräten</li>
@@ -211,7 +290,7 @@
       <h2>So prüfen Sie die Position in 3 Schritten</h2>
       <ol>
         <li><strong>Umrechnen:</strong> Jahresbetrag ÷ Wohnfläche ÷ 12 = Ihr Wert in €/m²/Monat.</li>
-        <li><strong>Vergleichen:</strong> Bundesschnitt für Gartenpflege: 0,15 €/m²/Monat. Mehr als ~30 % darüber? Prüfen.</li>
+        <li><strong>Vergleichen:</strong> Bundesschnitt für Gartenpflege: 0,15 €/m²/Monat. Mehr als ~30 % darüber? <a href="/?utm_source=ratgeber&utm_campaign=gartenpflege">Prüfen.</a></li>
         <li><strong>Belege einsehen:</strong> Nach §259 BGB können Sie die Originalrechnungen einsehen – bis dahin besteht in der Regel ein Zurückbehaltungsrecht an einer Nachzahlung.</li>
       </ol>
     </article>
@@ -219,7 +298,7 @@
     <div class="cta-band">
       <h2>Sind Ihre Gartenpflege zu hoch?</h2>
       <p>Der kostenlose Check vergleicht Gartenpflege und alle anderen Positionen Ihrer Abrechnung in 60 Sekunden mit dem Betriebskostenspiegel – inklusive Fristen-Check nach §556 BGB.</p>
-      <a class="btn" href="/?utm_source=ratgeber&utm_campaign=gartenpflege">Abrechnung kostenlos prüfen →</a>
+      <a class="btn" href="/check?utm_source=ratgeber&utm_campaign=gartenpflege">Abrechnung kostenlos prüfen</a>
       <p class="cta-sub">Kostenlos · ohne Registrierung · Ihre Abrechnung verlässt Ihren Browser nicht</p>
     </div>
 
@@ -243,8 +322,12 @@
 
   <footer class="site">
     <div class="footer-inner">
-      <p><strong>Nebenkosten-Ninja</strong> — Unverbindliche, automatisierte Ersteinschätzung; keine Rechtsberatung im Sinne des RDG. Ergebnisse sind heuristisch und ohne Gewähr. Bei konkreten Streitfällen wenden Sie sich an einen Mieterverein oder eine Anwältin.</p>
-      <p class="foot-links">Datengrundlage: Betriebskostenspiegel des Deutschen Mieterbunds (Abrechnungsjahr 2024) · BetrKV · §§ 556, 259 BGB · HeizkostenV · CO2KostAufG · TKG-Novelle 2024 &nbsp;·&nbsp; <a href="/">Zum kostenlosen Check</a></p>
+      <div class="footer-top">
+        <span class="wordmark">Nebenkosten<span class="wm-green"> Ninja</span></span>
+        <span class="footer-tag">Prüfung im Browser · keine Rechtsberatung · 14 Tage Geld-zurück</span>
+      </div>
+      <p class="foot-body">Nebenkosten Ninja ist eine unverbindliche, automatisierte Ersteinschätzung und keine Rechtsberatung im Sinne des RDG. Ergebnisse sind heuristisch und ohne Gewähr. Bei konkreten Streitfällen wende dich an einen Mieterverein oder eine Anwältin.</p>
+      <p class="foot-links">Datengrundlage: Betriebskostenspiegel des Deutschen Mieterbunds (Abrechnungsjahr 2024) · BetrKV · §§ 556, 259 BGB · HeizkostenV · CO2KostAufG · TKG-Novelle 2024 · <a href="/">Zum kostenlosen Check</a></p>
     </div>
   </footer>
 </body>

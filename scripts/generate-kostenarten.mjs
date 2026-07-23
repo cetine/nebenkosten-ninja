@@ -4,18 +4,29 @@
  * docs/seo/template.html, plus the /ratgeber/ hub page, and rewrites
  * public/sitemap.xml (with lastmod).
  *
+ * Hash-gating: the normalized page content is hashed per slug into
+ * scripts/.content-hashes.json ({hash, lastmod, datePublished}). dateModified,
+ * sitemap lastmod and the visible "Zuletzt aktualisiert" line only move when
+ * the content hash actually changed; datePublished is carried over and never
+ * changes. The 5 hand-written pillar pages and the SPA root are hash-gated on
+ * their file content for sitemap lastmod purposes.
+ *
  * Run: npm run generate:seo   (re-run after changing data or template)
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KOSTENARTEN } from './kostenarten-data.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const BASE_URL = 'https://nebenkosten-ninja.vercel.app';
+const BASE_URL = 'https://nebenkosten-ninja.de';
 const OUT_DIR = join(ROOT, 'public', 'ratgeber');
+const HASHES_PATH = join(ROOT, 'scripts', '.content-hashes.json');
 const TODAY = new Date().toISOString().slice(0, 10);
 const DATE_PUBLISHED = '2026-07-08';
+const WORDS_PER_MINUTE = 200;
+const MIN_READ_MINUTES = 2;
 
 const PILLARS = [
   { slug: 'nebenkostenabrechnung-pruefen', title: 'Nebenkostenabrechnung prüfen: die Anleitung' },
@@ -34,6 +45,60 @@ const jsonldScript = (obj) =>
   `<script type="application/ld+json">\n${JSON.stringify(obj, null, 2)}\n  </script>`;
 
 const ORG = { '@type': 'Organization', name: 'Nebenkosten Ninja', url: `${BASE_URL}/` };
+
+/** ISO date (YYYY-MM-DD) to German numeric date (TT.MM.JJJJ) for the doc-meta line */
+const formatDateDe = (iso) => {
+  const [y, m, d] = iso.split('-');
+  return `${d}.${m}.${y}`;
+};
+
+/* ---------------------------------------------------- content hash gating */
+
+const sha256 = (s) => createHash('sha256').update(s).digest('hex');
+
+function loadHashStore() {
+  if (!existsSync(HASHES_PATH)) return {};
+  try {
+    return JSON.parse(readFileSync(HASHES_PATH, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+/** Normalized visible text of <main>, with the volatile "Zuletzt aktualisiert" line dropped */
+function normalizedMainText(html) {
+  const mainMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/);
+  let s = mainMatch ? mainMatch[1] : html;
+  s = s.replace(/<p\b[^>]*class="[^"]*\bupdated\b[^"]*"[^>]*>[\s\S]*?<\/p>/g, ' ');
+  s = s.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ');
+  s = s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+const readMinutes = (text) =>
+  Math.max(MIN_READ_MINUTES, Math.ceil(text.split(/\s+/).length / WORDS_PER_MINUTE));
+
+/** datePublished must never change: carry it over from the existing file if present */
+function carriedDatePublished(slug, prevEntry) {
+  const file = join(OUT_DIR, `${slug}.html`);
+  if (existsSync(file)) {
+    const m = readFileSync(file, 'utf8').match(/"datePublished":\s*"(\d{4}-\d{2}-\d{2})"/);
+    if (m) return m[1];
+  }
+  return prevEntry?.datePublished ?? DATE_PUBLISHED;
+}
+
+/**
+ * Resolves {hash, lastmod, datePublished} for a slug: lastmod moves to TODAY
+ * only when the content hash changed since the stored entry.
+ */
+function gateEntry(prevStore, slug, hash, datePublished) {
+  const prev = prevStore[slug];
+  const lastmod = prev && prev.hash === hash ? prev.lastmod : TODAY;
+  return { hash, lastmod, datePublished };
+}
+
+/* -------------------------------------------------------------- rendering */
 
 function breadcrumb(leafName) {
   return {
@@ -64,9 +129,10 @@ function buildFaq(k) {
 }
 
 function articleBody(k) {
+  const inlineCta = `<a href="/?utm_source=ratgeber&utm_campaign=${k.slug}">Prüfen.</a>`;
   return `
-      <div class="box green">
-        <p class="box-title">Vergleichswert: ${eur(k.avgPerSqm)} €/m²/Monat</p>
+      <div class="callout">
+        <p class="callout-label">Vergleichswert: ${eur(k.avgPerSqm)} €/m²/Monat</p>
         <p>So viel kosten ${k.name} laut Betriebskostenspiegel des Deutschen Mieterbunds im Bundesschnitt (Abrechnungsjahr 2024). Rechnen Sie Ihre Abrechnung um: Jahresbetrag der Position ÷ Wohnfläche ÷ 12. Werte deutlich darüber sind ein Prüfsignal – kein Beweis, aber ein guter Grund für Belegeinsicht.</p>
         <p class="legal-ref">${k.legalRef} · DMB Betriebskostenspiegel 2024</p>
       </div>
@@ -77,7 +143,7 @@ function articleBody(k) {
       </ul>
 
       <h2>Was NICHT in die Abrechnung gehört</h2>
-      <div class="box alert">
+      <div class="callout">
         <ul>
         ${li(k.nichtUmlagefaehig)}
         </ul>
@@ -89,12 +155,12 @@ function articleBody(k) {
       <h2>So prüfen Sie die Position in 3 Schritten</h2>
       <ol>
         <li><strong>Umrechnen:</strong> Jahresbetrag ÷ Wohnfläche ÷ 12 = Ihr Wert in €/m²/Monat.</li>
-        <li><strong>Vergleichen:</strong> Bundesschnitt für ${k.name}: ${eur(k.avgPerSqm)} €/m²/Monat. Mehr als ~30 % darüber? Prüfen.</li>
+        <li><strong>Vergleichen:</strong> Bundesschnitt für ${k.name}: ${eur(k.avgPerSqm)} €/m²/Monat. Mehr als ~30 % darüber? ${inlineCta}</li>
         <li><strong>Belege einsehen:</strong> Nach §259 BGB können Sie die Originalrechnungen einsehen – bis dahin besteht in der Regel ein Zurückbehaltungsrecht an einer Nachzahlung.</li>
       </ol>`;
 }
 
-function renderPage(k) {
+function renderPage(k, { updated, readMin, dateModified }) {
   const faq = buildFaq(k);
   const url = `${BASE_URL}/ratgeber/${k.slug}`;
   const title = `${k.name}: umlagefähig? Vergleichswert 2024`;
@@ -123,8 +189,8 @@ function renderPage(k) {
       inLanguage: 'de-DE',
       mainEntityOfPage: url,
       image: `${BASE_URL}/og.png`,
-      datePublished: DATE_PUBLISHED,
-      dateModified: TODAY,
+      datePublished: k.datePublished,
+      dateModified,
       author: ORG,
       publisher: ORG,
     }),
@@ -141,10 +207,10 @@ function renderPage(k) {
     .replaceAll('{{TITLE}}', esc(title))
     .replaceAll('{{META_DESCRIPTION}}', esc(metaDesc))
     .replace('{{JSONLD_BLOCKS}}', jsonldBlocks)
-    .replace('{{KICKER}}', 'Ratgeber · Kostenarten der BetrKV')
     .replace('{{H1}}', h1)
     .replace('{{LEDE}}', esc(k.intro))
-    .replace('{{READ_MIN}}', '4')
+    .replace('{{UPDATED}}', updated)
+    .replace('{{READ_MIN}}', String(readMin))
     .replace('{{ARTICLE_BODY}}', articleBody(k))
     .replace('{{CTA_TITLE}}', `Sind Ihre ${k.name} zu hoch?`)
     .replace('{{CTA_TEXT}}', `Der kostenlose Check vergleicht ${k.name} und alle anderen Positionen Ihrer Abrechnung in 60 Sekunden mit dem Betriebskostenspiegel – inklusive Fristen-Check nach §556 BGB.`)
@@ -153,7 +219,7 @@ function renderPage(k) {
 }
 
 /** /ratgeber/ hub: reuses the template shell (head + header + footer), custom main */
-function renderHub() {
+function renderHub({ updated }) {
   const url = `${BASE_URL}/ratgeber/`;
   const title = 'Nebenkosten-Ratgeber: Anleitungen & Vergleichswerte 2024';
   const metaDesc = `Alle Ratgeber zur Nebenkostenabrechnung: Schritt-für-Schritt-Prüfung, Fristen nach §556 BGB, nicht umlagefähige Kosten und Vergleichswerte für ${KOSTENARTEN.length} Kostenarten (Betriebskostenspiegel 2024).`;
@@ -188,32 +254,38 @@ function renderHub() {
   const pillarLinks = PILLARS
     .map((p) => `<li><a href="/ratgeber/${p.slug}">${p.title}</a></li>`)
     .join('\n        ');
-  const kostenartenLinks = KOSTENARTEN
-    .map((k) => `<li><a href="/ratgeber/${k.slug}">${k.name}</a> — Ø ${eur(k.avgPerSqm)} €/m²/Monat</li>`)
-    .join('\n        ');
+  const kostenartenRows = KOSTENARTEN
+    .map((k) => `<tr><td><a href="/ratgeber/${k.slug}">${k.name}</a></td><td class="num">${eur(k.avgPerSqm)}</td></tr>`)
+    .join('\n            ');
 
   const main = `<main>
-    <p class="kicker">Ratgeber</p>
     <h1 class="hero">Nebenkosten-Ratgeber</h1>
     <p class="lede">Anleitungen zur Prüfung Ihrer Nebenkostenabrechnung und Vergleichswerte für alle Kostenarten – auf Basis des Betriebskostenspiegels des Deutschen Mieterbunds (Abrechnungsjahr 2024), der BetrKV und des BGB.</p>
-    <p class="updated">Zuletzt aktualisiert: Juli 2026 · ${PILLARS.length + KOSTENARTEN.length} Artikel</p>
+    <p class="updated">Zuletzt aktualisiert: ${updated} · ${PILLARS.length + KOSTENARTEN.length} Artikel</p>
 
     <article>
       <h2>Grundlagen</h2>
-      <ul>
+      <ul class="pillar-list">
         ${pillarLinks}
       </ul>
 
       <h2>Kostenarten: Vergleichswerte &amp; Umlagefähigkeit</h2>
-      <ul>
-        ${kostenartenLinks}
-      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Kostenart</th><th class="num">Ø €/m²/Monat</th></tr>
+          </thead>
+          <tbody>
+            ${kostenartenRows}
+          </tbody>
+        </table>
+      </div>
     </article>
 
     <div class="cta-band">
       <h2>Abrechnung direkt prüfen statt lesen?</h2>
       <p>Der kostenlose Check vergleicht alle Positionen Ihrer Abrechnung in 60 Sekunden mit dem Betriebskostenspiegel – inklusive Fristen-Check nach §556 BGB.</p>
-      <a class="btn" href="/?utm_source=ratgeber&utm_campaign=ratgeber-index">Abrechnung kostenlos prüfen →</a>
+      <a class="btn" href="/?utm_source=ratgeber&utm_campaign=ratgeber-index">Abrechnung kostenlos prüfen</a>
       <p class="cta-sub">Kostenlos · ohne Registrierung · Ihre Abrechnung verlässt Ihren Browser nicht</p>
     </div>
   </main>`;
@@ -226,36 +298,89 @@ function renderHub() {
     .replace('{{JSONLD_BLOCKS}}', jsonldBlocks);
 }
 
-function renderSitemap() {
+function renderSitemap(entries) {
   const urls = [
-    { loc: `${BASE_URL}/`, prio: '1.0', freq: 'weekly' },
-    { loc: `${BASE_URL}/ratgeber/`, prio: '0.8', freq: 'weekly' },
+    { loc: `${BASE_URL}/`, prio: '1.0', freq: 'weekly', lastmod: entries.root.lastmod },
+    { loc: `${BASE_URL}/ratgeber/`, prio: '0.8', freq: 'weekly', lastmod: entries['ratgeber-index'].lastmod },
     ...PILLARS.map((p, i) => ({
       loc: `${BASE_URL}/ratgeber/${p.slug}`, prio: i === 0 ? '0.9' : '0.8', freq: 'monthly',
+      lastmod: entries[p.slug].lastmod,
     })),
     ...KOSTENARTEN.map((k) => ({
       loc: `${BASE_URL}/ratgeber/${k.slug}`, prio: '0.7', freq: 'monthly',
+      lastmod: entries[k.slug].lastmod,
     })),
   ];
-  const entries = urls.map((u) => `  <url>
+  const items = urls.map((u) => `  <url>
     <loc>${u.loc}</loc>
-    <lastmod>${TODAY}</lastmod>
+    <lastmod>${u.lastmod}</lastmod>
     <changefreq>${u.freq}</changefreq>
     <priority>${u.prio}</priority>
   </url>`).join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items}\n</urlset>\n`;
 }
 
+/* ------------------------------------------------------------------ main */
+
 mkdirSync(OUT_DIR, { recursive: true });
+const prevStore = loadHashStore();
+const entries = {};
+let bumped = 0;
+
 for (const k of KOSTENARTEN) {
-  const html = renderPage(k);
+  const datePublished = carriedDatePublished(k.slug, prevStore[k.slug]);
+  const page = { ...k, datePublished };
+
+  // Draft render with sentinels: the hash and read time must not depend on
+  // the volatile meta line or dateModified.
+  const draft = renderPage(page, { updated: 'SENTINEL', readMin: 0, dateModified: '0000-00-00' });
+  const mainText = normalizedMainText(draft);
+  const readMin = readMinutes(mainText);
+  const title = draft.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '';
+  const hash = sha256(`${title}\n${mainText}`);
+
+  const entry = gateEntry(prevStore, k.slug, hash, datePublished);
+  entries[k.slug] = entry;
+  if (entry.lastmod === TODAY && prevStore[k.slug]?.lastmod !== TODAY) bumped += 1;
+
+  const html = renderPage(page, {
+    updated: formatDateDe(entry.lastmod),
+    readMin,
+    dateModified: entry.lastmod,
+  });
   const leftover = html.match(/\{\{[A-Z_]+\}\}/);
   if (leftover) throw new Error(`Unfilled placeholder ${leftover[0]} in ${k.slug}`);
   writeFileSync(join(OUT_DIR, `${k.slug}.html`), html);
 }
-const hub = renderHub();
-const hubLeftover = hub.match(/\{\{[A-Z_]+\}\}/);
-if (hubLeftover) throw new Error(`Unfilled placeholder ${hubLeftover[0]} in ratgeber index`);
-writeFileSync(join(OUT_DIR, 'index.html'), hub);
-writeFileSync(join(ROOT, 'public', 'sitemap.xml'), renderSitemap());
-console.log(`Generated ${KOSTENARTEN.length} Kostenarten pages + /ratgeber/ hub + sitemap.xml (${KOSTENARTEN.length + PILLARS.length + 2} URLs)`);
+
+// Hub: gated on its own normalized content
+{
+  const draft = renderHub({ updated: 'SENTINEL' });
+  const hash = sha256(normalizedMainText(draft));
+  const entry = gateEntry(prevStore, 'ratgeber-index', hash, carriedDatePublished('index', prevStore['ratgeber-index']));
+  entries['ratgeber-index'] = entry;
+  const hub = renderHub({ updated: formatDateDe(entry.lastmod) });
+  const hubLeftover = hub.match(/\{\{[A-Z_]+\}\}/);
+  if (hubLeftover) throw new Error(`Unfilled placeholder ${hubLeftover[0]} in ratgeber index`);
+  writeFileSync(join(OUT_DIR, 'index.html'), hub);
+}
+
+// Pillar pages (hand-written, not generated here) and the SPA root: hash the
+// file content so their sitemap lastmod only moves when the file changes.
+for (const p of PILLARS) {
+  const file = join(OUT_DIR, `${p.slug}.html`);
+  const hash = sha256(existsSync(file) ? readFileSync(file, 'utf8') : p.slug);
+  entries[p.slug] = gateEntry(prevStore, p.slug, hash, carriedDatePublished(p.slug, prevStore[p.slug]));
+}
+{
+  const rootFile = join(ROOT, 'index.html');
+  const hash = sha256(existsSync(rootFile) ? readFileSync(rootFile, 'utf8') : 'root');
+  entries.root = gateEntry(prevStore, 'root', hash, prevStore.root?.datePublished ?? DATE_PUBLISHED);
+}
+
+writeFileSync(join(ROOT, 'public', 'sitemap.xml'), renderSitemap(entries));
+writeFileSync(HASHES_PATH, `${JSON.stringify(entries, null, 2)}\n`);
+console.log(
+  `Generated ${KOSTENARTEN.length} Kostenarten pages + /ratgeber/ hub + sitemap.xml ` +
+  `(${KOSTENARTEN.length + PILLARS.length + 2} URLs), ${bumped} lastmod bump(s)`,
+);

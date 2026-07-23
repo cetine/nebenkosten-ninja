@@ -20,6 +20,7 @@
   --color-night: oklch(18% 0.014 170);
   --color-night-soft: oklch(23% 0.016 168);
   --color-night-line: oklch(30% 0.018 165);
+  --color-night-ink: oklch(74% 0.01 170);
 
   --color-ok: oklch(55% 0.13 152);
   --color-warn: oklch(55% 0.11 70);
@@ -32,5 +33,4 @@
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-  --dur-short: 180ms;
 }

@@ -56,7 +56,7 @@ with sync_playwright() as p:
     check('savings teaser visible', page.locator('text=Strittige Beträge bis zu').is_visible())
     check('paywall visible', page.get_by_role('button', name='Report freischalten').is_visible())
     # locked details should NOT show the letter
-    check('letter hidden before payment', page.locator('text=Ihr Widerspruchsbrief').count() == 0)
+    check('letter hidden before payment', page.locator('text=Dein Widerspruchsbrief').count() == 0)
     page.screenshot(path='/tmp/nn_04_free_results.png', full_page=True)
 
     # --- Demo checkout (no STRIPE_SECRET_KEY → redirect back with demo session) ---
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     check('non-allocatable Verwaltung finding', page.locator('text=Verwaltungskosten').first.is_visible())
     check('Kabel-TV finding', page.locator('text=Kabel-TV').first.is_visible())
     check('deadline finding (zu spät)', page.locator('text=zu spät').first.is_visible())
-    check('letter visible after payment', page.locator('text=Ihr Widerspruchsbrief').is_visible())
+    check('letter visible after payment', page.locator('text=Dein Widerspruchsbrief').is_visible())
     check('letter contains Belegeinsicht §259', page.locator('text=§ 259 BGB').first.is_visible())
     page.screenshot(path='/tmp/nn_05_unlocked.png', full_page=True)
 

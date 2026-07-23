@@ -2,6 +2,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import type { ApiRequest, ApiResponse } from './api/_lib/http'
 
 /**
  * Serves the Vercel-style /api functions during local dev so the payment
@@ -13,7 +14,14 @@ function devApiPlugin(): Plugin {
     configureServer(server) {
       server.middlewares.use(async (req: IncomingMessage, res: ServerResponse, next) => {
         const url = req.url?.split('?')[0];
-        if (url !== '/api/checkout' && url !== '/api/verify') return next();
+        const routes: Record<string, () => Promise<{ default: (rq: ApiRequest, rs: ApiResponse) => Promise<void> }>> = {
+          '/api/checkout': () => import('./api/checkout'),
+          '/api/verify': () => import('./api/verify'),
+          '/api/ai-extract': () => import('./api/ai-extract'),
+          '/api/ai-report': () => import('./api/ai-report'),
+        };
+        const loadRoute = url ? routes[url] : undefined;
+        if (!loadRoute) return next();
 
         const chunks: Buffer[] = [];
         for await (const chunk of req) chunks.push(chunk as Buffer);
@@ -35,9 +43,7 @@ function devApiPlugin(): Plugin {
           },
         };
 
-        const mod = url === '/api/checkout'
-          ? await import('./api/checkout')
-          : await import('./api/verify');
+        const mod = await loadRoute();
         await mod.default(apiReq, apiRes);
       });
     },
@@ -45,11 +51,13 @@ function devApiPlugin(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  // Make .env values (STRIPE_SECRET_KEY) visible to the dev API middleware,
-  // which reads process.env like the real Vercel functions do.
-  const env = loadEnv(mode, process.cwd(), 'STRIPE_');
-  if (env.STRIPE_SECRET_KEY && !process.env.STRIPE_SECRET_KEY) {
-    process.env.STRIPE_SECRET_KEY = env.STRIPE_SECRET_KEY;
+  // Make .env values visible to the dev API middleware, which reads
+  // process.env like the real Vercel functions do.
+  const env = loadEnv(mode, process.cwd(), ['STRIPE_', 'ANTHROPIC_', 'AI_']);
+  for (const key of ['STRIPE_SECRET_KEY', 'ANTHROPIC_API_KEY', 'AI_MODEL'] as const) {
+    if (env[key] && !process.env[key]) {
+      process.env[key] = env[key];
+    }
   }
 
   return {

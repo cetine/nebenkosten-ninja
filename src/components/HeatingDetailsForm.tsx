@@ -1,5 +1,6 @@
 import { de } from '../i18n/de';
 import type { ValidationError } from '../engine/types';
+import { inputClass } from './fieldStyles';
 
 export type Co2Answer = 'yes' | 'no' | 'unknown';
 
@@ -11,7 +12,6 @@ interface HeatingDetailsFormProps {
   errors: ValidationError[];
 }
 
-const inputClass = "w-full bg-paper border border-line-strong rounded-input px-3.5 py-3 text-sm font-body text-ink tabular-nums placeholder:text-ink-faint focus:outline-none focus:border-green focus:ring-2 focus:ring-green/25 transition-[border-color] duration-150";
 
 const CO2_OPTIONS: Array<{ value: Co2Answer; label: string }> = [
   { value: 'yes', label: de.form.co2Options.yes },
@@ -32,11 +32,13 @@ export function HeatingDetailsForm({
       <p className="text-xs text-ink-faint font-body mb-5">{de.form.heatingDetailsHint}</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
-          <label className="block text-sm font-medium text-ink mb-1.5 font-body">
+          <label htmlFor="heating-consumption-share-percent" className="block text-sm font-medium text-ink mb-1.5 font-body">
             {de.form.heatingShare}
           </label>
           <input
-            type="number" min="0" max="100" step="1" value={heatingShare}
+            type="number" inputMode="numeric" min="0" max="100" step="1"
+            id="heating-consumption-share-percent" name="heating-consumption-share-percent"
+            value={heatingShare}
             onChange={e => onHeatingShareChange(e.target.value)} className={inputClass}
           />
           <p className="text-[11px] text-ink-faint mt-1.5 font-body">{de.form.heatingShareHint}</p>

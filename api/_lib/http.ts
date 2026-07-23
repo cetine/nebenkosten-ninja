@@ -10,8 +10,23 @@ export type ApiResponse = {
   json: (body: unknown) => void;
 };
 
+const CANONICAL_ORIGIN = 'https://nebenkosten-ninja.de';
+
+/** Hosts that Stripe success/cancel URLs may point back to. Anything else
+ *  (spoofed forwarding headers) falls back to the canonical origin. */
+function isAllowedHost(host: string): boolean {
+  return (
+    host === 'nebenkosten-ninja.de'
+    || host === 'www.nebenkosten-ninja.de'
+    || host.endsWith('.vercel.app')
+    || host.startsWith('localhost')
+    || host.startsWith('127.0.0.1')
+  );
+}
+
 export function requestOrigin(req: ApiRequest): string {
   const host = (req.headers['x-forwarded-host'] as string) ?? (req.headers.host as string) ?? '';
+  if (!isAllowedHost(host)) return CANONICAL_ORIGIN;
   const isLocal = host.startsWith('localhost') || host.startsWith('127.0.0.1');
   const proto = (req.headers['x-forwarded-proto'] as string) ?? (isLocal ? 'http' : 'https');
   return `${proto}://${host}`;
