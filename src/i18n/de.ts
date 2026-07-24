@@ -198,9 +198,14 @@ export const de = {
     ],
   },
   pdf: {
-    noTextFound: 'Diese PDF scheint gescannt zu sein (Bild). Bitte gib die Positionen manuell ein.',
+    noTextFound: 'Diese PDF scheint gescannt zu sein (ein Bild ohne Textebene). Ich kann versuchen, den Text direkt auf deinem Gerät zu erkennen.',
     noPositionsFound: 'Es konnten keine Kostenpositionen erkannt werden. Bitte prüfe die Ergebnisse und ergänze fehlende Positionen manuell.',
     generalError: 'Die PDF konnte nicht gelesen werden. Bitte gib die Positionen manuell ein.',
+    ocrButton: 'Text automatisch erkennen',
+    ocrHint: 'Läuft komplett auf deinem Gerät. Kann je nach Handy ein paar Sekunden dauern.',
+    ocrRunning: 'Text wird erkannt … {pct}%',
+    ocrNoPositions: 'Der Text wurde erkannt, aber keine Positionen ließen sich automatisch zuordnen. Bitte gib sie manuell ein.',
+    ocrFailed: 'Die automatische Texterkennung hat nicht geklappt. Bitte gib die Positionen manuell ein.',
   },
   rules: {
     billingPeriodTooLong: 'Der Abrechnungszeitraum beträgt {months} Monate – mehr als die erlaubten 12 Monate.',

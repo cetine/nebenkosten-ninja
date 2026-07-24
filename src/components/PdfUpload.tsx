@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { de } from '../i18n/de';
 import type { ExtractedStatement } from '../pdf/parseStatementText';
-import { FileUp, Loader2 } from 'lucide-react';
+import { FileUp, Loader2, ScanText } from 'lucide-react';
 
 type Props = {
   onExtracted: (statement: ExtractedStatement) => void;
@@ -10,6 +10,9 @@ type Props = {
 type UploadState =
   | { kind: 'idle' }
   | { kind: 'processing' }
+  // Scanned PDF (no text layer): offer on-device OCR instead of a dead end.
+  | { kind: 'scanned'; file: File }
+  | { kind: 'ocr'; progress: number }
   | { kind: 'success'; count: number }
   | { kind: 'error'; message: string };
 
@@ -31,12 +34,33 @@ export function PdfUpload({ onExtracted }: Props) {
       onExtracted(statement);
       setState({ kind: 'success', count: statement.positions.length });
     } catch (error: unknown) {
-      const message = error instanceof Error && error.message === 'NO_TEXT'
-        ? de.pdf.noTextFound
-        : de.pdf.generalError;
-      setState({ kind: 'error', message });
+      // No text layer: keep the file and offer OCR rather than sending the user
+      // straight to manual entry.
+      if (error instanceof Error && error.message === 'NO_TEXT') {
+        setState({ kind: 'scanned', file });
+        return;
+      }
+      setState({ kind: 'error', message: de.pdf.generalError });
     }
   };
+
+  const runOcr = async (file: File) => {
+    setState({ kind: 'ocr', progress: 0 });
+    try {
+      const { ocrStatementFromPdf } = await import('../pdf/ocrPdf');
+      const statement = await ocrStatementFromPdf(file, progress => setState({ kind: 'ocr', progress }));
+      if (statement.positions.length === 0) {
+        setState({ kind: 'error', message: de.pdf.ocrNoPositions });
+        return;
+      }
+      onExtracted(statement);
+      setState({ kind: 'success', count: statement.positions.length });
+    } catch {
+      setState({ kind: 'error', message: de.pdf.ocrFailed });
+    }
+  };
+
+  const busy = state.kind === 'processing' || state.kind === 'ocr';
 
   return (
     <div className="mb-5">
@@ -58,13 +82,13 @@ export function PdfUpload({ onExtracted }: Props) {
         aria-label={de.form.pdfUpload}
       >
         <div className="flex flex-col items-center gap-2.5">
-          {state.kind === 'processing' ? (
+          {busy ? (
             <Loader2 size={24} className="text-green animate-spin" aria-hidden="true" />
           ) : (
             <FileUp size={24} strokeWidth={1.8} className="text-ink-faint" aria-hidden="true" />
           )}
           <p className="font-heading font-semibold text-ink text-sm">
-            {state.kind === 'processing' ? de.form.pdfUploadProcessing : de.form.pdfUpload}
+            {busy ? de.form.pdfUploadProcessing : de.form.pdfUpload}
           </p>
           <p className="text-xs text-ink-faint font-body max-w-sm">{de.form.pdfUploadHint}</p>
         </div>
@@ -84,6 +108,29 @@ export function PdfUpload({ onExtracted }: Props) {
         <p className="mt-3 flex items-start gap-2.5 rounded-input bg-surface border border-line p-3.5 text-sm text-ink font-body animate-[fadeSlideIn_0.2s_ease-out]">
           <span aria-hidden="true" className="mt-1.5 w-2 h-2 rounded-[2px] bg-ok flex-shrink-0" />
           {de.form.pdfUploadSuccess.replace('{count}', String(state.count))}
+        </p>
+      )}
+      {state.kind === 'scanned' && (
+        <div className="mt-3 rounded-input bg-surface border border-line p-3.5 animate-[fadeSlideIn_0.2s_ease-out]">
+          <p className="flex items-start gap-2.5 text-sm text-ink font-body">
+            <span aria-hidden="true" className="mt-1.5 w-2 h-2 rounded-[2px] bg-warn flex-shrink-0" />
+            {de.pdf.noTextFound}
+          </p>
+          <button
+            type="button"
+            onClick={() => void runOcr(state.file)}
+            className="mt-3 inline-flex items-center gap-2 rounded-btn bg-green px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-deep active:translate-y-px transition-[background-color] duration-150 ease-out cursor-pointer"
+          >
+            <ScanText size={15} aria-hidden="true" />
+            {de.pdf.ocrButton}
+          </button>
+          <p className="mt-2 text-xs text-ink-faint font-body">{de.pdf.ocrHint}</p>
+        </div>
+      )}
+      {state.kind === 'ocr' && (
+        <p className="mt-3 flex items-center gap-2.5 rounded-input bg-surface border border-line p-3.5 text-sm text-ink font-body">
+          <Loader2 size={15} className="text-green animate-spin flex-shrink-0" aria-hidden="true" />
+          <span className="tabular-nums">{de.pdf.ocrRunning.replace('{pct}', String(Math.round(state.progress * 100)))}</span>
         </p>
       )}
       {state.kind === 'error' && (
