@@ -170,7 +170,7 @@ function App() {
     };
   }, []);
 
-  const runAnalysis = useCallback((input: UserInput): boolean => {
+  const runAnalysis = useCallback((input: UserInput, options?: { track?: boolean }): boolean => {
     const validationErrors = validateInput(input);
     setErrors(validationErrors);
     if (validationErrors.length > 0) return false;
@@ -181,13 +181,19 @@ function App() {
     setBillingMonths(input.billingPeriodMonths);
     setView('results');
 
-    const resultSummary = summarize(checkResults);
-    track('results_shown', {
-      positions: input.positions.length,
-      score: scoreBucket(resultSummary.score),
-      findings: resultSummary.alertCount + resultSummary.warningCount,
-      page: '/ergebnis',
-    });
+    // Skip the funnel event on the post-Stripe restore: the results were already
+    // counted when the user first saw them and the visit_id survives the redirect,
+    // so re-counting here would double the results_shown step and deflate the
+    // results_shown -> purchase_completed conversion this feature measures.
+    if (options?.track !== false) {
+      const resultSummary = summarize(checkResults);
+      track('results_shown', {
+        positions: input.positions.length,
+        score: scoreBucket(resultSummary.score),
+        findings: resultSummary.alertCount + resultSummary.warningCount,
+        page: '/ergebnis',
+      });
+    }
     return true;
   }, []);
 
@@ -212,7 +218,7 @@ function App() {
       setCo2Split(snapshot.co2Split ?? '');
       setStatementText(snapshot.statementText ?? '');
       setPositions(snapshot.positions);
-      runAnalysis(buildInput(snapshot));
+      runAnalysis(buildInput(snapshot), { track: false });
     }
 
     if (!sessionId) return;

@@ -144,8 +144,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   personenbezogenen Besuchskennung und unkritische technische Angaben (etwa Anzahl der
                   Positionen, grober Ergebnisbereich, Geräteklasse, Fehlertyp). Ein Personenbezug lässt sich
                   daraus nicht herstellen. Die Speicherung erfolgt bei der Supabase Inc. in einer Region
-                  innerhalb der Europäischen Union (Art. 6 Abs. 1 lit. f DSGVO, berechtigtes Interesse an
-                  Reichweitenmessung, Betriebsstabilität und Fehleranalyse).<br /><br />
+                  innerhalb der Europäischen Union; Supabase verarbeitet die Daten als Auftragsverarbeiter
+                  auf Grundlage eines Auftragsverarbeitungsvertrags (Art. 28 DSGVO). Rechtsgrundlage ist
+                  unser berechtigtes Interesse an Reichweitenmessung, Betriebsstabilität und Fehleranalyse
+                  (Art. 6 Abs. 1 lit. f DSGVO).<br /><br />
                   <strong>Hosting</strong><br />
                   Diese Website wird bei Vercel Inc. gehostet; beim Seitenaufruf verarbeitet Vercel technisch
                   notwendige Server-Logdaten (u. a. IP-Adresse, Zeitpunkt) zur Auslieferung der Seite und

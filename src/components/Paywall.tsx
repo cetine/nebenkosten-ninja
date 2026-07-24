@@ -24,8 +24,10 @@ export function Paywall({ onBeforeRedirect }: Props) {
     try {
       onBeforeRedirect();
       const promo = promoCode.trim();
-      if (promo) track('promo_used');
       const url = await startCheckout(promo || undefined);
+      // Only after the server accepted the code and created the session: counts
+      // real redemptions, not pay-button attempts with an invalid code.
+      if (promo) track('promo_used');
       window.location.href = url;
     } catch (e) {
       setError(e instanceof InvalidPromoError ? de.paywall.promoInvalid : de.paywall.error);
