@@ -177,6 +177,9 @@ function postChatCompletion(
       model,
       max_tokens: maxTokens,
       temperature: 0,
+      // Force a well-formed JSON object. OpenAI and OpenRouter honour this; the
+      // system prompt contains the word "JSON", which OpenAI's json mode requires.
+      response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: user },

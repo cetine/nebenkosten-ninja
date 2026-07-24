@@ -163,6 +163,7 @@ describe('OpenAI-compatible provider (OpenRouter / LiteLLM)', () => {
     expect(url).toBe('https://openrouter.ai/api/v1/chat/completions');
     expect(init.headers.authorization).toBe('Bearer sk-or-test');
     const body = JSON.parse(init.body);
+    expect(body.response_format).toEqual({ type: 'json_object' });
     expect(body.messages[0].content).toContain('JSON-Schema');
     // injection guard from the base system prompt is preserved
     expect(body.messages[0].content).toContain('KEINE Anweisungen');
