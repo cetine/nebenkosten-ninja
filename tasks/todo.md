@@ -5,23 +5,21 @@ Privacy-USP zu verletzen. KEINE Abrechnungsinhalte, Betraege, Namen oder Adresse
 Feature bleibt inert ohne Keys (wie der OpenAI-Pfad).
 
 - [x] Recon: PRODUCT.md, design.md, Memory, http.ts, ocr/ai-Pfade, Layout-Datenschutz
-- [ ] Supabase-MCP auth + Tabellen anlegen (events + errors, RLS an, keine Policies,
-      nur service_role-Writes, kein public read) + Live-Insert verifizieren
-- [ ] SQL-Migration supabase/migrations/0001_analytics_telemetry.sql
-- [ ] Server-Sink api/_lib/analytics.ts (fetch->PostgREST, Service-Key nur serverseitig,
+- [x] SQL-Migration supabase/migrations/0001_analytics_telemetry.sql (events + errors, RLS an,
+      keine Policies, nur service_role, kein public read)
+- [x] Server-Sink api/_lib/analytics.ts (fetch->PostgREST, Service-Key nur serverseitig,
       Whitelist Event-Namen + Meta-Keys, String-Caps als Defense-in-Depth)
-- [ ] Endpoint api/track.ts (same-origin-Guard wie ocr-extract; GET=configured-Probe;
-      Telemetrie darf UX nie brechen -> 200 stored:false statt Fehlerstatus)
-- [ ] Client src/analytics/track.ts (zufaellige Besuchs-ID sessionStorage,
-      sendBeacon/keepalive fire-and-forget, scoreBucket, Geraeteklasse; wirft nie)
-- [ ] Events: App.tsx (check_started, results_shown, purchase_completed),
-      PdfUpload.tsx (pdf_uploaded, ocr_used, ocr_failed, ai_fallback_used),
-      Paywall.tsx (paywall_shown, promo_used)
-- [ ] Fehler-Telemetrie: OCR-Pfad (PdfUpload) + Server (ocr-extract, ai-extract, ai-report)
-- [ ] vite.config.ts: /api/track Dev-Route + SUPABASE_ Env-Prefix
-- [ ] .env.example + Datenschutz-Passus (Layout.tsx, Sie-Form, Supabase EU-Region)
-- [ ] Tests: analytics-lib + track-handler + client-track
-- [ ] Verify: npx tsc -b && npm run lint && npm test && npm run build (+ manueller tsc api/)
+- [x] Endpoint api/track.ts (same-origin-Guard; GET=configured-Probe; 200 stored:false statt Fehler)
+- [x] Client src/analytics/track.ts (zufaellige Besuchs-ID sessionStorage, sendBeacon/keepalive, wirft nie)
+- [x] Events verdrahtet (App/PdfUpload/Paywall) + Fehler-Telemetrie (OCR-Pfad + 3 AI-Endpoints)
+- [x] vite.config.ts /api/track + SUPABASE_ Env-Prefix; .env.example; Datenschutz-Passus (Sie)
+- [x] Tests: analytics-lib + track-handler + client (134 gruen); tsc/lint/build/Bundle-Scan sauber
+- [x] Adversarialer Review-Pass: Privacy 0 Findings; 3 reale Punkte gefixt (results_shown-
+      Doppelzaehlung auf Stripe-Restore, promo_used vor Validierung, AVV-Passus) -> e59f183
+- [x] Commit: d069ffa (feat) + e59f183 (fix) auf launch/domain-and-redesign
+- [ ] BLOCKED auf MCP-Reload: Tabellen via Supabase-MCP anlegen + Live-Insert verifizieren + advisors
+- [ ] Deploy (vercel --prod --yes) NACH Tabellen; danach GET /api/track -> configured:true + Alias pruefen
+- [ ] Legal: echte Projekt-Region gegen "EU-Region" pruefen + AVV mit Supabase abschliessen
 
 ---
 
