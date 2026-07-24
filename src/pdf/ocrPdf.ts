@@ -26,11 +26,41 @@ const MAX_CANVAS_DIM = 2200;
  *  reliable to fetch on mobile connections, accuracy is fine for printed text. */
 const LANG_PATH = 'https://tessdata.projectnaptha.com/4.0.0_fast';
 
+/**
+ * pdf.js v6 calls Map/WeakMap.prototype.getOrInsertComputed (a TC39 proposal not
+ * yet in browsers) on real-PDF render paths (e.g. its private #objs map), but this
+ * build does not reliably ship the polyfill, so those PDFs throw
+ * "getOrInsertComputed is not a function". Provide the standard implementation.
+ */
+function ensureGetOrInsertComputed(): void {
+  const patch = (proto: object): void => {
+    if (typeof (proto as { getOrInsertComputed?: unknown }).getOrInsertComputed === 'function') return;
+    Object.defineProperty(proto, 'getOrInsertComputed', {
+      value(
+        this: { has(k: unknown): boolean; get(k: unknown): unknown; set(k: unknown, v: unknown): unknown },
+        key: unknown,
+        compute: (k: unknown) => unknown,
+      ) {
+        if (this.has(key)) return this.get(key);
+        const value = compute(key);
+        this.set(key, value);
+        return value;
+      },
+      writable: true,
+      configurable: true,
+      enumerable: false,
+    });
+  };
+  patch(Map.prototype);
+  patch(WeakMap.prototype);
+}
+
 export async function ocrStatementFromPdf(
   file: File,
   onProgress?: OcrProgress,
   onDebug?: (info: string) => void,
 ): Promise<ExtractedStatement> {
+  ensureGetOrInsertComputed();
   const pdfjs = await import('pdfjs-dist');
   const workerUrl = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
