@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "eval:ai-report": "RUN_AI_EVAL=1 vitest run api/_lib/__tests__/aiReport.eval.test.ts",
     "generate:seo": "node scripts/generate-kostenarten.mjs",
     "seo:snapshot": "node scripts/verify-ratgeber-parity.mjs --snapshot",
     "seo:verify": "node scripts/verify-ratgeber-parity.mjs --verify"
