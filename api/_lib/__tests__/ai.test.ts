@@ -7,6 +7,20 @@ import type { ApiRequest, ApiResponse } from '../http';
 
 const ORIGINAL_ENV = { ...process.env };
 
+// A letter that satisfies validateLetter() — used wherever a test expects the AI letter to
+// survive the guardrails (the old 'Brief' stub now gets blanked, by design).
+const VALID_LETTER = [
+  '[Ihr Name]', '[Ihre Anschrift]', '', '[Name des Vermieters / der Hausverwaltung]',
+  '[Anschrift des Vermieters]', '', '[Ort], [Datum]', '',
+  'Widerspruch gegen die Nebenkostenabrechnung für den Zeitraum 01.01.2024 – 31.12.2024',
+  'Mietobjekt: [Adresse der Wohnung]', '', 'Sehr geehrte Damen und Herren,', '',
+  'gegen die oben genannte Nebenkostenabrechnung lege ich fristgerecht Widerspruch ein ' +
+    '(§ 556 Abs. 3 S. 5 BGB). Bei der Prüfung sind mir mehrere Punkte aufgefallen.',
+  'Zur Überprüfung bitte ich um Belegeinsicht nach § 259 BGB innerhalb von zwei Wochen. Eine ' +
+    'etwaige Nachzahlung leiste ich nur unter Vorbehalt der Rückforderung.', '',
+  'Mit freundlichen Grüßen', '', '[Ihr Name]',
+].join('\n');
+
 function anthropicResponse(toolName: string, input: unknown) {
   return {
     ok: true,
@@ -227,13 +241,13 @@ describe('OpenAI-compatible provider (OpenRouter / LiteLLM)', () => {
     process.env.AI_PROVIDER = 'openai-compatible';
     process.env.AI_API_KEY = 'sk-or-test';
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(openaiResponse({
-      summary: 'Zwei strittige Positionen.', explanations: [{ ruleId: 'r1', text: 'Erklärung' }], letterText: 'Brief',
+      summary: 'Zwei strittige Positionen.', explanations: [{ ruleId: 'r1', text: 'Erklärung' }], letterText: VALID_LETTER,
     })));
     const report = await aiComposeReport({
       findings: [{ ruleId: 'r1', category: 'Grundsteuer', status: 'alert', message: 'zu hoch' }],
       billingPeriodStart: '01.01.2024', billingPeriodEnd: '31.12.2024', apartmentSizeSqm: 80,
     });
-    expect(report.letterText).toBe('Brief');
+    expect(report.letterText).toBe(VALID_LETTER);
   });
 });
 
@@ -241,7 +255,7 @@ describe('aiComposeReport', () => {
   it('caps findings at 20 and truncates long fields before sending', async () => {
     process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
     const fetchMock = vi.fn().mockResolvedValue(anthropicResponse('record_report', {
-      summary: 'ok', explanations: [], letterText: 'Brief',
+      summary: 'ok', explanations: [], letterText: VALID_LETTER,
     }));
     vi.stubGlobal('fetch', fetchMock);
 
@@ -252,7 +266,7 @@ describe('aiComposeReport', () => {
     const report = await aiComposeReport({
       findings, billingPeriodStart: '01.01.2024', billingPeriodEnd: '31.12.2024', apartmentSizeSqm: 80,
     });
-    expect(report.letterText).toBe('Brief');
+    expect(report.letterText).toBe(VALID_LETTER);
 
     const body = JSON.parse((fetchMock.mock.calls[0][1] as { body: string }).body);
     const sent = JSON.parse(body.messages[0].content);
@@ -357,7 +371,7 @@ describe('ai-report handler', () => {
   it('composes a report for a paid (demo) session', async () => {
     process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(anthropicResponse('record_report', {
-      summary: 'Zwei strittige Positionen.', explanations: [{ ruleId: 'r1', text: 'Erklärung' }], letterText: 'Brief',
+      summary: 'Zwei strittige Positionen.', explanations: [{ ruleId: 'r1', text: 'Erklärung' }], letterText: VALID_LETTER,
     })));
     const res = mockRes();
     await aiReportHandler({
@@ -369,6 +383,60 @@ describe('ai-report handler', () => {
       },
     } as ApiRequest, res);
     expect(res.statusCode).toBe(200);
-    expect((res.body as { letterText: string }).letterText).toBe('Brief');
+    expect((res.body as { letterText: string }).letterText).toBe(VALID_LETTER);
+  });
+});
+
+describe('aiComposeReport guardrails', () => {
+  const findings = [{ ruleId: 'perSqm:Gartenpflege', category: 'Gartenpflege', status: 'warn', message: 'zu hoch' }];
+  const payload = {
+    findings, billingPeriodStart: '01.01.2024', billingPeriodEnd: '31.12.2024', apartmentSizeSqm: 80,
+  };
+
+  it('drops an explanation whose ruleId is not among the findings', async () => {
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(anthropicResponse('record_report', {
+      summary: 'ok',
+      explanations: [
+        { ruleId: 'perSqm:Gartenpflege', text: 'Diese Position wirkt hoch.' },
+        { ruleId: 'erfunden:x', text: 'Halluzinierter Befund.' },
+      ],
+      letterText: VALID_LETTER,
+    })));
+    const report = await aiComposeReport(payload);
+    expect(report.explanations).toEqual([{ ruleId: 'perSqm:Gartenpflege', text: 'Diese Position wirkt hoch.' }]);
+    expect(report.letterText).toBe(VALID_LETTER);
+  });
+
+  it('blanks a letter that lacks the required anchors (client falls back to the template)', async () => {
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(anthropicResponse('record_report', {
+      summary: 'ok', explanations: [], letterText: 'Sehr geehrte Damen und Herren, hier ein kurzer Brief.',
+    })));
+    const report = await aiComposeReport(payload);
+    expect(report.letterText).toBe('');
+  });
+
+  it('blanks a letter that makes a forbidden success prognosis', async () => {
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(anthropicResponse('record_report', {
+      summary: 'ok', explanations: [],
+      letterText: VALID_LETTER + '\nSie bekommen den vollen Betrag zurück.',
+    })));
+    const report = await aiComposeReport(payload);
+    expect(report.letterText).toBe('');
+  });
+
+  it('sends the sharpened persona + RDG rules in the system prompt', async () => {
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+    const fetchMock = vi.fn().mockResolvedValue(anthropicResponse('record_report', {
+      summary: 'ok', explanations: [], letterText: VALID_LETTER,
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    await aiComposeReport(payload);
+    const body = JSON.parse((fetchMock.mock.calls[0][1] as { body: string }).body);
+    expect(body.system).toContain('Fachredaktion');
+    expect(body.system).toContain('HARTE REGELN');
+    expect(body.system).toContain('Mit freundlichen Grüßen');
   });
 });
