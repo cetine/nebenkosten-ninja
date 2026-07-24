@@ -25,9 +25,10 @@ Feature bleibt inert ohne Keys (wie der OpenAI-Pfad).
       Migration 0001 um revoke-Block ergaenzt (Defense-in-depth ueber RLS hinaus)
 - [x] Region = eu-central-1 (Frankfurt, DE, EU) authoritativ bestimmt (DB-Host IPv6 -> AWS ip-ranges);
       Datenschutz-Aussage "Region innerhalb der EU" korrekt -> KEINE Textaenderung noetig
-- [ ] DEPLOY BLOCKED: SUPABASE_SERVICE_ROLE_KEY fehlt in Vercel Production (nur SUPABASE_URL gesetzt).
-      Enver traegt Key ein (Supabase -> Settings -> API -> service_role) -> DANN vercel --prod --yes;
-      danach GET /api/track -> configured:true, 1 Real-Event feuern, Row in public.events pruefen, Alias
+- [x] DEPLOY DONE (24.07., dpl_DPPVrteFnsoCwNDKDZpq1VwCR3s4): SERVICE_ROLE_KEY + URL in Prod gesetzt,
+      `vercel --prod --yes`. Verifiziert: GET /api/track -> {configured:true} (.de + .vercel.app),
+      POST Real-Event -> {stored:true}, Row landete in public.events (id=2, meta-Whitelist griff:
+      nur page+device), danach Test-Rows geloescht (events+errors = 0). Alias .de + .vercel.app -> neues Deploy
 - [ ] LEGAL (Enver): AVV/DPA mit Supabase tatsaechlich abschliessen (Datenschutz-Passus behauptet ihn bereits)
 
 ---
