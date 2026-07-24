@@ -42,3 +42,12 @@ alter table public.errors enable row level security;
 -- not depend on default-privilege quirks. Do NOT grant anon / authenticated.
 grant insert, select on public.events to service_role;
 grant insert, select on public.errors to service_role;
+
+-- Supabase auto-grants anon / authenticated default privileges on new public
+-- tables, which would expose this sink through the public Data API. RLS with no
+-- policy would still block every row, but that is a single layer. Revoke those
+-- grants so the tables are private, server-only sinks: defense-in-depth on top of
+-- RLS. service_role keeps its explicit grants above and bypasses RLS, so the
+-- write path is unaffected.
+revoke all on public.events from anon, authenticated;
+revoke all on public.errors from anon, authenticated;

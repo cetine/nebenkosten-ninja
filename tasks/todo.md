@@ -17,9 +17,18 @@ Feature bleibt inert ohne Keys (wie der OpenAI-Pfad).
 - [x] Adversarialer Review-Pass: Privacy 0 Findings; 3 reale Punkte gefixt (results_shown-
       Doppelzaehlung auf Stripe-Restore, promo_used vor Validierung, AVV-Passus) -> e59f183
 - [x] Commit: d069ffa (feat) + e59f183 (fix) auf launch/domain-and-redesign
-- [ ] BLOCKED auf MCP-Reload: Tabellen via Supabase-MCP anlegen + Live-Insert verifizieren + advisors
-- [ ] Deploy (vercel --prod --yes) NACH Tabellen; danach GET /api/track -> configured:true + Alias pruefen
-- [ ] Legal: echte Projekt-Region gegen "EU-Region" pruefen + AVV mit Supabase abschliessen
+- [x] Tabellen via Supabase-MCP angelegt (events+errors, RLS an, keine Policies) + Live-Insert
+      via service_role verifiziert (Row eingefuegt + zurueckgelesen, danach Test-Row geloescht)
+- [x] Advisors (security): nur INFO rls_enabled_no_policy auf beiden Tabellen = GEWOLLT (write-only
+      Sink). HAERTUNG gefunden+gefixt: Supabase-Default hatte anon/authenticated GRANTs auf beide
+      Tabellen -> revoked (jetzt anon/authenticated 0 Rechte, nur service_role INSERT/SELECT);
+      Migration 0001 um revoke-Block ergaenzt (Defense-in-depth ueber RLS hinaus)
+- [x] Region = eu-central-1 (Frankfurt, DE, EU) authoritativ bestimmt (DB-Host IPv6 -> AWS ip-ranges);
+      Datenschutz-Aussage "Region innerhalb der EU" korrekt -> KEINE Textaenderung noetig
+- [ ] DEPLOY BLOCKED: SUPABASE_SERVICE_ROLE_KEY fehlt in Vercel Production (nur SUPABASE_URL gesetzt).
+      Enver traegt Key ein (Supabase -> Settings -> API -> service_role) -> DANN vercel --prod --yes;
+      danach GET /api/track -> configured:true, 1 Real-Event feuern, Row in public.events pruefen, Alias
+- [ ] LEGAL (Enver): AVV/DPA mit Supabase tatsaechlich abschliessen (Datenschutz-Passus behauptet ihn bereits)
 
 ---
 
