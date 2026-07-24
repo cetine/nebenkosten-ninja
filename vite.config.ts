@@ -54,7 +54,7 @@ export default defineConfig(({ mode }) => {
   // Make .env values visible to the dev API middleware, which reads
   // process.env like the real Vercel functions do.
   const env = loadEnv(mode, process.cwd(), ['STRIPE_', 'ANTHROPIC_', 'AI_']);
-  for (const key of ['STRIPE_SECRET_KEY', 'ANTHROPIC_API_KEY', 'AI_MODEL'] as const) {
+  for (const key of ['STRIPE_SECRET_KEY', 'STRIPE_STATEMENT_SUFFIX', 'ANTHROPIC_API_KEY', 'AI_PROVIDER', 'AI_API_KEY', 'AI_BASE_URL', 'AI_MODEL'] as const) {
     if (env[key] && !process.env[key]) {
       process.env[key] = env[key];
     }

@@ -16,6 +16,13 @@ const ANTHROPIC_VERSION = '2023-06-01';
 /** Cheap + fast; override via AI_MODEL env if needed. */
 const DEFAULT_MODEL = 'claude-haiku-4-5-20251001';
 
+/** OpenAI-compatible backend (OpenRouter by default; point AI_BASE_URL at a
+ *  self-hosted LiteLLM proxy to use that instead). */
+const DEFAULT_OPENAI_BASE_URL = 'https://openrouter.ai/api/v1';
+/** A currently-free OpenRouter model; override via AI_MODEL. Free model ids
+ *  change over time, see openrouter.ai/models?max_price=0. */
+const DEFAULT_OPENAI_MODEL = 'deepseek/deepseek-chat-v3-0324:free';
+
 /** Hard input cap: keeps a single call under ~2 cents even on huge PDFs. */
 export const MAX_STATEMENT_CHARS = 60_000;
 
@@ -27,7 +34,9 @@ export class AiInputTooLargeError extends Error {
 }
 
 export function isAiConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
+  return getProvider() === 'openai-compatible'
+    ? Boolean(process.env.AI_API_KEY)
+    : Boolean(process.env.ANTHROPIC_API_KEY);
 }
 
 /** Mirrors src/pdf/parseStatementText.ts categories — keep in sync. */
@@ -81,7 +90,27 @@ type ToolCall = {
   inputSchema: Record<string, unknown>;
 };
 
+type Provider = 'anthropic' | 'openai-compatible';
+
+/** 'openai-compatible' routes to OpenRouter or a self-hosted LiteLLM proxy
+ *  (set AI_PROVIDER=openai-compatible + AI_API_KEY). Defaults to Anthropic. */
+function getProvider(): Provider {
+  return process.env.AI_PROVIDER === 'openai-compatible' ? 'openai-compatible' : 'anthropic';
+}
+
+/** Provider-aware model default; AI_MODEL overrides either backend. */
+function resolveModel(): string {
+  if (process.env.AI_MODEL) return process.env.AI_MODEL;
+  return getProvider() === 'openai-compatible' ? DEFAULT_OPENAI_MODEL : DEFAULT_MODEL;
+}
+
 async function callWithTool<T>(call: ToolCall): Promise<T> {
+  return getProvider() === 'openai-compatible'
+    ? callOpenAICompatible<T>(call)
+    : callAnthropic<T>(call);
+}
+
+async function callAnthropic<T>(call: ToolCall): Promise<T> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new AiUnavailableError();
 
@@ -93,7 +122,7 @@ async function callWithTool<T>(call: ToolCall): Promise<T> {
       'content-type': 'application/json',
     },
     body: JSON.stringify({
-      model: process.env.AI_MODEL || DEFAULT_MODEL,
+      model: call.model,
       max_tokens: call.maxTokens,
       system: call.system,
       messages: [{ role: 'user', content: call.user }],
@@ -120,6 +149,92 @@ async function callWithTool<T>(call: ToolCall): Promise<T> {
 }
 
 /**
+ * OpenAI-compatible backend for OpenRouter (default) or a self-hosted LiteLLM
+ * proxy (only AI_BASE_URL differs). Free models rarely support forced tool
+ * calling, so we ask for a single JSON object matching the same schema and
+ * extract it defensively. The result still passes through the same normalisers,
+ * so a malformed or hostile reply cannot leak past the shape guards.
+ */
+async function callOpenAICompatible<T>(call: ToolCall): Promise<T> {
+  const apiKey = process.env.AI_API_KEY;
+  if (!apiKey) throw new AiUnavailableError();
+  const baseUrl = (process.env.AI_BASE_URL || DEFAULT_OPENAI_BASE_URL).replace(/\/+$/, '');
+
+  const system = [
+    call.system,
+    '',
+    'Antworte AUSSCHLIESSLICH mit einem einzigen JSON-Objekt, das exakt diesem JSON-Schema',
+    'entspricht. Kein Fließtext, keine Erklärung, keine Markdown-Code-Fences davor oder danach.',
+    `JSON-Schema: ${JSON.stringify(call.inputSchema)}`,
+  ].join('\n');
+
+  const res = await fetch(`${baseUrl}/chat/completions`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${apiKey}`,
+      'content-type': 'application/json',
+      // OpenRouter attribution headers; harmless to other OpenAI-compatible servers.
+      'http-referer': 'https://nebenkosten-ninja.de',
+      'x-title': 'Nebenkosten Ninja',
+    },
+    body: JSON.stringify({
+      model: call.model,
+      max_tokens: call.maxTokens,
+      temperature: 0,
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: call.user },
+      ],
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error(`ai_error_${res.status}: ${body.slice(0, 300)}`);
+  }
+
+  const data = await res.json() as { choices?: Array<{ message?: { content?: string } }> };
+  const content = data.choices?.[0]?.message?.content;
+  if (typeof content !== 'string' || !content.trim()) throw new Error('ai_no_content');
+
+  const parsed = extractJsonObject(content);
+  if (parsed === null || typeof parsed !== 'object') throw new Error('ai_no_json_output');
+  return parsed as T;
+}
+
+/**
+ * Extracts the first balanced JSON object from a model reply that may be wrapped
+ * in prose or ```json fences. String-aware, so braces inside string values do
+ * not confuse the matcher. Returns null when nothing parses.
+ */
+export function extractJsonObject(text: string): unknown {
+  const start = text.indexOf('{');
+  if (start === -1) return null;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) {
+        try { return JSON.parse(text.slice(start, i + 1)); }
+        catch { return null; }
+      }
+    }
+  }
+  return null;
+}
+
+/**
  * Extracts cost positions + metadata from raw statement text. The text is
  * untrusted user data — the system prompt pins it as data, not instructions.
  */
@@ -127,7 +242,7 @@ export async function aiExtractPositions(statementText: string): Promise<AiExtra
   if (statementText.length > MAX_STATEMENT_CHARS) throw new AiInputTooLargeError();
 
   const result = await callWithTool<AiExtractedStatement>({
-    model: process.env.AI_MODEL || DEFAULT_MODEL,
+    model: resolveModel(),
     maxTokens: 2000,
     toolName: 'record_statement',
     toolDescription: 'Strukturierte Daten aus einer deutschen Nebenkostenabrechnung erfassen.',
@@ -200,7 +315,7 @@ export async function aiComposeReport(payload: AiReportInput): Promise<AiReport>
   }));
 
   return callWithTool<AiReport>({
-    model: process.env.AI_MODEL || DEFAULT_MODEL,
+    model: resolveModel(),
     maxTokens: 3000,
     toolName: 'record_report',
     toolDescription: 'Verständliche Ausformulierung der Prüfbefunde + Widerspruchsbrief erfassen.',

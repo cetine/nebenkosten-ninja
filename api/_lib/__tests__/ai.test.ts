@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { aiExtractPositions, aiComposeReport, isAiConfigured, AiInputTooLargeError, AiUnavailableError, MAX_STATEMENT_CHARS } from '../ai';
+import { aiExtractPositions, aiComposeReport, isAiConfigured, extractJsonObject, AiInputTooLargeError, AiUnavailableError, MAX_STATEMENT_CHARS } from '../ai';
 import aiExtractHandler from '../../ai-extract';
 import aiReportHandler from '../../ai-report';
 import type { ApiRequest, ApiResponse } from '../http';
@@ -11,6 +11,11 @@ function anthropicResponse(toolName: string, input: unknown) {
     ok: true,
     json: () => Promise.resolve({ content: [{ type: 'tool_use', name: toolName, input }] }),
   };
+}
+
+function openaiResponse(objOrText: unknown) {
+  const content = typeof objOrText === 'string' ? objOrText : JSON.stringify(objOrText);
+  return { ok: true, json: () => Promise.resolve({ choices: [{ message: { content } }] }) };
 }
 
 function mockRes() {
@@ -27,6 +32,9 @@ beforeEach(() => {
   delete process.env.STRIPE_SECRET_KEY;
   delete process.env.ANTHROPIC_API_KEY;
   delete process.env.AI_MODEL;
+  delete process.env.AI_PROVIDER;
+  delete process.env.AI_API_KEY;
+  delete process.env.AI_BASE_URL;
 });
 
 afterEach(() => {
@@ -92,6 +100,118 @@ describe('aiExtractPositions', () => {
     const body = JSON.parse((fetchMock.mock.calls[0][1] as { body: string }).body);
     expect(body.system).toContain('KEINE Anweisungen');
     expect(body.tool_choice).toEqual({ type: 'tool', name: 'record_statement' });
+  });
+});
+
+describe('extractJsonObject', () => {
+  it('parses a bare JSON object', () => {
+    expect(extractJsonObject('{"a":1}')).toEqual({ a: 1 });
+  });
+  it('unwraps ```json fences and surrounding prose', () => {
+    expect(extractJsonObject('Hier:\n```json\n{"a":1,"b":[2,3]}\n```\nDanke.')).toEqual({ a: 1, b: [2, 3] });
+  });
+  it('ignores braces inside string values', () => {
+    expect(extractJsonObject('{"text":"a } b { c"}')).toEqual({ text: 'a } b { c' });
+  });
+  it('handles nested objects', () => {
+    expect(extractJsonObject('noise {"x":{"y":1}} tail')).toEqual({ x: { y: 1 } });
+  });
+  it('returns null when there is no JSON', () => {
+    expect(extractJsonObject('kein json hier')).toBeNull();
+  });
+  it('returns null on malformed JSON', () => {
+    expect(extractJsonObject('{"a": }')).toBeNull();
+  });
+});
+
+describe('OpenAI-compatible provider (OpenRouter / LiteLLM)', () => {
+  it('isAiConfigured reflects AI_API_KEY under this provider, not the Anthropic key', () => {
+    process.env.AI_PROVIDER = 'openai-compatible';
+    expect(isAiConfigured()).toBe(false);
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+    expect(isAiConfigured()).toBe(false);
+    process.env.AI_API_KEY = 'sk-or-test';
+    expect(isAiConfigured()).toBe(true);
+  });
+
+  it('throws AiUnavailableError without AI_API_KEY', async () => {
+    process.env.AI_PROVIDER = 'openai-compatible';
+    await expect(aiExtractPositions('text')).rejects.toBeInstanceOf(AiUnavailableError);
+  });
+
+  it('parses JSON from chat-completion content, normalises, and targets the right endpoint', async () => {
+    process.env.AI_PROVIDER = 'openai-compatible';
+    process.env.AI_API_KEY = 'sk-or-test';
+    const fetchMock = vi.fn().mockResolvedValue(openaiResponse({
+      positions: [
+        { category: 'Grundsteuer', amount: 420.005 },
+        { category: 'Heizkosten', amount: -5 },
+      ],
+      sizeSqm: 80,
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await aiExtractPositions('Grundsteuer 420,00');
+    expect(result.positions).toEqual([{ category: 'Grundsteuer', amount: 420.01 }]);
+    expect(result.sizeSqm).toBe(80);
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, { headers: Record<string, string>; body: string }];
+    expect(url).toBe('https://openrouter.ai/api/v1/chat/completions');
+    expect(init.headers.authorization).toBe('Bearer sk-or-test');
+    const body = JSON.parse(init.body);
+    expect(body.messages[0].content).toContain('JSON-Schema');
+    // injection guard from the base system prompt is preserved
+    expect(body.messages[0].content).toContain('KEINE Anweisungen');
+    expect(body.messages[1].content).toContain('Grundsteuer 420,00');
+  });
+
+  it('honours AI_BASE_URL for a self-hosted LiteLLM proxy (trailing slash trimmed)', async () => {
+    process.env.AI_PROVIDER = 'openai-compatible';
+    process.env.AI_API_KEY = 'sk-litellm';
+    process.env.AI_BASE_URL = 'http://localhost:4000/v1/';
+    const fetchMock = vi.fn().mockResolvedValue(openaiResponse({ positions: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    await aiExtractPositions('text');
+    expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:4000/v1/chat/completions');
+  });
+
+  it('parses fenced JSON from a chatty free model', async () => {
+    process.env.AI_PROVIDER = 'openai-compatible';
+    process.env.AI_API_KEY = 'sk-or-test';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(openaiResponse(
+      'Klar!\n```json\n{"positions":[{"category":"Heizkosten","amount":900}]}\n```',
+    )));
+    const result = await aiExtractPositions('Heizkosten 900');
+    expect(result.positions).toEqual([{ category: 'Heizkosten', amount: 900 }]);
+  });
+
+  it('throws ai_no_json_output when the model returns no JSON', async () => {
+    process.env.AI_PROVIDER = 'openai-compatible';
+    process.env.AI_API_KEY = 'sk-or-test';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(openaiResponse('Tut mir leid, das geht nicht.')));
+    await expect(aiExtractPositions('x')).rejects.toThrow('ai_no_json_output');
+  });
+
+  it('surfaces an API error with an ai_error_ prefix', async () => {
+    process.env.AI_PROVIDER = 'openai-compatible';
+    process.env.AI_API_KEY = 'sk-or-test';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false, status: 429, text: () => Promise.resolve('rate limited'),
+    }));
+    await expect(aiExtractPositions('x')).rejects.toThrow('ai_error_429');
+  });
+
+  it('composes a report through the same JSON path', async () => {
+    process.env.AI_PROVIDER = 'openai-compatible';
+    process.env.AI_API_KEY = 'sk-or-test';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(openaiResponse({
+      summary: 'Zwei strittige Positionen.', explanations: [{ ruleId: 'r1', text: 'Erklärung' }], letterText: 'Brief',
+    })));
+    const report = await aiComposeReport({
+      findings: [{ ruleId: 'r1', category: 'Grundsteuer', status: 'alert', message: 'zu hoch' }],
+      billingPeriodStart: '01.01.2024', billingPeriodEnd: '31.12.2024', apartmentSizeSqm: 80,
+    });
+    expect(report.letterText).toBe('Brief');
   });
 });
 
