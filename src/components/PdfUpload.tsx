@@ -56,11 +56,14 @@ export function PdfUpload({ onExtracted }: Props) {
       if (statement.positions.length === 0) {
         // Regex could not map the noisy OCR text. Offer the AI fallback if the
         // model is configured and we actually captured text; otherwise manual.
-        const rawText = statement.rawText ?? '';
-        if (rawText.trim() && await checkAiAvailable()) {
+        const rawText = (statement.rawText ?? '').trim();
+        const aiAvailable = await checkAiAvailable();
+        if (rawText && aiAvailable) {
           setState({ kind: 'ocrAiOffer', rawText });
         } else {
-          setState({ kind: 'error', message: de.pdf.ocrNoPositions });
+          // Temporary, privacy-safe diagnostic (char count + AI flag only).
+          const diag = `Diagnose: ${rawText.length} Zeichen erkannt, KI ${aiAvailable ? 'ja' : 'nein'}`;
+          setState({ kind: 'error', message: `${de.pdf.ocrNoPositions} (${diag})` });
         }
         return;
       }
