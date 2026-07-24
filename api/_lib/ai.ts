@@ -20,12 +20,14 @@ const DEFAULT_MODEL = 'claude-haiku-4-5-20251001';
  *  self-hosted LiteLLM proxy to use that instead). */
 const DEFAULT_OPENAI_BASE_URL = 'https://openrouter.ai/api/v1';
 /** A currently-free OpenRouter model; override via AI_MODEL. Free model ids
- *  change over time (see openrouter.ai/models?max_price=0); a 404 self-heals to
- *  OPENAI_FALLBACK_MODEL below. */
+ *  change over time (see openrouter.ai/models?max_price=0); 404 (tier retired)
+ *  and 429 (rate-limited) self-heal via OPENAI_FALLBACK_MODELS below. */
 const DEFAULT_OPENAI_MODEL = 'google/gemma-4-31b-it:free';
-/** OpenRouter's auto-router across whatever free models exist right now. Used as
- *  a self-healing fallback when a pinned free id has its free tier retired. */
-const OPENAI_FALLBACK_MODEL = 'openrouter/free';
+/** OpenRouter fallbacks tried in order when the chosen free model 404s or 429s:
+ *  its free auto-router (spreads load across free models), then another free
+ *  model. So one throttled or retired id does not break the feature. Free-tier
+ *  limits are shared, so heavy use still needs a paid model or a BYOK key. */
+const OPENAI_FALLBACK_MODELS = ['openrouter/free', 'openai/gpt-oss-20b:free'];
 
 /** Hard input cap: keeps a single call under ~2 cents even on huge PDFs. */
 export const MAX_STATEMENT_CHARS = 60_000;
@@ -196,11 +198,19 @@ async function callOpenAICompatible<T>(call: ToolCall): Promise<T> {
     `JSON-Schema: ${JSON.stringify(call.inputSchema)}`,
   ].join('\n');
 
-  let res = await postChatCompletion(baseUrl, apiKey, call.model, system, call.user, call.maxTokens);
-  // A pinned free model whose free tier was retired returns 404. On OpenRouter,
-  // retry once via its free auto-router so a dead id self-heals.
-  if (res.status === 404 && baseUrl === DEFAULT_OPENAI_BASE_URL && call.model !== OPENAI_FALLBACK_MODEL) {
-    res = await postChatCompletion(baseUrl, apiKey, OPENAI_FALLBACK_MODEL, system, call.user, call.maxTokens);
+  // Free models 404 (tier retired) or 429 (rate-limited). On OpenRouter, walk a
+  // short chain of free models and take the first that responds. Custom base
+  // URLs (LiteLLM) use only the configured model.
+  const onOpenRouter = baseUrl === DEFAULT_OPENAI_BASE_URL;
+  const models = onOpenRouter
+    ? [call.model, ...OPENAI_FALLBACK_MODELS.filter(m => m !== call.model)]
+    : [call.model];
+  const retryable = (status: number) => status === 404 || status === 429 || status >= 500;
+
+  let res!: Response;
+  for (let i = 0; i < models.length; i++) {
+    res = await postChatCompletion(baseUrl, apiKey, models[i], system, call.user, call.maxTokens);
+    if (res.ok || !retryable(res.status) || i === models.length - 1) break;
   }
 
   if (!res.ok) {
