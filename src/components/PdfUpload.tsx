@@ -52,7 +52,12 @@ export function PdfUpload({ onExtracted }: Props) {
     setState({ kind: 'ocr', progress: 0 });
     try {
       const { ocrStatementFromPdf } = await import('../pdf/ocrPdf');
-      const statement = await ocrStatementFromPdf(file, progress => setState({ kind: 'ocr', progress }));
+      let ocrDebug = '';
+      const statement = await ocrStatementFromPdf(
+        file,
+        progress => setState({ kind: 'ocr', progress }),
+        info => { ocrDebug = info; },
+      );
       if (statement.positions.length === 0) {
         // Regex could not map the noisy OCR text. Offer the AI fallback if the
         // model is configured and we actually captured text; otherwise manual.
@@ -61,8 +66,8 @@ export function PdfUpload({ onExtracted }: Props) {
         if (rawText && aiAvailable) {
           setState({ kind: 'ocrAiOffer', rawText });
         } else {
-          // Temporary, privacy-safe diagnostic (char count + AI flag only).
-          const diag = `Diagnose: ${rawText.length} Zeichen erkannt, KI ${aiAvailable ? 'ja' : 'nein'}`;
+          // Temporary, privacy-safe diagnostic (counts + render info, no content).
+          const diag = `${rawText.length} Zeichen, KI ${aiAvailable ? 'ja' : 'nein'} | ${ocrDebug}`;
           setState({ kind: 'error', message: `${de.pdf.ocrNoPositions} (${diag})` });
         }
         return;

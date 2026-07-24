@@ -29,6 +29,7 @@ const LANG_PATH = 'https://tessdata.projectnaptha.com/4.0.0_fast';
 export async function ocrStatementFromPdf(
   file: File,
   onProgress?: OcrProgress,
+  onDebug?: (info: string) => void,
 ): Promise<ExtractedStatement> {
   const pdfjs = await import('pdfjs-dist');
   const workerUrl = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
@@ -42,6 +43,7 @@ export async function ocrStatementFromPdf(
   const worker = await createWorker('deu', 1, { langPath: LANG_PATH });
   try {
     const pageTexts: string[] = [];
+    const diag: string[] = [`p=${doc.numPages}/${pageCount}`];
     for (let pageNum = 1; pageNum <= pageCount; pageNum++) {
       try {
         const page = await doc.getPage(pageNum);
@@ -50,24 +52,31 @@ export async function ocrStatementFromPdf(
         // limits; small pages still upscale (up to 2x) for legibility.
         const scale = Math.min(2, MAX_CANVAS_DIM / Math.max(base.width, base.height));
         const viewport = page.getViewport({ scale });
+        const w = Math.floor(viewport.width);
+        const h = Math.floor(viewport.height);
         const canvas = document.createElement('canvas');
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
+        canvas.width = w;
+        canvas.height = h;
         const canvasContext = canvas.getContext('2d');
         if (canvasContext) {
           await page.render({ canvas, canvasContext, viewport }).promise;
           const { data: { text } } = await worker.recognize(canvas);
           pageTexts.push(text);
+          diag.push(`${pageNum}:${text.trim().length}c@${w}x${h}`);
+        } else {
+          diag.push(`${pageNum}:noctx`);
         }
         // Release the page bitmap before the next one (mobile memory).
         canvas.width = 0;
         canvas.height = 0;
       } catch (pageError: unknown) {
         // One unreadable page must not abort the whole document.
+        diag.push(`${pageNum}:ERR:${pageError instanceof Error ? pageError.name : 'err'}`);
         console.error(`OCR page ${pageNum} failed`, pageError);
       }
       onProgress?.(pageNum / pageCount);
     }
+    onDebug?.(diag.join(' '));
 
     // Return whatever was read; the caller turns an empty result into a plain
     // "please enter manually" prompt rather than a hard error.
