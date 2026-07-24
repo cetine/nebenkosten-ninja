@@ -57,21 +57,20 @@ export async function ocrStatementFromPdf(
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
-        const canvasContext = canvas.getContext('2d');
-        if (canvasContext) {
-          await page.render({ canvas, canvasContext, viewport }).promise;
-          const { data: { text } } = await worker.recognize(canvas);
-          pageTexts.push(text);
-          diag.push(`${pageNum}:${text.trim().length}c@${w}x${h}`);
-        } else {
-          diag.push(`${pageNum}:noctx`);
-        }
+        // pdfjs v6: pass the canvas itself (it manages its own 2D context).
+        // Passing BOTH canvas and canvasContext is invalid and TypeErrors on
+        // some real PDFs.
+        await page.render({ canvas, viewport }).promise;
+        const { data: { text } } = await worker.recognize(canvas);
+        pageTexts.push(text);
+        diag.push(`${pageNum}:${text.trim().length}c@${w}x${h}`);
         // Release the page bitmap before the next one (mobile memory).
         canvas.width = 0;
         canvas.height = 0;
       } catch (pageError: unknown) {
         // One unreadable page must not abort the whole document.
-        diag.push(`${pageNum}:ERR:${pageError instanceof Error ? pageError.name : 'err'}`);
+        const info = pageError instanceof Error ? `${pageError.name}:${pageError.message.slice(0, 45)}` : 'err';
+        diag.push(`${pageNum}:ERR:${info}`);
         console.error(`OCR page ${pageNum} failed`, pageError);
       }
       onProgress?.(pageNum / pageCount);
