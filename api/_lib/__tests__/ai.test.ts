@@ -201,6 +201,22 @@ describe('OpenAI-compatible provider (OpenRouter / LiteLLM)', () => {
     await expect(aiExtractPositions('x')).rejects.toThrow('ai_error_429');
   });
 
+  it('self-heals a retired-free-tier 404 by retrying via the free auto-router', async () => {
+    process.env.AI_PROVIDER = 'openai-compatible';
+    process.env.AI_API_KEY = 'sk-or-test';
+    process.env.AI_MODEL = 'some/retired-model:free';
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: false, status: 404, text: () => Promise.resolve('unavailable for free') })
+      .mockResolvedValueOnce(openaiResponse({ positions: [{ category: 'Heizkosten', amount: 900 }] }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await aiExtractPositions('Heizkosten 900');
+    expect(result.positions).toEqual([{ category: 'Heizkosten', amount: 900 }]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(JSON.parse((fetchMock.mock.calls[0][1] as { body: string }).body).model).toBe('some/retired-model:free');
+    expect(JSON.parse((fetchMock.mock.calls[1][1] as { body: string }).body).model).toBe('openrouter/free');
+  });
+
   it('composes a report through the same JSON path', async () => {
     process.env.AI_PROVIDER = 'openai-compatible';
     process.env.AI_API_KEY = 'sk-or-test';

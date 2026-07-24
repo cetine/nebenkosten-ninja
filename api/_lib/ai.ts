@@ -20,8 +20,12 @@ const DEFAULT_MODEL = 'claude-haiku-4-5-20251001';
  *  self-hosted LiteLLM proxy to use that instead). */
 const DEFAULT_OPENAI_BASE_URL = 'https://openrouter.ai/api/v1';
 /** A currently-free OpenRouter model; override via AI_MODEL. Free model ids
- *  change over time, see openrouter.ai/models?max_price=0. */
-const DEFAULT_OPENAI_MODEL = 'deepseek/deepseek-chat-v3-0324:free';
+ *  change over time (see openrouter.ai/models?max_price=0); a 404 self-heals to
+ *  OPENAI_FALLBACK_MODEL below. */
+const DEFAULT_OPENAI_MODEL = 'google/gemma-4-31b-it:free';
+/** OpenRouter's auto-router across whatever free models exist right now. Used as
+ *  a self-healing fallback when a pinned free id has its free tier retired. */
+const OPENAI_FALLBACK_MODEL = 'openrouter/free';
 
 /** Hard input cap: keeps a single call under ~2 cents even on huge PDFs. */
 export const MAX_STATEMENT_CHARS = 60_000;
@@ -155,6 +159,30 @@ async function callAnthropic<T>(call: ToolCall): Promise<T> {
  * extract it defensively. The result still passes through the same normalisers,
  * so a malformed or hostile reply cannot leak past the shape guards.
  */
+function postChatCompletion(
+  baseUrl: string, apiKey: string, model: string, system: string, user: string, maxTokens: number,
+): Promise<Response> {
+  return fetch(`${baseUrl}/chat/completions`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${apiKey}`,
+      'content-type': 'application/json',
+      // OpenRouter attribution headers; harmless to other OpenAI-compatible servers.
+      'http-referer': 'https://nebenkosten-ninja.de',
+      'x-title': 'Nebenkosten Ninja',
+    },
+    body: JSON.stringify({
+      model,
+      max_tokens: maxTokens,
+      temperature: 0,
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: user },
+      ],
+    }),
+  });
+}
+
 async function callOpenAICompatible<T>(call: ToolCall): Promise<T> {
   const apiKey = process.env.AI_API_KEY;
   if (!apiKey) throw new AiUnavailableError();
@@ -168,25 +196,12 @@ async function callOpenAICompatible<T>(call: ToolCall): Promise<T> {
     `JSON-Schema: ${JSON.stringify(call.inputSchema)}`,
   ].join('\n');
 
-  const res = await fetch(`${baseUrl}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${apiKey}`,
-      'content-type': 'application/json',
-      // OpenRouter attribution headers; harmless to other OpenAI-compatible servers.
-      'http-referer': 'https://nebenkosten-ninja.de',
-      'x-title': 'Nebenkosten Ninja',
-    },
-    body: JSON.stringify({
-      model: call.model,
-      max_tokens: call.maxTokens,
-      temperature: 0,
-      messages: [
-        { role: 'system', content: system },
-        { role: 'user', content: call.user },
-      ],
-    }),
-  });
+  let res = await postChatCompletion(baseUrl, apiKey, call.model, system, call.user, call.maxTokens);
+  // A pinned free model whose free tier was retired returns 404. On OpenRouter,
+  // retry once via its free auto-router so a dead id self-heals.
+  if (res.status === 404 && baseUrl === DEFAULT_OPENAI_BASE_URL && call.model !== OPENAI_FALLBACK_MODEL) {
+    res = await postChatCompletion(baseUrl, apiKey, OPENAI_FALLBACK_MODEL, system, call.user, call.maxTokens);
+  }
 
   if (!res.ok) {
     const body = await res.text().catch(() => '');
