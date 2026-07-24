@@ -19,6 +19,7 @@ function devApiPlugin(): Plugin {
           '/api/verify': () => import('./api/verify'),
           '/api/ai-extract': () => import('./api/ai-extract'),
           '/api/ai-report': () => import('./api/ai-report'),
+          '/api/ocr-extract': () => import('./api/ocr-extract'),
         };
         const loadRoute = url ? routes[url] : undefined;
         if (!loadRoute) return next();

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { de } from '../i18n/de';
 import type { ExtractedStatement } from '../pdf/parseStatementText';
+import { checkAiAvailable, runOcrExtract } from '../payment/client';
 import { FileUp, Loader2, ScanText } from 'lucide-react';
 
 type Props = {
@@ -13,6 +14,9 @@ type UploadState =
   // Scanned PDF (no text layer): offer on-device OCR instead of a dead end.
   | { kind: 'scanned'; file: File }
   | { kind: 'ocr'; progress: number }
+  // OCR read text but the parser found no positions: offer the AI fallback.
+  | { kind: 'ocrAiOffer'; rawText: string }
+  | { kind: 'ocrAiRunning' }
   | { kind: 'success'; count: number }
   | { kind: 'error'; message: string };
 
@@ -50,7 +54,14 @@ export function PdfUpload({ onExtracted }: Props) {
       const { ocrStatementFromPdf } = await import('../pdf/ocrPdf');
       const statement = await ocrStatementFromPdf(file, progress => setState({ kind: 'ocr', progress }));
       if (statement.positions.length === 0) {
-        setState({ kind: 'error', message: de.pdf.ocrNoPositions });
+        // Regex could not map the noisy OCR text. Offer the AI fallback if the
+        // model is configured and we actually captured text; otherwise manual.
+        const rawText = statement.rawText ?? '';
+        if (rawText.trim() && await checkAiAvailable()) {
+          setState({ kind: 'ocrAiOffer', rawText });
+        } else {
+          setState({ kind: 'error', message: de.pdf.ocrNoPositions });
+        }
         return;
       }
       onExtracted(statement);
@@ -62,7 +73,23 @@ export function PdfUpload({ onExtracted }: Props) {
     }
   };
 
-  const busy = state.kind === 'processing' || state.kind === 'ocr';
+  const runAiFromOcr = async (rawText: string) => {
+    setState({ kind: 'ocrAiRunning' });
+    try {
+      const statement = await runOcrExtract(rawText);
+      if (statement.positions.length === 0) {
+        setState({ kind: 'error', message: de.pdf.ocrNoPositions });
+        return;
+      }
+      onExtracted(statement);
+      setState({ kind: 'success', count: statement.positions.length });
+    } catch (error: unknown) {
+      console.error('OCR AI extract failed', error);
+      setState({ kind: 'error', message: de.pdf.ocrFailed });
+    }
+  };
+
+  const busy = state.kind === 'processing' || state.kind === 'ocr' || state.kind === 'ocrAiRunning';
 
   return (
     <div className="mb-5">
@@ -133,6 +160,29 @@ export function PdfUpload({ onExtracted }: Props) {
         <p className="mt-3 flex items-center gap-2.5 rounded-input bg-surface border border-line p-3.5 text-sm text-ink font-body">
           <Loader2 size={15} className="text-green animate-spin flex-shrink-0" aria-hidden="true" />
           <span className="tabular-nums">{de.pdf.ocrRunning.replace('{pct}', String(Math.round(state.progress * 100)))}</span>
+        </p>
+      )}
+      {state.kind === 'ocrAiOffer' && (
+        <div className="mt-3 rounded-input bg-surface border border-line p-3.5 animate-[fadeSlideIn_0.2s_ease-out]">
+          <p className="flex items-start gap-2.5 text-sm text-ink font-body">
+            <span aria-hidden="true" className="mt-1.5 w-2 h-2 rounded-[2px] bg-warn flex-shrink-0" />
+            {de.pdf.ocrAiOffer}
+          </p>
+          <button
+            type="button"
+            onClick={() => void runAiFromOcr(state.rawText)}
+            className="mt-3 inline-flex items-center gap-2 rounded-btn bg-green px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-deep active:translate-y-px transition-[background-color] duration-150 ease-out cursor-pointer"
+          >
+            <ScanText size={15} aria-hidden="true" />
+            {de.pdf.ocrAiButton}
+          </button>
+          <p className="mt-2 text-xs text-ink-faint font-body">{de.pdf.ocrAiConsent}</p>
+        </div>
+      )}
+      {state.kind === 'ocrAiRunning' && (
+        <p className="mt-3 flex items-center gap-2.5 rounded-input bg-surface border border-line p-3.5 text-sm text-ink font-body">
+          <Loader2 size={15} className="text-green animate-spin flex-shrink-0" aria-hidden="true" />
+          {de.pdf.ocrAiRunning}
         </p>
       )}
       {state.kind === 'error' && (

@@ -119,16 +119,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <a className="underline hover:text-ink" href="https://stripe.com/de/privacy" target="_blank" rel="noopener noreferrer">
                     stripe.com/de/privacy
                   </a>.<br /><br />
-                  <strong>Optionale KI-Analyse (nur Komplett-Report)</strong><br />
-                  Wenn Sie nach dem Kauf die KI-Analyse ausdrücklich starten (Einwilligung per
-                  Checkbox, Art. 6 Abs. 1 lit. a DSGVO), übertragen wir den Text Ihrer Abrechnung
-                  bzw. Ihre Prüfbefunde einmalig verschlüsselt an Anthropic PBC (USA) zur
-                  Auswertung durch ein KI-Sprachmodell. Anthropic verarbeitet die Daten als
-                  Auftragsverarbeiter und verwendet API-Daten nicht zum Training seiner Modelle;
-                  die Übermittlung ist durch EU-Standardvertragsklauseln abgesichert. Wir selbst
-                  speichern die übertragenen Inhalte nicht. Die Einwilligung ist freiwillig und
-                  jederzeit mit Wirkung für die Zukunft widerrufbar – der Komplett-Report ist auch
-                  ohne KI-Analyse vollständig nutzbar.<br /><br />
+                  <strong>Optionale KI-Auswertung</strong><br />
+                  An zwei Stellen können Sie ausdrücklich eine KI-Auswertung starten (Einwilligung
+                  per Klick, Art. 6 Abs. 1 lit. a DSGVO): (1) bei einer gescannten Abrechnung, deren
+                  Positionen sich nicht automatisch zuordnen lassen, zur Erkennung der Positionen aus
+                  dem erkannten Text, und (2) im Komplett-Report zur verständlichen Ausformulierung
+                  Ihrer Befunde. In beiden Fällen übertragen wir den betreffenden Text einmalig
+                  verschlüsselt an OpenAI, L.L.C. (USA). OpenAI verarbeitet die Daten als
+                  Auftragsverarbeiter und verwendet über die API übermittelte Daten nicht zum
+                  Training seiner Modelle; die Übermittlung ist durch EU-Standardvertragsklauseln
+                  abgesichert. Wir selbst speichern die übertragenen Inhalte nicht. Die Einwilligung
+                  ist freiwillig und jederzeit mit Wirkung für die Zukunft widerrufbar; Prüfung und
+                  Report funktionieren auch vollständig ohne KI.<br /><br />
                   <strong>Reichweitenmessung</strong><br />
                   Wir nutzen Vercel Web Analytics zur anonymen, aggregierten Reichweitenmessung. Der Dienst
                   arbeitet ohne Cookies und ohne personenbezogene Kennungen (keine IP-Speicherung, kein

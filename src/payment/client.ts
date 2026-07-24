@@ -131,6 +131,20 @@ export function runAiExtract(statementText: string): Promise<AiExtractResult> {
   return postAi<AiExtractResult>('/api/ai-extract', { statementText });
 }
 
+/**
+ * Free AI extraction for scanned PDFs (no paid session): sends the OCR text to
+ * the AI provider. The caller MUST show a consent notice before calling this.
+ */
+export async function runOcrExtract(statementText: string): Promise<AiExtractResult> {
+  const res = await fetch('/api/ocr-extract', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ statementText }),
+  });
+  if (!res.ok) throw new Error(`ocr_extract_failed_${res.status}`);
+  return res.json() as Promise<AiExtractResult>;
+}
+
 export function runAiReport(request: AiReportRequest): Promise<AiReportResult> {
   return postAi<AiReportResult>('/api/ai-report', { ...request });
 }

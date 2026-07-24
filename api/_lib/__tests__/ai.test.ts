@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { aiExtractPositions, aiComposeReport, isAiConfigured, extractJsonObject, AiInputTooLargeError, AiUnavailableError, MAX_STATEMENT_CHARS } from '../ai';
 import aiExtractHandler from '../../ai-extract';
 import aiReportHandler from '../../ai-report';
+import ocrExtractHandler from '../../ocr-extract';
 import type { ApiRequest, ApiResponse } from '../http';
 
 const ORIGINAL_ENV = { ...process.env };
@@ -299,6 +300,45 @@ describe('ai-extract handler', () => {
     await aiExtractHandler({
       method: 'POST', headers: {}, body: { sessionId: 'demo_abc', statementText: 'Grundsteuer 420,00' },
     } as ApiRequest, res);
+    expect(res.statusCode).toBe(200);
+    expect((res.body as { positions: unknown[] }).positions).toHaveLength(1);
+  });
+});
+
+describe('ocr-extract handler (free scan fallback, no paid session)', () => {
+  const fromSite = (body: unknown) =>
+    ({ method: 'POST', headers: { origin: 'https://nebenkosten-ninja.de' }, body }) as ApiRequest;
+
+  it('blocks a foreign origin with 403', async () => {
+    process.env.AI_PROVIDER = 'openai-compatible';
+    process.env.AI_API_KEY = 'sk-or-test';
+    const res = mockRes();
+    await ocrExtractHandler({ method: 'POST', headers: { origin: 'https://evil.example' }, body: { statementText: 'x' } } as ApiRequest, res);
+    expect(res.statusCode).toBe(403);
+  });
+
+  it('returns 503 when AI is not configured', async () => {
+    const res = mockRes();
+    await ocrExtractHandler(fromSite({ statementText: 'Grundsteuer 420,00' }), res);
+    expect(res.statusCode).toBe(503);
+  });
+
+  it('rejects oversized input', async () => {
+    process.env.AI_PROVIDER = 'openai-compatible';
+    process.env.AI_API_KEY = 'sk-or-test';
+    const res = mockRes();
+    await ocrExtractHandler(fromSite({ statementText: 'x'.repeat(MAX_STATEMENT_CHARS + 1) }), res);
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('extracts positions WITHOUT any paid session', async () => {
+    process.env.AI_PROVIDER = 'openai-compatible';
+    process.env.AI_API_KEY = 'sk-or-test';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(openaiResponse({
+      positions: [{ category: 'Grundsteuer', amount: 420 }],
+    })));
+    const res = mockRes();
+    await ocrExtractHandler(fromSite({ statementText: 'Grundsteuer 420,00 …' }), res);
     expect(res.statusCode).toBe(200);
     expect((res.body as { positions: unknown[] }).positions).toHaveLength(1);
   });

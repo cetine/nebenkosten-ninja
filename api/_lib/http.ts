@@ -31,3 +31,19 @@ export function requestOrigin(req: ApiRequest): string {
   const proto = (req.headers['x-forwarded-proto'] as string) ?? (isLocal ? 'http' : 'https');
   return `${proto}://${host}`;
 }
+
+/**
+ * Soft same-site guard for unauthenticated endpoints: block requests whose
+ * Origin/Referer is a foreign site. Absent header -> allowed, because same-origin
+ * browser requests often omit it; the real cost bound is the input cap on the
+ * endpoint, and proper rate limiting must be added before public launch.
+ */
+export function isSameOrigin(req: ApiRequest): boolean {
+  const raw = (req.headers['origin'] as string) ?? (req.headers['referer'] as string) ?? '';
+  if (!raw) return true;
+  try {
+    return isAllowedHost(new URL(raw).host);
+  } catch {
+    return false;
+  }
+}

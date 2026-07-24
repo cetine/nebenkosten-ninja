@@ -111,7 +111,7 @@ export const de = {
   ai: {
     title: 'KI-Analyse',
     subtitle: 'Optional im Komplett-Report: Ein KI-Sprachmodell liest deine PDF nach und formuliert deine Befunde verständlich aus. Die rechtliche Einordnung trifft weiterhin ausschließlich unsere Regel-Engine.',
-    consent: 'Ich willige ein, dass der Text meiner Abrechnung bzw. meine Prüfbefunde einmalig an unseren KI-Dienstleister (Anthropic) übertragen werden. Details in der Datenschutzerklärung. Die Einwilligung ist freiwillig – der Report funktioniert auch ohne.',
+    consent: 'Ich willige ein, dass der Text meiner Abrechnung bzw. meine Prüfbefunde einmalig an unseren KI-Dienstleister OpenAI (USA) übertragen werden. Details in der Datenschutzerklärung. Die Einwilligung ist freiwillig, der Report funktioniert auch ohne.',
     extractButton: 'PDF mit KI nachlesen',
     extractRunning: 'KI liest deine Abrechnung …',
     extractFound: '{count} Positionen erkannt – Ergebnis kann sich ändern.',
@@ -206,6 +206,10 @@ export const de = {
     ocrRunning: 'Text wird erkannt … {pct}%',
     ocrNoPositions: 'Der Text wurde erkannt, aber keine Positionen ließen sich automatisch zuordnen. Bitte gib sie manuell ein.',
     ocrFailed: 'Die automatische Texterkennung hat nicht geklappt. Bitte gib die Positionen manuell ein.',
+    ocrAiOffer: 'Der Text wurde erkannt, aber die Positionen ließen sich nicht automatisch zuordnen. Soll die KI es versuchen?',
+    ocrAiButton: 'Positionen per KI erkennen',
+    ocrAiConsent: 'Dafür wird der erkannte Abrechnungstext einmalig an unseren KI-Dienstleister OpenAI (USA) übertragen. Freiwillig; du kannst die Positionen auch manuell eingeben.',
+    ocrAiRunning: 'KI erkennt die Positionen …',
   },
   rules: {
     billingPeriodTooLong: 'Der Abrechnungszeitraum beträgt {months} Monate – mehr als die erlaubten 12 Monate.',
