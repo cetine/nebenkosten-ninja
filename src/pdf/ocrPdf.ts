@@ -17,9 +17,14 @@ import { parseStatementText } from './parseStatementText';
 export type OcrProgress = (fraction: number) => void;
 
 /** Scanned statements are rarely longer than this; caps time and memory. */
-const MAX_OCR_PAGES = 5;
-/** Upscale factor when rasterising the PDF page: sharper glyphs, better OCR. */
-const RENDER_SCALE = 2;
+const MAX_OCR_PAGES = 6;
+/** Longest canvas side in px. Small pages upscale toward this for legible OCR;
+ *  scanner PDFs whose page equals the full 300-dpi image downscale to it, so the
+ *  canvas never exceeds mobile browser limits (Safari caps canvas area hard). */
+const MAX_CANVAS_DIM = 2200;
+/** Smaller "fast" German model (a few MB vs ~15-30 MB for the default): far more
+ *  reliable to fetch on mobile connections, accuracy is fine for printed text. */
+const LANG_PATH = 'https://tessdata.projectnaptha.com/4.0.0_fast';
 
 export async function ocrStatementFromPdf(
   file: File,
@@ -34,31 +39,39 @@ export async function ocrStatementFromPdf(
   const doc = await pdfjs.getDocument({ data }).promise;
   const pageCount = Math.min(doc.numPages, MAX_OCR_PAGES);
 
-  const worker = await createWorker('deu');
+  const worker = await createWorker('deu', 1, { langPath: LANG_PATH });
   try {
     const pageTexts: string[] = [];
     for (let pageNum = 1; pageNum <= pageCount; pageNum++) {
-      const page = await doc.getPage(pageNum);
-      const viewport = page.getViewport({ scale: RENDER_SCALE });
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
-      const canvasContext = canvas.getContext('2d');
-      if (!canvasContext) throw new Error('OCR_CANVAS_UNAVAILABLE');
-
-      await page.render({ canvas, canvasContext, viewport }).promise;
-      const { data: { text } } = await worker.recognize(canvas);
-      pageTexts.push(text);
-
-      // Release the page bitmap before rendering the next one (mobile memory).
-      canvas.width = 0;
-      canvas.height = 0;
+      try {
+        const page = await doc.getPage(pageNum);
+        const base = page.getViewport({ scale: 1 });
+        // Cap the long side so huge scanner pages stay within mobile canvas
+        // limits; small pages still upscale (up to 2x) for legibility.
+        const scale = Math.min(2, MAX_CANVAS_DIM / Math.max(base.width, base.height));
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        const canvasContext = canvas.getContext('2d');
+        if (canvasContext) {
+          await page.render({ canvas, canvasContext, viewport }).promise;
+          const { data: { text } } = await worker.recognize(canvas);
+          pageTexts.push(text);
+        }
+        // Release the page bitmap before the next one (mobile memory).
+        canvas.width = 0;
+        canvas.height = 0;
+      } catch (pageError: unknown) {
+        // One unreadable page must not abort the whole document.
+        console.error(`OCR page ${pageNum} failed`, pageError);
+      }
       onProgress?.(pageNum / pageCount);
     }
 
+    // Return whatever was read; the caller turns an empty result into a plain
+    // "please enter manually" prompt rather than a hard error.
     const fullText = pageTexts.join('\n');
-    if (fullText.trim().length < 20) throw new Error('OCR_NO_TEXT');
-
     return { ...parseStatementText(fullText), rawText: fullText.slice(0, 150_000) };
   } finally {
     await worker.terminate();

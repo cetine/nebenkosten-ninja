@@ -55,7 +55,9 @@ export function PdfUpload({ onExtracted }: Props) {
       }
       onExtracted(statement);
       setState({ kind: 'success', count: statement.positions.length });
-    } catch {
+    } catch (error: unknown) {
+      // Surfaces the real reason (engine/model load, render) for diagnosis.
+      console.error('OCR failed', error);
       setState({ kind: 'error', message: de.pdf.ocrFailed });
     }
   };
