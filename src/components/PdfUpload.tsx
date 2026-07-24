@@ -125,25 +125,26 @@ export function PdfUpload({ onExtracted }: Props) {
           setDragOver(false);
           void handleFile(e.dataTransfer.files[0]);
         }}
-        className={`w-full cursor-pointer rounded-card border-2 border-dashed p-8 sm:p-10 text-center transition-[border-color,background-color] duration-150 ${
+        className={`w-full cursor-pointer rounded-card border-2 border-dashed p-10 sm:p-14 text-center transition-[border-color,background-color] duration-150 ${
           dragOver
             ? 'border-green bg-green/5'
             : 'border-line-strong bg-surface hover:border-ink-faint'
         }`}
         aria-label={de.form.pdfUpload}
       >
-        <div className="flex flex-col items-center gap-2.5">
+        <div className="flex flex-col items-center gap-3">
           {busy ? (
-            <Loader2 size={24} className="text-green animate-spin" aria-hidden="true" />
+            <Loader2 size={32} className="text-green animate-spin" aria-hidden="true" />
           ) : (
-            <FileUp size={24} strokeWidth={1.8} className="text-ink-faint" aria-hidden="true" />
+            <FileUp size={32} strokeWidth={1.6} className="text-ink-faint" aria-hidden="true" />
           )}
-          <p className="font-heading font-semibold text-ink text-sm">
+          <p className="font-heading font-bold text-ink text-lg sm:text-xl">
             {busy ? de.form.pdfUploadProcessing : de.form.pdfUpload}
           </p>
-          <p className="text-xs text-ink-faint font-body max-w-sm">{de.form.pdfUploadHint}</p>
+          <p className="text-sm text-ink-soft font-body max-w-md leading-relaxed">{de.form.pdfUploadHint}</p>
         </div>
       </button>
+      <p className="mt-2.5 text-center text-xs text-ink-faint font-body">{de.form.pdfUploadOptional}</p>
       <input
         ref={inputRef}
         type="file"
