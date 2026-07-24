@@ -228,35 +228,43 @@ async function callOpenAICompatible<T>(call: ToolCall): Promise<T> {
 }
 
 /**
- * Extracts the first balanced JSON object from a model reply that may be wrapped
- * in prose or ```json fences. String-aware, so braces inside string values do
- * not confuse the matcher. Returns null when nothing parses.
+ * Extracts a JSON object from a model reply that may be wrapped in prose, ```json
+ * fences, or reasoning text with a decoy brace before the real payload. Scans
+ * every '{' (string-aware, so braces inside strings do not confuse it), collects
+ * all balanced substrings that parse, and returns the richest one (the real
+ * payload; decoys are small). Returns null when nothing parses.
  */
 export function extractJsonObject(text: string): unknown {
-  const start = text.indexOf('{');
-  if (start === -1) return null;
-  let depth = 0;
-  let inString = false;
-  let escaped = false;
-  for (let i = start; i < text.length; i++) {
-    const ch = text[i];
-    if (inString) {
-      if (escaped) escaped = false;
-      else if (ch === '\\') escaped = true;
-      else if (ch === '"') inString = false;
-      continue;
-    }
-    if (ch === '"') inString = true;
-    else if (ch === '{') depth++;
-    else if (ch === '}') {
-      depth--;
-      if (depth === 0) {
-        try { return JSON.parse(text.slice(start, i + 1)); }
-        catch { return null; }
+  const candidates: object[] = [];
+  for (let start = text.indexOf('{'); start !== -1; start = text.indexOf('{', start + 1)) {
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    for (let i = start; i < text.length; i++) {
+      const ch = text[i];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === '"') inString = false;
+        continue;
+      }
+      if (ch === '"') inString = true;
+      else if (ch === '{') depth++;
+      else if (ch === '}') {
+        depth--;
+        if (depth === 0) {
+          try {
+            const parsed: unknown = JSON.parse(text.slice(start, i + 1));
+            if (parsed && typeof parsed === 'object') candidates.push(parsed);
+          } catch { /* not valid JSON from here; try the next brace */ }
+          break;
+        }
       }
     }
   }
-  return null;
+  if (candidates.length === 0) return null;
+  return candidates.reduce((best, obj) =>
+    JSON.stringify(obj).length > JSON.stringify(best).length ? obj : best);
 }
 
 /**
@@ -341,7 +349,7 @@ export async function aiComposeReport(payload: AiReportInput): Promise<AiReport>
 
   return callWithTool<AiReport>({
     model: resolveModel(),
-    maxTokens: 3000,
+    maxTokens: 4000,
     toolName: 'record_report',
     toolDescription: 'Verständliche Ausformulierung der Prüfbefunde + Widerspruchsbrief erfassen.',
     system: [

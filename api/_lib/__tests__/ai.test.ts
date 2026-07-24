@@ -122,6 +122,10 @@ describe('extractJsonObject', () => {
   it('returns null on malformed JSON', () => {
     expect(extractJsonObject('{"a": }')).toBeNull();
   });
+  it('picks the real payload past a reasoning decoy brace', () => {
+    const reply = 'Denkprozess: {schritt: 1} also:\n{"summary":"ok","letterText":"Sehr geehrte Damen","explanations":[]}';
+    expect(extractJsonObject(reply)).toEqual({ summary: 'ok', letterText: 'Sehr geehrte Damen', explanations: [] });
+  });
 });
 
 describe('OpenAI-compatible provider (OpenRouter / LiteLLM)', () => {
