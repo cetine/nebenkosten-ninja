@@ -1,6 +1,7 @@
 import { verifySession } from './_lib/core.js';
 import { aiExtractPositions, isAiConfigured, AiInputTooLargeError, MAX_STATEMENT_CHARS } from './_lib/ai.js';
 import type { ApiRequest, ApiResponse } from './_lib/http.js';
+import { insertError } from './_lib/analytics.js';
 
 /**
  * POST { sessionId, statementText } → AI re-extraction of statement positions.
@@ -49,6 +50,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       return;
     }
     console.error('ai-extract failed', error);
+    await insertError({ kind: 'ai_extract_failed', message: error instanceof Error ? error.message : String(error), location: 'api/ai-extract' });
     res.status(500).json({ error: 'ai_failed' });
   }
 }

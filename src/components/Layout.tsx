@@ -136,6 +136,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   arbeitet ohne Cookies und ohne personenbezogene Kennungen (keine IP-Speicherung, kein
                   Fingerprinting); ein Personenbezug lässt sich daraus nicht herstellen (Art. 6 Abs. 1 lit. f
                   DSGVO, berechtigtes Interesse an der Reichweitenanalyse).<br /><br />
+                  <strong>Anonyme Nutzungs- und Fehlerstatistik</strong><br />
+                  Zur Verbesserung und Stabilisierung des Dienstes erfassen wir anonyme Nutzungsereignisse
+                  (z. B. Start der Prüfung, Anzeige des Ergebnisses, Aufruf der Kaufseite) sowie technische
+                  Fehlermeldungen. Dabei speichern wir keine Inhalte Ihrer Abrechnung und keine Beträge,
+                  Namen oder Adressen, sondern ausschließlich anonyme Zähler mit einer zufälligen, nicht
+                  personenbezogenen Besuchskennung und unkritische technische Angaben (etwa Anzahl der
+                  Positionen, grober Ergebnisbereich, Geräteklasse, Fehlertyp). Ein Personenbezug lässt sich
+                  daraus nicht herstellen. Die Speicherung erfolgt bei der Supabase Inc. in einer Region
+                  innerhalb der Europäischen Union (Art. 6 Abs. 1 lit. f DSGVO, berechtigtes Interesse an
+                  Reichweitenmessung, Betriebsstabilität und Fehleranalyse).<br /><br />
                   <strong>Hosting</strong><br />
                   Diese Website wird bei Vercel Inc. gehostet; beim Seitenaufruf verarbeitet Vercel technisch
                   notwendige Server-Logdaten (u. a. IP-Adresse, Zeitpunkt) zur Auslieferung der Seite und

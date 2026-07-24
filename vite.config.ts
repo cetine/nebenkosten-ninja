@@ -20,6 +20,7 @@ function devApiPlugin(): Plugin {
           '/api/ai-extract': () => import('./api/ai-extract'),
           '/api/ai-report': () => import('./api/ai-report'),
           '/api/ocr-extract': () => import('./api/ocr-extract'),
+          '/api/track': () => import('./api/track'),
         };
         const loadRoute = url ? routes[url] : undefined;
         if (!loadRoute) return next();
@@ -54,8 +55,8 @@ function devApiPlugin(): Plugin {
 export default defineConfig(({ mode }) => {
   // Make .env values visible to the dev API middleware, which reads
   // process.env like the real Vercel functions do.
-  const env = loadEnv(mode, process.cwd(), ['STRIPE_', 'ANTHROPIC_', 'AI_']);
-  for (const key of ['STRIPE_SECRET_KEY', 'STRIPE_STATEMENT_SUFFIX', 'ANTHROPIC_API_KEY', 'AI_PROVIDER', 'AI_API_KEY', 'AI_BASE_URL', 'AI_MODEL'] as const) {
+  const env = loadEnv(mode, process.cwd(), ['STRIPE_', 'ANTHROPIC_', 'AI_', 'SUPABASE_']);
+  for (const key of ['STRIPE_SECRET_KEY', 'STRIPE_STATEMENT_SUFFIX', 'ANTHROPIC_API_KEY', 'AI_PROVIDER', 'AI_API_KEY', 'AI_BASE_URL', 'AI_MODEL', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'] as const) {
     if (env[key] && !process.env[key]) {
       process.env[key] = env[key];
     }

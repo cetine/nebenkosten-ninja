@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { de } from '../i18n/de';
 import type { ExtractedStatement } from '../pdf/parseStatementText';
 import { checkAiAvailable, runOcrExtract } from '../payment/client';
+import { track, trackError } from '../analytics/track';
 import { FileUp, Loader2, ScanText } from 'lucide-react';
 
 type Props = {
@@ -27,6 +28,7 @@ export function PdfUpload({ onExtracted }: Props) {
 
   const handleFile = async (file: File | undefined) => {
     if (!file || file.type !== 'application/pdf') return;
+    track('pdf_uploaded');
     setState({ kind: 'processing' });
     try {
       const { extractStatementFromPdf } = await import('../pdf/extractPdf');
@@ -44,11 +46,13 @@ export function PdfUpload({ onExtracted }: Props) {
         setState({ kind: 'scanned', file });
         return;
       }
+      trackError('pdf_extract_error', error instanceof Error ? error.message : String(error), 'PdfUpload.handleFile');
       setState({ kind: 'error', message: de.pdf.generalError });
     }
   };
 
   const runOcr = async (file: File) => {
+    track('ocr_used');
     setState({ kind: 'ocr', progress: 0 });
     try {
       const { ocrStatementFromPdf } = await import('../pdf/ocrPdf');
@@ -63,9 +67,13 @@ export function PdfUpload({ onExtracted }: Props) {
         // model is configured and we actually captured text; otherwise manual.
         const rawText = (statement.rawText ?? '').trim();
         const aiAvailable = await checkAiAvailable();
+        // Privacy-safe telemetry: counts + engine/render diagnostics (page-render
+        // error names such as the getOrInsertComputed crash), never OCR content.
+        trackError('ocr_no_positions', ocrDebug, 'PdfUpload.runOcr', { chars: rawText.length, aiAvailable });
         if (rawText && aiAvailable) {
           setState({ kind: 'ocrAiOffer', rawText });
         } else {
+          track('ocr_failed', { reason: 'no_positions', chars: rawText.length, aiAvailable });
           // Temporary, privacy-safe diagnostic (counts + render info, no content).
           const diag = `${rawText.length} Zeichen, KI ${aiAvailable ? 'ja' : 'nein'} | ${ocrDebug}`;
           setState({ kind: 'error', message: `${de.pdf.ocrNoPositions} (${diag})` });
@@ -77,15 +85,19 @@ export function PdfUpload({ onExtracted }: Props) {
     } catch (error: unknown) {
       // Surfaces the real reason (engine/model load, render) for diagnosis.
       console.error('OCR failed', error);
+      trackError('ocr_exception', error instanceof Error ? error.message : String(error), 'PdfUpload.runOcr');
+      track('ocr_failed', { reason: 'exception' });
       setState({ kind: 'error', message: de.pdf.ocrFailed });
     }
   };
 
   const runAiFromOcr = async (rawText: string) => {
+    track('ai_fallback_used');
     setState({ kind: 'ocrAiRunning' });
     try {
       const statement = await runOcrExtract(rawText);
       if (statement.positions.length === 0) {
+        track('ocr_failed', { reason: 'ai_no_positions' });
         setState({ kind: 'error', message: de.pdf.ocrNoPositions });
         return;
       }
@@ -93,6 +105,8 @@ export function PdfUpload({ onExtracted }: Props) {
       setState({ kind: 'success', count: statement.positions.length });
     } catch (error: unknown) {
       console.error('OCR AI extract failed', error);
+      trackError('ocr_ai_exception', error instanceof Error ? error.message : String(error), 'PdfUpload.runAiFromOcr');
+      track('ocr_failed', { reason: 'ai_exception' });
       setState({ kind: 'error', message: de.pdf.ocrFailed });
     }
   };

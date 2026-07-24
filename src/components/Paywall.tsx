@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { de } from '../i18n/de';
 import { startCheckout, InvalidPromoError } from '../payment/client';
+import { track } from '../analytics/track';
 import { Check, Loader2, ShieldCheck, Undo2, Tag } from 'lucide-react';
 
 type Props = {
@@ -13,12 +14,18 @@ export function Paywall({ onBeforeRedirect }: Props) {
   const [showPromo, setShowPromo] = useState(false);
   const [promoCode, setPromoCode] = useState('');
 
+  useEffect(() => {
+    track('paywall_shown');
+  }, []);
+
   const handlePay = async () => {
     setBusy(true);
     setError(null);
     try {
       onBeforeRedirect();
-      const url = await startCheckout(promoCode.trim() || undefined);
+      const promo = promoCode.trim();
+      if (promo) track('promo_used');
+      const url = await startCheckout(promo || undefined);
       window.location.href = url;
     } catch (e) {
       setError(e instanceof InvalidPromoError ? de.paywall.promoInvalid : de.paywall.error);

@@ -2,6 +2,7 @@ import { verifySession } from './_lib/core.js';
 import { aiComposeReport, isAiConfigured } from './_lib/ai.js';
 import type { AiFinding } from './_lib/ai.js';
 import type { ApiRequest, ApiResponse } from './_lib/http.js';
+import { insertError } from './_lib/analytics.js';
 
 /**
  * POST { sessionId, findings, billingPeriodStart, billingPeriodEnd,
@@ -54,6 +55,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     res.status(200).json(report);
   } catch (error: unknown) {
     console.error('ai-report failed', error);
+    await insertError({ kind: 'ai_report_failed', message: error instanceof Error ? error.message : String(error), location: 'api/ai-report' });
     res.status(500).json({ error: 'ai_failed' });
   }
 }

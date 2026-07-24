@@ -1,5 +1,6 @@
 import { aiExtractPositions, isAiConfigured, AiInputTooLargeError, MAX_STATEMENT_CHARS } from './_lib/ai.js';
 import { isSameOrigin, type ApiRequest, type ApiResponse } from './_lib/http.js';
+import { insertError } from './_lib/analytics.js';
 
 /**
  * POST { statementText } -> AI extraction of statement positions, WITHOUT a paid
@@ -41,6 +42,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       return;
     }
     console.error('ocr-extract failed', error);
+    await insertError({ kind: 'ocr_extract_failed', message: error instanceof Error ? error.message : String(error), location: 'api/ocr-extract' });
     res.status(500).json({ error: 'ai_failed' });
   }
 }

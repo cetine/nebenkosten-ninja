@@ -1,3 +1,30 @@
+# Supabase Analytics + Fehler-Telemetrie (2026-07-24)
+
+Ziel: Anonyme Funnel-Analytik + Fehler-Telemetrie ueber Supabase, ohne die
+Privacy-USP zu verletzen. KEINE Abrechnungsinhalte, Betraege, Namen oder Adressen.
+Feature bleibt inert ohne Keys (wie der OpenAI-Pfad).
+
+- [x] Recon: PRODUCT.md, design.md, Memory, http.ts, ocr/ai-Pfade, Layout-Datenschutz
+- [ ] Supabase-MCP auth + Tabellen anlegen (events + errors, RLS an, keine Policies,
+      nur service_role-Writes, kein public read) + Live-Insert verifizieren
+- [ ] SQL-Migration supabase/migrations/0001_analytics_telemetry.sql
+- [ ] Server-Sink api/_lib/analytics.ts (fetch->PostgREST, Service-Key nur serverseitig,
+      Whitelist Event-Namen + Meta-Keys, String-Caps als Defense-in-Depth)
+- [ ] Endpoint api/track.ts (same-origin-Guard wie ocr-extract; GET=configured-Probe;
+      Telemetrie darf UX nie brechen -> 200 stored:false statt Fehlerstatus)
+- [ ] Client src/analytics/track.ts (zufaellige Besuchs-ID sessionStorage,
+      sendBeacon/keepalive fire-and-forget, scoreBucket, Geraeteklasse; wirft nie)
+- [ ] Events: App.tsx (check_started, results_shown, purchase_completed),
+      PdfUpload.tsx (pdf_uploaded, ocr_used, ocr_failed, ai_fallback_used),
+      Paywall.tsx (paywall_shown, promo_used)
+- [ ] Fehler-Telemetrie: OCR-Pfad (PdfUpload) + Server (ocr-extract, ai-extract, ai-report)
+- [ ] vite.config.ts: /api/track Dev-Route + SUPABASE_ Env-Prefix
+- [ ] .env.example + Datenschutz-Passus (Layout.tsx, Sie-Form, Supabase EU-Region)
+- [ ] Tests: analytics-lib + track-handler + client-track
+- [ ] Verify: npx tsc -b && npm run lint && npm test && npm run build (+ manueller tsc api/)
+
+---
+
 # Nebenkosten-Ninja Redesign (tasteskill v2) - Plan (2026-07-22)
 
 Mode: **Redesign - Preserve** (targeted evolution on the SPA + one full block replacement: the /ratgeber layer).

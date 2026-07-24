@@ -16,6 +16,7 @@ import { isUnlocked, setUnlocked, verifyPayment } from './payment/client';
 import { savePendingCheck, loadPendingCheck, clearPendingCheck, type FormSnapshot } from './state/persist';
 import type { ExtractedStatement } from './pdf/parseStatementText';
 import { de } from './i18n/de';
+import { track, scoreBucket } from './analytics/track';
 import type { UserInput, CheckResult, ValidationError } from './engine/types';
 import { Loader2 } from 'lucide-react';
 
@@ -174,10 +175,19 @@ function App() {
     setErrors(validationErrors);
     if (validationErrors.length > 0) return false;
 
-    setResults(runChecks(input));
+    const checkResults = runChecks(input);
+    setResults(checkResults);
     setLastInput(input);
     setBillingMonths(input.billingPeriodMonths);
     setView('results');
+
+    const resultSummary = summarize(checkResults);
+    track('results_shown', {
+      positions: input.positions.length,
+      score: scoreBucket(resultSummary.score),
+      findings: resultSummary.alertCount + resultSummary.warningCount,
+      page: '/ergebnis',
+    });
     return true;
   }, []);
 
@@ -213,6 +223,7 @@ function App() {
         if (paid) {
           setUnlocked(sessionId);
           setUnlockedState(true);
+          track('purchase_completed');
         } else {
           setPayError(true);
         }
@@ -319,7 +330,7 @@ function App() {
 
   return (
     <Layout>
-      {view === 'landing' && <Landing onStart={() => setView('form')} />}
+      {view === 'landing' && <Landing onStart={() => { track('check_started'); setView('form'); }} />}
 
       {view === 'form' && (
         <div>
