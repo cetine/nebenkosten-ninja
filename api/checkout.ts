@@ -7,12 +7,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     return;
   }
 
-  const promoCode = typeof (req.body as { promoCode?: unknown } | undefined)?.promoCode === 'string'
-    ? (req.body as { promoCode: string }).promoCode
-    : undefined;
+  const body = req.body as { promoCode?: unknown; reportKey?: unknown } | undefined;
+  const promoCode = typeof body?.promoCode === 'string' ? body.promoCode : undefined;
+  const reportKey = typeof body?.reportKey === 'string' ? body.reportKey : undefined;
 
   try {
-    const result = await createCheckout(requestOrigin(req), promoCode);
+    const result = await createCheckout(requestOrigin(req), promoCode, reportKey);
     res.status(200).json(result);
   } catch (error: unknown) {
     if (error instanceof InvalidPromoError) {

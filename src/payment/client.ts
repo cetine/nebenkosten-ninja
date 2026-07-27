@@ -8,11 +8,13 @@ export class InvalidPromoError extends Error {
   }
 }
 
-export async function startCheckout(promoCode?: string): Promise<string> {
+export async function startCheckout(reportKey: string, promoCode?: string): Promise<string> {
   const res = await fetch('/api/checkout', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(promoCode ? { promoCode } : {}),
+    // reportKey binds this payment to the specific bill (server stores it in the
+    // Stripe session metadata) so it can't later unlock a different report.
+    body: JSON.stringify({ reportKey, ...(promoCode ? { promoCode } : {}) }),
   });
   if (res.status === 400) {
     const data: { error?: string } = await res.json().catch(() => ({}));
@@ -28,15 +30,39 @@ export async function startCheckout(promoCode?: string): Promise<string> {
   return data.url;
 }
 
-export async function verifyPayment(sessionId: string): Promise<boolean> {
+export type VerifyResult = { paid: boolean; reportKey?: string };
+
+/** Verifies a session with Stripe (server-side) and returns the report it paid for. */
+export async function verifyPayment(sessionId: string): Promise<VerifyResult> {
   const res = await fetch('/api/verify', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ sessionId }),
   });
-  if (!res.ok) return false;
-  const data: { paid?: boolean } = await res.json();
-  return data.paid === true;
+  if (!res.ok) return { paid: false };
+  const data: { paid?: boolean; reportKey?: string } = await res.json();
+  return {
+    paid: data.paid === true,
+    reportKey: typeof data.reportKey === 'string' ? data.reportKey : undefined,
+  };
+}
+
+/**
+ * Server-authoritative unlock check. A report is unlocked only if a Stripe
+ * session exists that is BOTH paid AND bound to this exact report fingerprint.
+ * This is what makes the per-document unlock tamper-resistant: a fabricated
+ * localStorage claim has no valid paid session, and a session paid for another
+ * bill carries a different reportKey, so neither confirms here.
+ */
+export async function confirmUnlock(reportKey: string): Promise<boolean> {
+  const sessionId = getSessionIdFor(reportKey);
+  if (!sessionId) return false;
+  try {
+    const { paid, reportKey: paidFor } = await verifyPayment(sessionId);
+    return paid && paidFor === reportKey;
+  } catch {
+    return false;
+  }
 }
 
 type UnlockRecord = { sessionId: string; at: string };
@@ -70,10 +96,27 @@ export function isUnlocked(reportKey: string): boolean {
 export function rememberUnlock(reportKey: string, sessionId: string): void {
   try {
     const map = readUnlockMap();
-    map[reportKey] = { sessionId, at: new Date().toISOString() };
-    localStorage.setItem(UNLOCK_KEY, JSON.stringify(map));
+    localStorage.setItem(UNLOCK_KEY, JSON.stringify({ ...map, [reportKey]: { sessionId, at: new Date().toISOString() } }));
   } catch {
     // storage unavailable (private mode): unlock stays session-only in memory
+  }
+}
+
+/** The paid session id stored for one report fingerprint, if any. */
+export function getSessionIdFor(reportKey: string): string | null {
+  const rec = readUnlockMap()[reportKey];
+  return rec && typeof rec.sessionId === 'string' ? rec.sessionId : null;
+}
+
+/** Drops a stored unlock claim (e.g. when the server declines to confirm it). */
+export function forgetUnlock(reportKey: string): void {
+  try {
+    const map = readUnlockMap();
+    if (!(reportKey in map)) return;
+    const next = Object.fromEntries(Object.entries(map).filter(([k]) => k !== reportKey));
+    localStorage.setItem(UNLOCK_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
   }
 }
 

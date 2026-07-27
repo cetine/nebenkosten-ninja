@@ -4,7 +4,26 @@ import { PRICE_EUR_CENTS, PRODUCT_NAME, PRODUCT_DESCRIPTION } from './pricing.js
 export { PRICE_EUR_CENTS, PRODUCT_NAME, PRODUCT_DESCRIPTION };
 
 export type CheckoutResult = { url: string; demo: boolean };
-export type VerifyResult = { paid: boolean; demo: boolean };
+/** `reportKey` echoes the document fingerprint the session was paid for, so the
+ *  client can confirm a payment belongs to the report currently being viewed. */
+export type VerifyResult = { paid: boolean; demo: boolean; reportKey?: string };
+
+/** Stripe metadata values are capped; a reportKey is a short base36 hash. */
+const MAX_REPORT_KEY = 64;
+
+function sanitizeReportKey(reportKey?: string): string | undefined {
+  const trimmed = reportKey?.trim();
+  if (!trimmed) return undefined;
+  return trimmed.slice(0, MAX_REPORT_KEY);
+}
+
+/** Demo session ids carry the reportKey inline so the whole flow stays testable
+ *  without Stripe: `demo_<reportKey>.<rand>`. reportKey is base36 (no dots). */
+function parseDemoReportKey(sessionId: string): string | undefined {
+  const rest = sessionId.slice('demo_'.length);
+  const rk = rest.split('.')[0];
+  return rk || undefined;
+}
 
 /** Thrown when the customer entered a promo code that isn't valid/active. */
 export class InvalidPromoError extends Error {
@@ -66,12 +85,13 @@ async function resolvePromotionCode(stripe: Stripe, code: string | undefined): P
  * (local dev / demo) it short-circuits to the success URL with a demo session
  * id, so the whole flow stays testable.
  */
-export async function createCheckout(origin: string, promoCode?: string): Promise<CheckoutResult> {
+export async function createCheckout(origin: string, promoCode?: string, reportKey?: string): Promise<CheckoutResult> {
   const stripe = getStripe();
+  const key = sanitizeReportKey(reportKey);
 
   if (!stripe) {
-    const demoId = `demo_${Math.random().toString(36).slice(2, 10)}`;
-    return { url: `${origin}/?session_id=${demoId}`, demo: true };
+    const rand = Math.random().toString(36).slice(2, 10);
+    return { url: `${origin}/?session_id=demo_${key ?? ''}.${rand}`, demo: true };
   }
 
   const promotionCodeId = await resolvePromotionCode(stripe, promoCode);
@@ -99,11 +119,12 @@ export async function createCheckout(origin: string, promoCode?: string): Promis
     // NOT set allow_promotion_codes: Stripe's field rejects 100 % codes in live
     // mode, and two entry points would confuse users.
     ...(promotionCodeId ? { discounts: [{ promotion_code: promotionCodeId }] } : {}),
-    // Tag the session (shared account → revenue split + verify guard).
-    metadata: { product: PRODUCT_TAG },
+    // Tag the session (shared account → revenue split + verify guard) and bind
+    // it to the specific report so a payment can't be reused for another bill.
+    metadata: { product: PRODUCT_TAG, ...(key ? { reportKey: key } : {}) },
     payment_intent_data: {
       description: PRODUCT_NAME,
-      metadata: { product: PRODUCT_TAG },
+      metadata: { product: PRODUCT_TAG, ...(key ? { reportKey: key } : {}) },
       ...(suffix ? { statement_descriptor_suffix: suffix } : {}),
     },
     custom_text: {
@@ -131,7 +152,8 @@ export async function verifySession(sessionId: string): Promise<VerifyResult> {
   const stripe = getStripe();
 
   if (!stripe) {
-    return { paid: sessionId.startsWith('demo_'), demo: true };
+    const paid = sessionId.startsWith('demo_');
+    return { paid, demo: true, reportKey: paid ? parseDemoReportKey(sessionId) : undefined };
   }
   if (sessionId.startsWith('demo_')) {
     return { paid: false, demo: false };
@@ -143,5 +165,6 @@ export async function verifySession(sessionId: string): Promise<VerifyResult> {
   // server-side — the customer cannot set the price to zero themselves.
   const settled = session.payment_status === 'paid' || session.payment_status === 'no_payment_required';
   const paid = settled && session.metadata?.product === PRODUCT_TAG;
-  return { paid, demo: false };
+  const reportKey = typeof session.metadata?.reportKey === 'string' ? session.metadata.reportKey : undefined;
+  return { paid, demo: false, reportKey };
 }

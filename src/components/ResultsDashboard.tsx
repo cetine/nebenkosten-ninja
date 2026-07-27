@@ -16,6 +16,10 @@ type Props = {
   /** Formatted end date of the tenant's 12-month objection window (§556 Abs. 3 S. 5 BGB), if known */
   einwendungsfristEnd?: string;
   unlocked: boolean;
+  /** True while an existing unlock is being re-verified with the server */
+  verifying?: boolean;
+  /** Fingerprint of the report on screen: binds the checkout to this exact bill */
+  reportKey: string;
   letterText: string;
   /** The analysed input: used by the optional AI formulation */
   input?: UserInput;
@@ -79,7 +83,7 @@ function LockedFindingRow({ result }: { result: CheckResult }) {
 }
 
 export function ResultsDashboard({
-  results, summary, billingPeriodMonths, einwendungsfristEnd, unlocked, letterText,
+  results, summary, billingPeriodMonths, einwendungsfristEnd, unlocked, verifying, reportKey, letterText,
   input, statementText, onAiApply, onBeforeRedirect, onReset,
 }: Props) {
   const [aiLetter, setAiLetter] = useState<string | null>(null);
@@ -226,7 +230,7 @@ export function ResultsDashboard({
             </section>
           )}
 
-          <Paywall onBeforeRedirect={onBeforeRedirect} />
+          {!verifying && <Paywall reportKey={reportKey} onBeforeRedirect={onBeforeRedirect} />}
         </>
       )}
 

@@ -6,10 +6,12 @@ import { track } from '../analytics/track';
 import { Check, Loader2, ShieldCheck, Tag } from 'lucide-react';
 
 type Props = {
+  /** Fingerprint of the report being purchased: binds the payment to this bill */
+  reportKey: string;
   onBeforeRedirect: () => void;
 };
 
-export function Paywall({ onBeforeRedirect }: Props) {
+export function Paywall({ reportKey, onBeforeRedirect }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPromo, setShowPromo] = useState(false);
@@ -36,7 +38,7 @@ export function Paywall({ onBeforeRedirect }: Props) {
     try {
       onBeforeRedirect();
       const promo = promoCode.trim();
-      const url = await startCheckout(promo || undefined);
+      const url = await startCheckout(reportKey, promo || undefined);
       // Only after the server accepted the code and created the session: counts
       // real redemptions, not pay-button attempts with an invalid code.
       if (promo) track('promo_used');

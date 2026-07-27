@@ -12,7 +12,7 @@ import { parseDate, addMonths } from './engine/dates';
 import { summarize } from './engine/summarize';
 import { BENCHMARKS } from './engine/benchmarks';
 import { generateLetter } from './letter/generateLetter';
-import { isUnlocked, rememberUnlock, getUnlockedSessionId, verifyPayment } from './payment/client';
+import { isUnlocked, rememberUnlock, getUnlockedSessionId, confirmUnlock, forgetUnlock, verifyPayment } from './payment/client';
 import { reportKey } from './payment/reportKey';
 import { savePendingCheck, loadPendingCheck, clearPendingCheck, type FormSnapshot } from './state/persist';
 import type { ExtractedStatement } from './pdf/parseStatementText';
@@ -204,9 +204,22 @@ function App() {
       rememberUnlock(key, pendingSessionRef.current);
       pendingSessionRef.current = null;
       setUnlockedState(true);
+    } else if (isUnlocked(key)) {
+      // A local unlock claim exists for this bill. Re-verify it with the server
+      // (a paid Stripe session bound to THIS report) before revealing anything —
+      // so a hand-edited localStorage claim or a payment for another bill can't
+      // unlock this one. Content stays hidden until the server confirms.
+      setUnlockedState(false);
+      setVerifying(true);
+      confirmUnlock(key)
+        .then(ok => {
+          setUnlockedState(ok);
+          if (!ok) forgetUnlock(key);
+        })
+        .finally(() => setVerifying(false));
     } else {
-      // A freshly analysed bill is unlocked only if this exact bill was paid for.
-      setUnlockedState(isUnlocked(key));
+      // A freshly analysed, never-paid bill.
+      setUnlockedState(false);
     }
 
     // Skip the funnel event on the post-Stripe restore: the results were already
@@ -256,8 +269,14 @@ function App() {
     // that report's fingerprint so only this bill is freed, not future uploads.
     const paidKey = snapshot ? reportKey(buildInput(snapshot)) : null;
     verifyPayment(sessionId)
-      .then(paid => {
+      .then(({ paid, reportKey: paidFor }) => {
         if (!paid) {
+          setPayError(true);
+          return;
+        }
+        // The session must be bound to the bill we're restoring (legacy sessions
+        // created before per-report binding carry no reportKey and are accepted).
+        if (paidKey && paidFor && paidFor !== paidKey) {
           setPayError(true);
           return;
         }
@@ -365,6 +384,8 @@ function App() {
     () => (unlocked && lastInput ? generateLetter(lastInput, results) : ''),
     [unlocked, lastInput, results]
   );
+  // Fingerprint of the report on screen: binds the checkout to this exact bill.
+  const currentReportKey = useMemo(() => (lastInput ? reportKey(lastInput) : ''), [lastInput]);
   const einwendungsfristEnd = useMemo(() => {
     if (!lastInput?.receivedDate) return undefined;
     const received = parseDate(lastInput.receivedDate);
@@ -442,6 +463,8 @@ function App() {
             billingPeriodMonths={billingMonths}
             einwendungsfristEnd={einwendungsfristEnd}
             unlocked={unlocked}
+            verifying={verifying}
+            reportKey={currentReportKey}
             letterText={letterText}
             input={lastInput ?? undefined}
             statementText={statementText || undefined}

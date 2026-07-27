@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { isUnlocked, rememberUnlock, getUnlockedSessionId } from '../client';
+import { isUnlocked, rememberUnlock, getUnlockedSessionId, getSessionIdFor, forgetUnlock, confirmUnlock } from '../client';
 
 function makeLocalStorage() {
   const store = new Map<string, string>();
@@ -61,6 +61,63 @@ describe('per-document unlock store', () => {
         reportB: { sessionId: 'cs_new', at: '2026-06-01T00:00:00.000Z' },
       }));
       expect(getUnlockedSessionId()).toBe('cs_new');
+    });
+  });
+
+  describe('getSessionIdFor / forgetUnlock', () => {
+    it('returns the session bound to a specific report, null otherwise', () => {
+      rememberUnlock('reportA', 'cs_a');
+      expect(getSessionIdFor('reportA')).toBe('cs_a');
+      expect(getSessionIdFor('reportB')).toBeNull();
+    });
+
+    it('forgetUnlock drops only the named claim', () => {
+      rememberUnlock('reportA', 'cs_a');
+      rememberUnlock('reportB', 'cs_b');
+      forgetUnlock('reportA');
+      expect(isUnlocked('reportA')).toBe(false);
+      expect(isUnlocked('reportB')).toBe(true);
+    });
+  });
+
+  describe('confirmUnlock (server-authoritative)', () => {
+    function stubVerify(response: { paid: boolean; reportKey?: string } | null) {
+      vi.stubGlobal('fetch', vi.fn(async () => ({
+        ok: response !== null,
+        json: async () => response ?? {},
+      })));
+    }
+
+    it('is false with no local claim (and makes no request)', async () => {
+      const fetchSpy = vi.fn();
+      vi.stubGlobal('fetch', fetchSpy);
+      expect(await confirmUnlock('reportA')).toBe(false);
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('confirms when the server reports paid AND the bound report matches', async () => {
+      rememberUnlock('reportA', 'cs_a');
+      stubVerify({ paid: true, reportKey: 'reportA' });
+      expect(await confirmUnlock('reportA')).toBe(true);
+    });
+
+    it('rejects a payment bound to a different bill (reuse blocked)', async () => {
+      // localStorage claims reportB is paid, but the session actually paid reportA.
+      localStorage.setItem(KEY, JSON.stringify({ reportB: { sessionId: 'cs_a', at: '2026-06-01T00:00:00.000Z' } }));
+      stubVerify({ paid: true, reportKey: 'reportA' });
+      expect(await confirmUnlock('reportB')).toBe(false);
+    });
+
+    it('rejects when the server says not paid (fabricated claim)', async () => {
+      localStorage.setItem(KEY, JSON.stringify({ reportA: { sessionId: 'forged', at: '2026-06-01T00:00:00.000Z' } }));
+      stubVerify({ paid: false });
+      expect(await confirmUnlock('reportA')).toBe(false);
+    });
+
+    it('rejects on a network/server error', async () => {
+      rememberUnlock('reportA', 'cs_a');
+      stubVerify(null); // res.ok === false
+      expect(await confirmUnlock('reportA')).toBe(false);
     });
   });
 });
