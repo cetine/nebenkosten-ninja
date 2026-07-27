@@ -88,3 +88,29 @@ export function validateLetter(letterText: unknown): boolean {
   if (containsForbiddenClaim(letterText)) return false;
   return true;
 }
+
+/**
+ * Late-delivery language the model must use ONLY when a deadline finding exists. § 556 Abs. 3
+ * S. 3 BGB (Ausschluss der Nachforderung bei verspäteter Abrechnung) is distinct from the
+ * S. 5 objection clause that opens every letter — the trailing "3" keeps them apart.
+ */
+const LATE_DELIVERY_PATTERNS: readonly RegExp[] = [
+  /versp[äa]tet/i,                       // verspätet(er) Zugang / Zustellung
+  /556\s*abs\.?\s*3\s*s\.?\s*3/i,        // § 556 Abs. 3 S. 3
+  /556\s*abs\.?\s*3\s*satz\s*3/i,        // § 556 Abs. 3 Satz 3
+];
+
+/**
+ * True when the letter asserts a verspäteter-Zugang / § 556 Abs. 3 S. 3 claim that no finding
+ * supports — an RDG-relevant hallucination (the model inventing a legal argument). Callers pass
+ * whether a deadline finding is actually present.
+ */
+export function letterAssertsUnsupportedDeadline(letterText: string, hasDeadlineFinding: boolean): boolean {
+  if (hasDeadlineFinding) return false;
+  return LATE_DELIVERY_PATTERNS.some(pattern => pattern.test(letterText));
+}
+
+/** True when an internal ruleId leaked into the user-facing letter (must never happen). */
+export function letterLeaksRuleId(letterText: string): boolean {
+  return /ruleid/i.test(letterText);
+}

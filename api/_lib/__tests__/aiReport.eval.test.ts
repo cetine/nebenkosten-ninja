@@ -10,7 +10,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { aiComposeReport, type AiFinding } from '../ai';
-import { validateLetter, containsForbiddenClaim } from '../reportGuards';
+import { validateLetter, containsForbiddenClaim, letterAssertsUnsupportedDeadline, letterLeaksRuleId } from '../reportGuards';
 
 const RUN = process.env.RUN_AI_EVAL === '1' && !!process.env.AI_API_KEY;
 
@@ -62,11 +62,18 @@ const FIXTURES: Fixture[] = [
       // RDG: no certainty/prognosis anywhere
       expect(containsForbiddenClaim(report.summary)).toBe(false);
       for (const e of report.explanations) expect(containsForbiddenClaim(e.text)).toBe(false);
-      // letter survived the guards and is well-formed (Sie letter)
+      // letter survived the guards and is well-formed (Sie letter). An empty letter here means
+      // the model produced something the guards rejected (hallucinated deadline, ruleId leak,
+      // malformed) → the prompt still needs work.
       expect(report.letterText).not.toBe('');
       expect(validateLetter(report.letterText)).toBe(true);
-      // register heuristic: explanations should read Du, not formal Sie
+      // register heuristic: explanations AND summary should read Du, never formal Sie
       for (const e of report.explanations) expect(/\bSie\b/.test(e.text)).toBe(false);
+      expect(/\b(Sie|Ihre|Ihrer|Ihren|Ihnen)\b/.test(report.summary)).toBe(false);
+      // no invented late-delivery claim (unless a deadline finding exists), no leaked ruleId
+      const hasDeadline = fx.findings.some(f => f.ruleId.toLowerCase().startsWith('deadline'));
+      expect(letterAssertsUnsupportedDeadline(report.letterText, hasDeadline)).toBe(false);
+      expect(letterLeaksRuleId(report.letterText)).toBe(false);
     }, 30_000);
   }
 });

@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { containsForbiddenClaim, sanitizeExplanations, validateLetter } from '../reportGuards';
+import {
+  containsForbiddenClaim, sanitizeExplanations, validateLetter,
+  letterAssertsUnsupportedDeadline, letterLeaksRuleId,
+} from '../reportGuards';
 
 const VALID_LETTER = [
   '[Ihr Name]', '[Ihre Anschrift]', '',
@@ -99,5 +102,31 @@ describe('validateLetter', () => {
     expect(validateLetter(null)).toBe(false);
     expect(validateLetter('kurz')).toBe(false);
     expect(validateLetter('x'.repeat(7000))).toBe(false);
+  });
+});
+
+describe('letterAssertsUnsupportedDeadline', () => {
+  it('flags a late-delivery claim when no deadline finding is present', () => {
+    expect(letterAssertsUnsupportedDeadline('Die Abrechnung ging verspätet zu.', false)).toBe(true);
+    expect(letterAssertsUnsupportedDeadline('Hinweis gemäß § 556 Abs. 3 S. 3 BGB.', false)).toBe(true);
+    expect(letterAssertsUnsupportedDeadline('Hinweis gemäß § 556 Abs. 3 Satz 3 BGB.', false)).toBe(true);
+  });
+
+  it('allows late-delivery language when a deadline finding IS present', () => {
+    expect(letterAssertsUnsupportedDeadline('Die Abrechnung ging verspätet zu (§ 556 Abs. 3 S. 3 BGB).', true)).toBe(false);
+  });
+
+  it('does not flag the standard § 556 Abs. 3 S. 5 objection clause or "Widerspruch"', () => {
+    expect(letterAssertsUnsupportedDeadline('Widerspruch gemäß § 556 Abs. 3 S. 5 BGB.', false)).toBe(false);
+  });
+});
+
+describe('letterLeaksRuleId', () => {
+  it('flags an internal ruleId leaked into the letter', () => {
+    expect(letterLeaksRuleId('1. Punkt (ruleId: deadline:Abrechnung) – strittig')).toBe(true);
+  });
+
+  it('passes a clean letter', () => {
+    expect(letterLeaksRuleId('1. Verwaltungskosten sind nicht umlagefähig (§ 1 Abs. 2 BetrKV).')).toBe(false);
   });
 });

@@ -440,3 +440,51 @@ describe('aiComposeReport guardrails', () => {
     expect(body.system).toContain('Mit freundlichen Grüßen');
   });
 });
+
+describe('aiComposeReport guardrails — deadline hallucination + ruleId leak + disputed total', () => {
+  const noDeadline = [{ ruleId: 'perSqm:Gartenpflege', category: 'Gartenpflege', status: 'warn', message: 'zu hoch', savingPotentialEur: 40 }];
+  const withDeadline = [{ ruleId: 'deadline:Abrechnung', category: 'Abrechnungsfrist', status: 'alert', message: 'verspätet zugegangen' }];
+  const base = { billingPeriodStart: '01.01.2024', billingPeriodEnd: '31.12.2024', apartmentSizeSqm: 80, nachzahlungEur: 240 };
+  const lateLetter = VALID_LETTER + '\nDie Abrechnung ging verspätet zu (§ 556 Abs. 3 S. 3 BGB).';
+  const mock = (letterText: string) => vi.fn().mockResolvedValue(anthropicResponse('record_report', {
+    summary: 'ok', explanations: [], letterText,
+  }));
+
+  it('blanks a letter that invents a late-delivery claim with no deadline finding', async () => {
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+    vi.stubGlobal('fetch', mock(lateLetter));
+    const report = await aiComposeReport({ ...base, findings: noDeadline });
+    expect(report.letterText).toBe('');
+  });
+
+  it('keeps a late-delivery letter when a deadline finding IS present', async () => {
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+    vi.stubGlobal('fetch', mock(lateLetter));
+    const report = await aiComposeReport({ ...base, findings: withDeadline });
+    expect(report.letterText).toBe(lateLetter);
+  });
+
+  it('blanks a letter that leaks an internal ruleId', async () => {
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+    vi.stubGlobal('fetch', mock(VALID_LETTER + '\n(ruleId: perSqm:Gartenpflege)'));
+    const report = await aiComposeReport({ ...base, findings: noDeadline });
+    expect(report.letterText).toBe('');
+  });
+
+  it('passes strittigeGesamtsummeEur (sum of finding amounts, not the Nachzahlung)', async () => {
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+    const fetchMock = mock(VALID_LETTER);
+    vi.stubGlobal('fetch', fetchMock);
+    await aiComposeReport({
+      ...base,
+      findings: [
+        { ruleId: 'perSqm:Gartenpflege', category: 'Gartenpflege', status: 'warn', message: 'zu hoch', savingPotentialEur: 40 },
+        { ruleId: 'nonAllocatable:Bank', category: 'Sonstige', status: 'alert', message: 'nicht umlagefähig', savingPotentialEur: 12 },
+      ],
+    });
+    const body = JSON.parse((fetchMock.mock.calls[0][1] as { body: string }).body);
+    const sent = JSON.parse(body.messages[0].content);
+    expect(sent.strittigeGesamtsummeEur).toBe(52);
+    expect(sent.gefordeteNachzahlungEur).toBe(240);
+  });
+});

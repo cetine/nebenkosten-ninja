@@ -10,7 +10,7 @@
  * - Tool-forced JSON output → no free-text parsing.
  */
 
-import { sanitizeExplanations, validateLetter } from './reportGuards.js';
+import { sanitizeExplanations, validateLetter, letterAssertsUnsupportedDeadline, letterLeaksRuleId } from './reportGuards.js';
 import { insertError } from './analytics.js';
 
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
@@ -353,6 +353,12 @@ export async function aiComposeReport(payload: AiReportInput): Promise<AiReport>
     savingPotentialEur: typeof f.savingPotentialEur === 'number' ? f.savingPotentialEur : undefined,
   }));
 
+  // The disputed total is the sum of the findings' amounts — NOT the demanded Nachzahlung.
+  // Computed here so the model can't conflate the two (a recurring eval failure).
+  const strittigeGesamtsummeEur = Math.round(
+    findings.reduce((sum, f) => sum + (typeof f.savingPotentialEur === 'number' ? f.savingPotentialEur : 0), 0),
+  );
+
   const raw = await callWithTool<AiReport>({
     model: resolveModel(),
     maxTokens: 4000,
@@ -379,7 +385,8 @@ export async function aiComposeReport(payload: AiReportInput): Promise<AiReport>
       'Rückzahlung", „Der Betrag wird erstattet", „Das steht dir zu". Erlaubt (Beispiele): „Diese',
       'Position wirkt auffällig hoch — das kannst du beanstanden und Belege verlangen.", „Ob ein',
       'Betrag zurückzuzahlen ist, klärt sich erst nach Belegeinsicht." Übernimm die ruleId jedes',
-      'Befunds Zeichen für Zeichen unverändert in explanations.',
+      'Befunds Zeichen für Zeichen unverändert in explanations. Die ruleId erscheint',
+      'AUSSCHLIESSLICH in explanations, niemals im Widerspruchsbrief.',
       'REGISTER: summary und explanations in Du-Form, warm und sachlich, ohne Panikmache, ohne',
       'Fachjargon. letterText in Sie-Form, formell, bestimmt und korrekt — kein Drohton, keine',
       'Übertreibung.',
@@ -391,15 +398,18 @@ export async function aiComposeReport(payload: AiReportInput): Promise<AiReport>
       '[Anschrift des Vermieters], [Ort], [Datum], [Adresse der Wohnung]); Betreffzeile mit',
       'Abrechnungszeitraum und Mietobjekt; Einleitung als fristgerechter Widerspruch nach',
       '§ 556 Abs. 3 S. 5 BGB; Auflistung ALLER Befunde als Aufzählung, je Befund kurz der',
-      'Sachverhalt, der strittige Betrag (falls vorhanden) und die Rechtsgrundlage aus dem Befund;',
-      'falls ein Fristen-Befund (verspäteter Zugang) vorliegt, Hinweis auf § 556 Abs. 3 S. 3 BGB',
-      'und Vorbehalt der Rückforderung; Bitte um Belegeinsicht nach § 259 BGB mit konkreter Frist',
+      'Sachverhalt, der strittige Betrag aus savingPotentialEur (falls vorhanden) und die',
+      'Rechtsgrundlage aus dem Befund; NUR wenn ein Befund vorliegt, dessen ruleId mit "deadline"',
+      'beginnt: Hinweis auf § 556 Abs. 3 S. 3 BGB und Vorbehalt der Rückforderung — liegt KEIN',
+      'solcher Befund vor, erwähne verspäteten Zugang / eine Fristüberschreitung NICHT und behaupte',
+      'keine verspätete Abrechnung; Bitte um Belegeinsicht nach § 259 BGB mit konkreter Frist',
       'von zwei Wochen; Hinweis, dass eine etwaige Nachzahlung nur unter Vorbehalt der',
       'Rückforderung geleistet wird; Bitte um korrigierte Abrechnung innerhalb von vier Wochen;',
       'Abschluss mit „Mit freundlichen Grüßen" und [Ihr Name].',
-      'SUMMARY (Du): nenne die Zahl der Auffälligkeiten, ordne die strittige Gesamtsumme als',
-      '„strittig" ein (keine Rückzahlungszusage) und benenne den unmittelbaren nächsten Schritt',
-      '(Widerspruch + Belegeinsicht).',
+      'SUMMARY (Du-Form, niemals Sie): nenne die Zahl der Auffälligkeiten und den unmittelbaren',
+      'nächsten Schritt (Widerspruch + Belegeinsicht). Wenn strittigeGesamtsummeEur größer als 0',
+      'ist, nenne diesen Wert als strittige Gesamtsumme; sonst nenne keine Summe. Verwende NIEMALS',
+      'gefordeteNachzahlungEur als strittige Summe — das ist nur die Forderung des Vermieters.',
       'BEISPIEL (nur Format, Inhalt nicht kopieren): Befund { "ruleId": "perSqm:Gartenpflege",',
       '"legalRef": "§ 556 BGB", "savingPotentialEur": 40 } → explanation.text: „Die Kosten für die',
       'Gartenpflege liegen deutlich über dem üblichen Rahmen für vergleichbare Wohnungen. Das',
@@ -410,6 +420,7 @@ export async function aiComposeReport(payload: AiReportInput): Promise<AiReport>
       abrechnungszeitraum: `${payload.billingPeriodStart} – ${payload.billingPeriodEnd}`,
       wohnflaecheQm: payload.apartmentSizeSqm,
       gefordeteNachzahlungEur: payload.nachzahlungEur,
+      strittigeGesamtsummeEur,
       befunde: findings,
     }),
     inputSchema: {
@@ -437,18 +448,27 @@ export async function aiComposeReport(payload: AiReportInput): Promise<AiReport>
   // explanations to known findings and reject an unsafe/anchorless letter (blanking it makes
   // the client fall back to the deterministic generateLetter output).
   const allowedRuleIds = findings.map(f => f.ruleId);
+  const hasDeadlineFinding = findings.some(f => f.ruleId.toLowerCase().startsWith('deadline'));
   const explanations = sanitizeExplanations(raw.explanations, allowedRuleIds);
-  const letterValid = validateLetter(raw.letterText);
   const summary = typeof raw.summary === 'string' ? raw.summary.slice(0, 1200) : '';
+
+  // Reject the model's letter (→ empty → client uses the deterministic generateLetter) when it
+  // is malformed, invents a late-delivery / § 556 Abs. 3 S. 3 claim no finding supports (RDG),
+  // or leaks an internal ruleId into the user-facing text.
+  const rawLetter = typeof raw.letterText === 'string' ? raw.letterText : '';
+  let letterReject = '';
+  if (!validateLetter(rawLetter)) letterReject = 'invalid';
+  else if (letterAssertsUnsupportedDeadline(rawLetter, hasDeadlineFinding)) letterReject = 'unsupported_deadline';
+  else if (letterLeaksRuleId(rawLetter)) letterReject = 'ruleid_leak';
 
   const rawCount = Array.isArray(raw.explanations) ? raw.explanations.length : 0;
   const dropped = rawCount - explanations.length;
-  if (!letterValid) {
-    void insertError({ kind: 'ai_report_guard', message: 'letter_blanked', location: 'aiComposeReport' });
+  if (letterReject) {
+    void insertError({ kind: 'ai_report_guard', message: `letter_blanked:${letterReject}`, location: 'aiComposeReport' });
   }
   if (dropped > 0) {
     void insertError({ kind: 'ai_report_guard', message: `explanations_dropped:${dropped}`, location: 'aiComposeReport' });
   }
 
-  return { summary, explanations, letterText: letterValid ? raw.letterText : '' };
+  return { summary, explanations, letterText: letterReject ? '' : rawLetter };
 }
