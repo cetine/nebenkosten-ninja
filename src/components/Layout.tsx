@@ -52,7 +52,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pb-5 border-b border-line">
             <span className="text-[17px]"><Wordmark /></span>
             <span className="font-mono text-[11px] text-ink-faint">
-              Prüfung im Browser · keine Rechtsberatung · 14 Tage Geld-zurück
+              Prüfung im Browser · keine Rechtsberatung
             </span>
           </div>
 
@@ -191,8 +191,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   Datenträger geliefert wird, <strong>erlischt das Widerrufsrecht</strong>, wenn Sie
                   ausdrücklich zustimmen, dass mit der Ausführung vor Ablauf der Widerrufsfrist begonnen
                   wird, und Sie bestätigen, dass Sie dadurch Ihr Widerrufsrecht verlieren (§ 356 Abs. 5 BGB).
-                  Diese Zustimmung holen wir vor jedem Kauf im Stripe-Checkout ausdrücklich ein. Unabhängig
-                  davon gewähren wir freiwillig eine 14-tägige Geld-zurück-Garantie.<br /><br />
+                  Diese Zustimmung holen wir vor jedem Kauf im Stripe-Checkout ausdrücklich ein.<br /><br />
                   <strong>§ 6 Datenverarbeitung</strong><br />
                   Die Analyse Ihrer Abrechnung findet ausschließlich lokal in Ihrem Browser statt; wir
                   speichern oder übertragen Ihre Abrechnungsdaten nicht. Details siehe Datenschutzerklärung.<br /><br />

@@ -3,7 +3,7 @@ import { de } from '../i18n/de';
 import { isPromoActive, matchesPromoCode, PROMO_PRICE_LABEL } from '../../api/_lib/pricing';
 import { startCheckout, InvalidPromoError } from '../payment/client';
 import { track } from '../analytics/track';
-import { Check, Loader2, ShieldCheck, Undo2, Tag } from 'lucide-react';
+import { Check, Loader2, ShieldCheck, Tag } from 'lucide-react';
 
 type Props = {
   onBeforeRedirect: () => void;
@@ -129,10 +129,6 @@ export function Paywall({ onBeforeRedirect }: Props) {
             <span className="flex items-center gap-1.5">
               <ShieldCheck size={13} aria-hidden="true" />
               {de.paywall.securePayment}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Undo2 size={13} aria-hidden="true" />
-              {de.paywall.guarantee}
             </span>
           </div>
 

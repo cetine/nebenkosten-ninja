@@ -174,7 +174,6 @@ export function Landing({ onStart }: { onStart: () => void }) {
         </div>
         <p className="text-[13px] text-ink-faint mt-6 max-w-2xl leading-relaxed">
           Zum Vergleich: Mieterverein 62–99 €/Jahr · anwaltliche Prüfung ab 200 € · Online-Anwaltscheck 64–94 €.
-          Es gilt eine 14-Tage-Geld-zurück-Garantie.
         </p>
       </section>
 

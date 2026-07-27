@@ -100,7 +100,6 @@ export const de = {
     cta: 'Report freischalten',
     processing: 'Weiterleitung zu Stripe …',
     securePayment: 'Sichere Zahlung über Stripe',
-    guarantee: '14 Tage Geld-zurück-Garantie',
     unlocked: 'Komplett-Report freigeschaltet',
     verifying: 'Zahlung wird geprüft …',
     error: 'Die Zahlung konnte nicht bestätigt werden. Bitte versuche es erneut oder schreib uns.',
@@ -198,10 +197,6 @@ export const de = {
       {
         q: 'Lohnt sich das?',
         a: `Laut Deutschem Mieterbund ist etwa jede zweite Abrechnung fehlerhaft; strittige Posten von 100–300 € sind typisch. Der Komplett-Report kostet ${PRICE_LABEL} – einmalig, ohne Abo.`,
-      },
-      {
-        q: 'Kann ich mein Geld zurückbekommen?',
-        a: 'Ja. Wenn der Report dir nicht weiterhilft, schreib uns innerhalb von 14 Tagen eine E-Mail – du erhältst den Kaufpreis ohne Diskussion zurück.',
       },
     ],
   },
