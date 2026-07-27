@@ -108,6 +108,9 @@ export const de = {
     promoLabel: 'Gutscheincode',
     promoPlaceholder: 'Code eingeben',
     promoInvalid: 'Dieser Gutscheincode ist ungültig.',
+    promoApply: 'Übernehmen',
+    promoApplied: 'Rabatt aktiv',
+    promoBanner: '20 % Sommer-Rabatt mit Code {code} · nur bis 31. August',
   },
   ai: {
     title: 'KI-Analyse',

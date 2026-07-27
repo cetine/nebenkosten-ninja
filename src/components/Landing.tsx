@@ -1,4 +1,5 @@
 import { de } from '../i18n/de';
+import { PROMO, isPromoActive } from '../../api/_lib/pricing';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { LedgerRowHeader } from './report/primitives';
 import { useReveal } from '../hooks/useReveal';
@@ -63,6 +64,13 @@ export function Landing({ onStart }: { onStart: () => void }) {
 
   return (
     <div className="animate-[riseIn_0.4s_ease-out]">
+      {isPromoActive(new Date()) && (
+        <div className="mb-6 rounded-input bg-panel border border-line px-4 py-2.5 text-center text-sm font-body text-ink-soft">
+          {de.paywall.promoBanner.split('{code}')[0]}
+          <span className="font-mono font-semibold text-green">{PROMO.code}</span>
+          {de.paywall.promoBanner.split('{code}')[1]}
+        </div>
+      )}
       {/* Hero */}
       <section className="pt-10 pb-16 sm:pt-14 sm:pb-20">
         <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center">

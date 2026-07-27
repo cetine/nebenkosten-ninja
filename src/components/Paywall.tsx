@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { de } from '../i18n/de';
+import { isPromoActive, matchesPromoCode, PROMO_PRICE_LABEL } from '../../api/_lib/pricing';
 import { startCheckout, InvalidPromoError } from '../payment/client';
 import { track } from '../analytics/track';
 import { Check, Loader2, ShieldCheck, Undo2, Tag } from 'lucide-react';
@@ -13,6 +14,17 @@ export function Paywall({ onBeforeRedirect }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [showPromo, setShowPromo] = useState(false);
   const [promoCode, setPromoCode] = useState('');
+  const [applied, setApplied] = useState(false);
+
+  const handleApply = () => {
+    if (matchesPromoCode(promoCode) && isPromoActive(new Date())) {
+      setApplied(true);
+      setError(null);
+    } else {
+      setApplied(false);
+      setError(de.paywall.promoInvalid);
+    }
+  };
 
   useEffect(() => {
     track('paywall_shown');
@@ -59,7 +71,7 @@ export function Paywall({ onBeforeRedirect }: Props) {
             className="inline-flex items-center justify-center gap-2.5 bg-green hover:bg-green-deep disabled:opacity-60 text-white px-7 py-4 rounded-btn font-body font-semibold text-base whitespace-nowrap active:translate-y-px transition-[background-color] duration-150 ease-out cursor-pointer w-full sm:w-auto"
           >
             {busy ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : null}
-            {busy ? de.paywall.processing : `${de.paywall.cta} – ${de.paywall.price}`}
+            {busy ? de.paywall.processing : `${de.paywall.cta} – ${applied ? PROMO_PRICE_LABEL : de.paywall.price}`}
           </button>
           <p className="text-xs text-ink-faint font-body mt-3">{de.paywall.priceNote}</p>
 
@@ -72,16 +84,35 @@ export function Paywall({ onBeforeRedirect }: Props) {
                 <Tag size={12} aria-hidden="true" />
                 {de.paywall.promoLabel}
               </label>
-              <input
-                type="text"
-                id="promo-code"
-                name="promo-code"
-                value={promoCode}
-                onChange={e => { setPromoCode(e.target.value); setError(null); }}
-                placeholder={de.paywall.promoPlaceholder}
-                autoCapitalize="characters"
-                className="bg-surface border border-line-strong rounded-input px-3 py-2 text-base sm:text-sm font-mono text-ink uppercase placeholder:normal-case placeholder:font-body placeholder:text-ink-faint focus:outline-none focus:border-green focus:ring-2 focus:ring-green/25 transition-[border-color] duration-150 w-40"
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  id="promo-code"
+                  name="promo-code"
+                  value={promoCode}
+                  onChange={e => { setPromoCode(e.target.value); setApplied(false); setError(null); }}
+                  placeholder={de.paywall.promoPlaceholder}
+                  autoCapitalize="characters"
+                  className="bg-surface border border-line-strong rounded-input px-3 py-2 text-base sm:text-sm font-mono text-ink uppercase placeholder:normal-case placeholder:font-body placeholder:text-ink-faint focus:outline-none focus:border-green focus:ring-2 focus:ring-green/25 transition-[border-color] duration-150 w-40"
+                />
+                <button
+                  type="button"
+                  onClick={handleApply}
+                  className="rounded-btn border border-line-strong bg-surface px-3 py-2 text-sm font-body font-semibold text-ink hover:border-ink active:translate-y-px transition-[border-color] duration-150 cursor-pointer"
+                >
+                  {de.paywall.promoApply}
+                </button>
+              </div>
+              {applied && (
+                <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-body text-ink">
+                  <span className="flex items-center gap-1.5">
+                    <Check size={14} className="text-green" strokeWidth={2.5} aria-hidden="true" />
+                    {de.paywall.promoApplied}
+                  </span>
+                  <span className="font-semibold">{PROMO_PRICE_LABEL}</span>
+                  <span className="text-ink-faint line-through">{de.paywall.price}</span>
+                </p>
+              )}
             </div>
           ) : (
             <button
