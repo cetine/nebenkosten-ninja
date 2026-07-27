@@ -39,33 +39,55 @@ export async function verifyPayment(sessionId: string): Promise<boolean> {
   return data.paid === true;
 }
 
-export function isUnlocked(): boolean {
-  try {
-    return localStorage.getItem(UNLOCK_KEY) !== null;
-  } catch {
-    return false;
-  }
-}
+type UnlockRecord = { sessionId: string; at: string };
+type UnlockMap = Record<string, UnlockRecord>;
 
-export function setUnlocked(sessionId: string): void {
-  try {
-    localStorage.setItem(UNLOCK_KEY, JSON.stringify({ sessionId, at: new Date().toISOString() }));
-  } catch {
-    // storage unavailable (private mode), unlock stays session-only in memory
-  }
-}
-
-/** Session id of the paid unlock, authenticates the optional AI calls. */
-export function getUnlockedSessionId(): string | null {
+/**
+ * Reads the map of paid report fingerprints. Each unlock is bound to ONE report
+ * (see reportKey.ts), so a paid bill stays unlocked while a newly uploaded bill
+ * is locked until it too is paid for. Legacy single-flag values (from before
+ * per-report unlocks) don't match any report key and are simply ignored.
+ */
+function readUnlockMap(): UnlockMap {
   try {
     const raw = localStorage.getItem(UNLOCK_KEY);
-    if (!raw) return null;
+    if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
-    const sessionId = (parsed as { sessionId?: unknown })?.sessionId;
-    return typeof sessionId === 'string' ? sessionId : null;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    return parsed as UnlockMap;
   } catch {
-    return null;
+    return {};
   }
+}
+
+/** True only if THIS specific report (by fingerprint) has been paid for. */
+export function isUnlocked(reportKey: string): boolean {
+  const rec = readUnlockMap()[reportKey];
+  return !!rec && typeof rec.sessionId === 'string';
+}
+
+/** Persists a paid unlock for one specific report fingerprint. */
+export function rememberUnlock(reportKey: string, sessionId: string): void {
+  try {
+    const map = readUnlockMap();
+    map[reportKey] = { sessionId, at: new Date().toISOString() };
+    localStorage.setItem(UNLOCK_KEY, JSON.stringify(map));
+  } catch {
+    // storage unavailable (private mode): unlock stays session-only in memory
+  }
+}
+
+/**
+ * A paid session id, used to authenticate the optional server-side AI calls
+ * (the server re-verifies it with Stripe). The AI layer is only offered for an
+ * already-unlocked report, and any paid session satisfies the server check, so
+ * the most recent one is returned.
+ */
+export function getUnlockedSessionId(): string | null {
+  const records = Object.values(readUnlockMap())
+    .filter((r): r is UnlockRecord => !!r && typeof r.sessionId === 'string' && typeof r.at === 'string')
+    .sort((a, b) => (a.at < b.at ? 1 : -1));
+  return records[0]?.sessionId ?? null;
 }
 
 // ---------------------------------------------------------------------------

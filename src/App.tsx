@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Layout } from './components/Layout';
 import { Landing } from './components/Landing';
 import { ApartmentForm } from './components/ApartmentForm';
@@ -12,7 +12,8 @@ import { parseDate, addMonths } from './engine/dates';
 import { summarize } from './engine/summarize';
 import { BENCHMARKS } from './engine/benchmarks';
 import { generateLetter } from './letter/generateLetter';
-import { isUnlocked, setUnlocked, verifyPayment } from './payment/client';
+import { isUnlocked, rememberUnlock, getUnlockedSessionId, verifyPayment } from './payment/client';
+import { reportKey } from './payment/reportKey';
 import { savePendingCheck, loadPendingCheck, clearPendingCheck, type FormSnapshot } from './state/persist';
 import type { ExtractedStatement } from './pdf/parseStatementText';
 import { de } from './i18n/de';
@@ -111,9 +112,16 @@ function App() {
   const [results, setResults] = useState<CheckResult[]>([]);
   const [lastInput, setLastInput] = useState<UserInput | null>(null);
   const [billingMonths, setBillingMonths] = useState(12);
-  const [unlocked, setUnlockedState] = useState(isUnlocked());
+  // Per-document entitlement: `unlocked` reflects whether the CURRENTLY shown
+  // report was paid for (bound to its fingerprint), not a global "has ever paid"
+  // flag. It starts false because no report is open at mount; runAnalysis then
+  // derives it from the paid-report store for each analysed bill.
+  const [unlocked, setUnlockedState] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [payError, setPayError] = useState(false);
+  // Set only in the rare case a payment is confirmed but the form snapshot was
+  // lost across the redirect: grants the next analysed report a one-time unlock.
+  const pendingSessionRef = useRef<string | null>(null);
 
   const handleToggle = useCallback((id: string) => {
     setPositions(prev => prev.map(p => p.id === id ? { ...p, enabled: !p.enabled } : p));
@@ -170,7 +178,7 @@ function App() {
     };
   }, []);
 
-  const runAnalysis = useCallback((input: UserInput, options?: { track?: boolean }): boolean => {
+  const runAnalysis = useCallback((input: UserInput, options?: { track?: boolean; keepUnlock?: boolean }): boolean => {
     const validationErrors = validateInput(input);
     setErrors(validationErrors);
     if (validationErrors.length > 0) return false;
@@ -180,6 +188,26 @@ function App() {
     setLastInput(input);
     setBillingMonths(input.billingPeriodMonths);
     setView('results');
+
+    // Resolve the per-document unlock for the report just produced.
+    const key = reportKey(input);
+    if (options?.keepUnlock) {
+      // A refinement of the already-unlocked report (AI re-extraction only runs
+      // for a paid report): keep it unlocked and remember the refined figures so
+      // the report stays free on later re-analysis.
+      const sessionId = getUnlockedSessionId();
+      if (sessionId) rememberUnlock(key, sessionId);
+      setUnlockedState(true);
+    } else if (pendingSessionRef.current) {
+      // Payment was confirmed but the snapshot was lost: bind that one-time
+      // grant to this report now.
+      rememberUnlock(key, pendingSessionRef.current);
+      pendingSessionRef.current = null;
+      setUnlockedState(true);
+    } else {
+      // A freshly analysed bill is unlocked only if this exact bill was paid for.
+      setUnlockedState(isUnlocked(key));
+    }
 
     // Skip the funnel event on the post-Stripe restore: the results were already
     // counted when the user first saw them and the visit_id survives the redirect,
@@ -224,15 +252,24 @@ function App() {
     if (!sessionId) return;
     clearPendingCheck();
     setVerifying(true);
+    // The restored snapshot IS the bill the user paid for: bind the unlock to
+    // that report's fingerprint so only this bill is freed, not future uploads.
+    const paidKey = snapshot ? reportKey(buildInput(snapshot)) : null;
     verifyPayment(sessionId)
       .then(paid => {
-        if (paid) {
-          setUnlocked(sessionId);
-          setUnlockedState(true);
-          track('purchase_completed');
-        } else {
+        if (!paid) {
           setPayError(true);
+          return;
         }
+        if (paidKey) {
+          rememberUnlock(paidKey, sessionId);
+          setUnlockedState(true);
+        } else {
+          // Snapshot lost across the redirect: grant the next analysed report a
+          // one-time unlock so a paying user is never locked out of their report.
+          pendingSessionRef.current = sessionId;
+        }
+        track('purchase_completed');
       })
       .catch(() => setPayError(true))
       .finally(() => setVerifying(false));
@@ -269,7 +306,7 @@ function App() {
       sizeSqm: nextSize, persons, billingStart: nextStart, billingEnd: nextEnd,
       receivedDate, nachzahlung: nextNachzahlung, heatingShare, co2Split,
       positions: nextPositions,
-    }));
+    }), { keepUnlock: true });
   }, [positions, sizeSqm, billingStart, billingEnd, nachzahlung, persons, receivedDate, heatingShare, co2Split, buildInput, runAnalysis]);
 
   const handleSubmit = () => {
@@ -294,6 +331,9 @@ function App() {
     setResults([]);
     setLastInput(null);
     setPayError(false);
+    // Starting over means a new (possibly different) bill: lock until it is
+    // either recognised as already paid for or purchased.
+    setUnlockedState(false);
   };
 
   // Keep the URL in sync with the current view (virtual routes for analytics + back button)
