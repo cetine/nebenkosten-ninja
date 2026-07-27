@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   containsForbiddenClaim, sanitizeExplanations, validateLetter,
-  letterAssertsUnsupportedDeadline, letterLeaksRuleId,
+  letterAssertsUnsupportedDeadline, letterLeaksRuleId, stripRuleIds,
 } from '../reportGuards';
 
 const VALID_LETTER = [
@@ -128,5 +128,22 @@ describe('letterLeaksRuleId', () => {
 
   it('passes a clean letter', () => {
     expect(letterLeaksRuleId('1. Verwaltungskosten sind nicht umlagefähig (§ 1 Abs. 2 BetrKV).')).toBe(false);
+  });
+});
+
+describe('stripRuleIds', () => {
+  it('removes a parenthesised ruleId token and tidies spacing', () => {
+    const out = stripRuleIds('1. Verspäteter Zugang (ruleId: deadline:Abrechnung) – strittig: 240 Euro');
+    expect(out).toBe('1. Verspäteter Zugang – strittig: 240 Euro');
+    expect(letterLeaksRuleId(out)).toBe(false);
+  });
+
+  it('removes a bare ruleId token', () => {
+    expect(letterLeaksRuleId(stripRuleIds('Punkt 1 ruleId: perSqm:Gartenpflege ist strittig'))).toBe(false);
+  });
+
+  it('leaves a clean letter unchanged', () => {
+    const clean = 'Verwaltungskosten sind nicht umlagefähig (§ 1 Abs. 2 BetrKV).';
+    expect(stripRuleIds(clean)).toBe(clean);
   });
 });

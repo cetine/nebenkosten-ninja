@@ -114,3 +114,15 @@ export function letterAssertsUnsupportedDeadline(letterText: string, hasDeadline
 export function letterLeaksRuleId(letterText: string): boolean {
   return /ruleid/i.test(letterText);
 }
+
+/**
+ * Removes leaked internal ruleId tokens from a letter. A leak is cosmetic, not an RDG risk, so
+ * the caller strips it and keeps the letter rather than discarding an otherwise-good draft.
+ */
+export function stripRuleIds(letterText: string): string {
+  return letterText
+    .replace(/\s*\(\s*(?:ruleId|rule id)\s*:\s*[^)]*\)/gi, '') // "(ruleId: deadline:Abrechnung)"
+    .replace(/\s*[–-]\s*ruleId\s*:\s*\S+/gi, '')               // "– ruleId: x"
+    .replace(/\bruleId\s*:\s*\S+/gi, '')                       // bare "ruleId: x"
+    .replace(/[ \t]{2,}/g, ' ');
+}

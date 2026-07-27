@@ -464,11 +464,12 @@ describe('aiComposeReport guardrails — deadline hallucination + ruleId leak + 
     expect(report.letterText).toBe(lateLetter);
   });
 
-  it('blanks a letter that leaks an internal ruleId', async () => {
+  it('strips a leaked ruleId but keeps the otherwise-valid letter', async () => {
     process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
     vi.stubGlobal('fetch', mock(VALID_LETTER + '\n(ruleId: perSqm:Gartenpflege)'));
     const report = await aiComposeReport({ ...base, findings: noDeadline });
-    expect(report.letterText).toBe('');
+    expect(report.letterText).not.toBe('');
+    expect(/ruleId/i.test(report.letterText)).toBe(false);
   });
 
   it('passes strittigeGesamtsummeEur (sum of finding amounts, not the Nachzahlung)', async () => {

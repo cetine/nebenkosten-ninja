@@ -10,7 +10,7 @@
  * - Tool-forced JSON output → no free-text parsing.
  */
 
-import { sanitizeExplanations, validateLetter, letterAssertsUnsupportedDeadline, letterLeaksRuleId } from './reportGuards.js';
+import { sanitizeExplanations, validateLetter, letterAssertsUnsupportedDeadline, letterLeaksRuleId, stripRuleIds } from './reportGuards.js';
 import { insertError } from './analytics.js';
 
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
@@ -452,23 +452,29 @@ export async function aiComposeReport(payload: AiReportInput): Promise<AiReport>
   const explanations = sanitizeExplanations(raw.explanations, allowedRuleIds);
   const summary = typeof raw.summary === 'string' ? raw.summary.slice(0, 1200) : '';
 
-  // Reject the model's letter (→ empty → client uses the deterministic generateLetter) when it
-  // is malformed, invents a late-delivery / § 556 Abs. 3 S. 3 claim no finding supports (RDG),
-  // or leaks an internal ruleId into the user-facing text.
+  // A leaked ruleId is cosmetic — strip it and keep the letter. A malformed letter or an invented
+  // late-delivery / § 556 Abs. 3 S. 3 claim no finding supports (RDG) is not recoverable → blank
+  // it, so the client falls back to the deterministic generateLetter.
   const rawLetter = typeof raw.letterText === 'string' ? raw.letterText : '';
+  const ruleIdStripped = letterLeaksRuleId(rawLetter);
+  const letter = ruleIdStripped ? stripRuleIds(rawLetter) : rawLetter;
+
   let letterReject = '';
-  if (!validateLetter(rawLetter)) letterReject = 'invalid';
-  else if (letterAssertsUnsupportedDeadline(rawLetter, hasDeadlineFinding)) letterReject = 'unsupported_deadline';
-  else if (letterLeaksRuleId(rawLetter)) letterReject = 'ruleid_leak';
+  if (!validateLetter(letter)) letterReject = 'invalid';
+  else if (letterAssertsUnsupportedDeadline(letter, hasDeadlineFinding)) letterReject = 'unsupported_deadline';
+  else if (letterLeaksRuleId(letter)) letterReject = 'ruleid_leak'; // strip failed to remove it
 
   const rawCount = Array.isArray(raw.explanations) ? raw.explanations.length : 0;
   const dropped = rawCount - explanations.length;
   if (letterReject) {
+    console.warn(`aiComposeReport: letter rejected (${letterReject})`);
     void insertError({ kind: 'ai_report_guard', message: `letter_blanked:${letterReject}`, location: 'aiComposeReport' });
+  } else if (ruleIdStripped) {
+    void insertError({ kind: 'ai_report_guard', message: 'letter_ruleid_stripped', location: 'aiComposeReport' });
   }
   if (dropped > 0) {
     void insertError({ kind: 'ai_report_guard', message: `explanations_dropped:${dropped}`, location: 'aiComposeReport' });
   }
 
-  return { summary, explanations, letterText: letterReject ? '' : rawLetter };
+  return { summary, explanations, letterText: letterReject ? '' : letter };
 }
