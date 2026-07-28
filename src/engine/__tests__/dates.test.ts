@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addMonths, einwendungsfrist } from '../dates';
+import { addMonths, einwendungsfrist, isEinwendungsfristAbgelaufen } from '../dates';
 
 const d = (iso: string) => {
   const [y, m, day] = iso.split('-').map(Number);
@@ -50,5 +50,34 @@ describe('einwendungsfrist', () => {
   it('liefert null bei unlesbarem Datum', () => {
     expect(einwendungsfrist('31.02.2026')).toBeNull();
     expect(einwendungsfrist('2026-01-15')).toBeNull();
+  });
+});
+
+describe('isEinwendungsfristAbgelaufen (BEFUND 3)', () => {
+  it('ist false, solange die Frist noch läuft', () => {
+    const frist = einwendungsfrist('15.01.2026')!; // endet 15.01.2027
+    expect(isEinwendungsfristAbgelaufen(frist, d('2027-01-14'))).toBe(false);
+  });
+
+  it('zählt den Stichtag selbst noch als innerhalb der Frist ("bis zum")', () => {
+    const frist = einwendungsfrist('15.01.2026')!;
+    expect(isEinwendungsfristAbgelaufen(frist, d('2027-01-15'))).toBe(false);
+  });
+
+  it('ist true ab dem Tag nach dem Stichtag', () => {
+    const frist = einwendungsfrist('15.01.2026')!;
+    expect(isEinwendungsfristAbgelaufen(frist, d('2027-01-16'))).toBe(true);
+  });
+
+  it('ist unabhängig von der Uhrzeit von `now` — nur das Kalenderdatum zählt', () => {
+    const frist = einwendungsfrist('15.01.2026')!; // endet 15.01.2027
+    const lateOnDeadlineDay = new Date(2027, 0, 15, 23, 59, 59);
+    expect(isEinwendungsfristAbgelaufen(frist, lateOnDeadlineDay)).toBe(false);
+  });
+
+  it('greift auch weit in der Vergangenheit liegende Fristen ab (Schubladenfund)', () => {
+    // Zugang 10.03.2023 -> Frist 10.03.2024, heute weit danach.
+    const frist = einwendungsfrist('10.03.2023')!;
+    expect(isEinwendungsfristAbgelaufen(frist, d('2026-07-28'))).toBe(true);
   });
 });

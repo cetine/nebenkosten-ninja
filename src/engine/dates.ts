@@ -41,3 +41,15 @@ export function einwendungsfrist(receivedDate: string | undefined): Einwendungsf
     label: date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }),
   };
 }
+
+/**
+ * True once the Einwendungsfrist has fully elapsed relative to `now`. The
+ * deadline DAY itself still counts as within the frist ("bis zum X") — it
+ * only expires the day after. `now` is a parameter (not read internally) so
+ * this stays a pure, deterministic function that's testable without faking
+ * the system clock.
+ */
+export function isEinwendungsfristAbgelaufen(frist: Einwendungsfrist, now: Date): boolean {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return today.getTime() > frist.date.getTime();
+}
