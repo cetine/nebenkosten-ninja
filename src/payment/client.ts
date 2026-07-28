@@ -48,21 +48,71 @@ export async function verifyPayment(sessionId: string): Promise<VerifyResult> {
 }
 
 /**
+ * Outcome of re-verifying a local unlock claim against the server:
+ *  - 'confirmed': the server has a paid Stripe session bound to exactly this
+ *    report fingerprint.
+ *  - 'denied': the server was reachable and EXPLICITLY said the claim does not
+ *    hold (not paid, or paid for a different report) — safe to forget.
+ *  - 'unknown': the server could NOT be asked (network failure, non-2xx
+ *    response, or an unparseable body). This is NOT a denial: callers must
+ *    leave the local claim untouched. Previously `confirmUnlock` collapsed
+ *    this into `false`, indistinguishable from 'denied', which caused a
+ *    single failed request (e.g. a 502, or the WLAN dropping mid-request) to
+ *    delete a paid unlock outright — see BEFUND 1 in
+ *    .superpowers/sdd/2026-07-28-fristen-kalender/final-fix-report.md.
+ */
+export type UnlockStatus = 'confirmed' | 'denied' | 'unknown';
+
+/**
  * Server-authoritative unlock check. A report is unlocked only if a Stripe
  * session exists that is BOTH paid AND bound to this exact report fingerprint.
  * This is what makes the per-document unlock tamper-resistant: a fabricated
  * localStorage claim has no valid paid session, and a session paid for another
  * bill carries a different reportKey, so neither confirms here.
+ *
+ * Deliberately does NOT reuse `verifyPayment`: that function collapses a
+ * non-2xx response into `{ paid: false }`, which is indistinguishable from an
+ * explicit "not paid" — exactly the ambiguity BEFUND 1 identified. This
+ * function keeps "the server said no" and "we couldn't ask" apart.
  */
-export async function confirmUnlock(reportKey: string): Promise<boolean> {
+export async function confirmUnlock(reportKey: string): Promise<UnlockStatus> {
   const sessionId = getSessionIdFor(reportKey);
-  if (!sessionId) return false;
+  if (!sessionId) return 'denied'; // no local claim: nothing to confirm or lose
+
+  let res: Response;
   try {
-    const { paid, reportKey: paidFor } = await verifyPayment(sessionId);
-    return paid && paidFor === reportKey;
+    res = await fetch('/api/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId }),
+    });
   } catch {
-    return false;
+    return 'unknown'; // network failure: we simply don't know
   }
+  if (!res.ok) return 'unknown'; // server unreachable/erroring: still don't know
+
+  let data: { paid?: boolean; reportKey?: string };
+  try {
+    data = await res.json();
+  } catch {
+    return 'unknown'; // malformed response body: treat as unknown, not denial
+  }
+
+  const paid = data.paid === true;
+  const paidFor = typeof data.reportKey === 'string' ? data.reportKey : undefined;
+  return paid && paidFor === reportKey ? 'confirmed' : 'denied';
+}
+
+/**
+ * Re-verifies a local unlock claim and reconciles storage: forgets it ONLY on
+ * an explicit 'denied' from the server, never on 'unknown'. This is the single
+ * place that combines confirmUnlock + forgetUnlock so that invariant can't be
+ * broken again at a call site (BEFUND 1).
+ */
+export async function reconcileUnlock(reportKey: string): Promise<UnlockStatus> {
+  const status = await confirmUnlock(reportKey);
+  if (status === 'denied') forgetUnlock(reportKey);
+  return status;
 }
 
 type UnlockRecord = { sessionId: string; at: string };
@@ -118,6 +168,37 @@ export function forgetUnlock(reportKey: string): void {
   } catch {
     // ignore
   }
+}
+
+/**
+ * Migrates a pre-per-document-unlock claim stored under the OLD fingerprint
+ * formula (see `legacyReportKey` in reportKey.ts, which still includes
+ * receivedDate) to the current one.
+ *
+ * Every unlock purchased before the fingerprint migration is unreachable
+ * under `key`: `isUnlocked(key)` fails, and naively re-verifying `key` against
+ * the server would ALSO fail (Stripe's session metadata still carries the OLD
+ * key) and then get forgotten as a false "denied" — deleting a paid unlock
+ * that was never actually invalid. Instead this verifies against `legacyKey`,
+ * which does match what Stripe has on file, and re-stores the unlock under
+ * the current `key` on success (BEFUND 2).
+ *
+ * Caller is expected to only invoke this when a legacy claim actually exists
+ * (`isUnlocked(legacyKey)`); it does not re-check that itself.
+ *
+ * Delete alongside `legacyReportKey` once telemetry shows legacy keys are no
+ * longer hit (see .superpowers/sdd/2026-07-28-fristen-kalender/final-fix-report.md).
+ */
+export async function migrateLegacyUnlock(key: string, legacyKey: string): Promise<UnlockStatus> {
+  const status = await reconcileUnlock(legacyKey);
+  if (status === 'confirmed') {
+    const sessionId = getSessionIdFor(legacyKey);
+    if (sessionId) {
+      rememberUnlock(key, sessionId);
+      forgetUnlock(legacyKey); // migrated: the legacy entry is now redundant
+    }
+  }
+  return status;
 }
 
 /**

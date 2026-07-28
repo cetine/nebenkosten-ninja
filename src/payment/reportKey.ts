@@ -42,6 +42,41 @@ export function reportKey(input: UserInput): string {
 }
 
 /**
+ * Pre-migration fingerprint formula, kept ONLY to recognise unlocks purchased
+ * before `receivedDate` was removed from `reportKey` (commit f129d08). It
+ * joins the SAME nine slots the original formula always joined with `~` —
+ * `receivedDate ?? ''` sits between `billingPeriodEnd` and `nachzahlungEur`
+ * even when there is no date — so every position after it shifts, and the
+ * resulting hash differs from the current `reportKey` for ALL bills, not only
+ * the ones that happen to have a Zugangsdatum. See migrateLegacyUnlock() in
+ * payment/client.ts, and BEFUND 2 in
+ * .superpowers/sdd/2026-07-28-fristen-kalender/final-fix-report.md.
+ *
+ * @deprecated Delete alongside migrateLegacyUnlock() once telemetry shows
+ * legacy keys are no longer hit.
+ */
+export function legacyReportKey(input: UserInput): string {
+  const positions = input.positions
+    .map(p => `${p.id}:${p.category}:${p.customLabel ?? ''}:${p.amount}`)
+    .sort()
+    .join('|');
+
+  const canonical = [
+    positions,
+    input.apartmentSizeSqm,
+    input.persons,
+    input.billingPeriodStart,
+    input.billingPeriodEnd,
+    input.receivedDate ?? '',
+    input.nachzahlungEur ?? '',
+    input.heatingConsumptionSharePercent ?? '',
+    input.co2SplitShown ?? '',
+  ].join('~');
+
+  return cyrb53(canonical).toString(36);
+}
+
+/**
  * cyrb53 — a fast, well-distributed 53-bit string hash (public domain, by
  * bryc). Deterministic and dependency-free; ample collision resistance for
  * distinguishing bills.

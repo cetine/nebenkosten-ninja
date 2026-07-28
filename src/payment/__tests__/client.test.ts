@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { isUnlocked, rememberUnlock, getUnlockedSessionId, getSessionIdFor, forgetUnlock, confirmUnlock } from '../client';
+import {
+  isUnlocked, rememberUnlock, getUnlockedSessionId, getSessionIdFor, forgetUnlock, confirmUnlock,
+  reconcileUnlock, migrateLegacyUnlock,
+} from '../client';
 
 function makeLocalStorage() {
   const store = new Map<string, string>();
@@ -80,7 +83,7 @@ describe('per-document unlock store', () => {
     });
   });
 
-  describe('confirmUnlock (server-authoritative)', () => {
+  describe('confirmUnlock (server-authoritative, three-state — BEFUND 1)', () => {
     function stubVerify(response: { paid: boolean; reportKey?: string } | null) {
       vi.stubGlobal('fetch', vi.fn(async () => ({
         ok: response !== null,
@@ -88,36 +91,138 @@ describe('per-document unlock store', () => {
       })));
     }
 
-    it('is false with no local claim (and makes no request)', async () => {
+    it("is 'denied' with no local claim (and makes no request)", async () => {
       const fetchSpy = vi.fn();
       vi.stubGlobal('fetch', fetchSpy);
-      expect(await confirmUnlock('reportA')).toBe(false);
+      expect(await confirmUnlock('reportA')).toBe('denied');
       expect(fetchSpy).not.toHaveBeenCalled();
     });
 
-    it('confirms when the server reports paid AND the bound report matches', async () => {
+    it("is 'confirmed' when the server reports paid AND the bound report matches", async () => {
       rememberUnlock('reportA', 'cs_a');
       stubVerify({ paid: true, reportKey: 'reportA' });
-      expect(await confirmUnlock('reportA')).toBe(true);
+      expect(await confirmUnlock('reportA')).toBe('confirmed');
     });
 
-    it('rejects a payment bound to a different bill (reuse blocked)', async () => {
+    it("is 'denied' for a payment bound to a different bill (reuse blocked)", async () => {
       // localStorage claims reportB is paid, but the session actually paid reportA.
       localStorage.setItem(KEY, JSON.stringify({ reportB: { sessionId: 'cs_a', at: '2026-06-01T00:00:00.000Z' } }));
       stubVerify({ paid: true, reportKey: 'reportA' });
-      expect(await confirmUnlock('reportB')).toBe(false);
+      expect(await confirmUnlock('reportB')).toBe('denied');
     });
 
-    it('rejects when the server says not paid (fabricated claim)', async () => {
+    it("is 'denied' when the server explicitly says not paid (fabricated claim)", async () => {
       localStorage.setItem(KEY, JSON.stringify({ reportA: { sessionId: 'forged', at: '2026-06-01T00:00:00.000Z' } }));
       stubVerify({ paid: false });
-      expect(await confirmUnlock('reportA')).toBe(false);
+      expect(await confirmUnlock('reportA')).toBe('denied');
     });
 
-    it('rejects on a network/server error', async () => {
+    it("is 'unknown' — NOT 'denied' — on a non-2xx server response (e.g. a 502)", async () => {
       rememberUnlock('reportA', 'cs_a');
       stubVerify(null); // res.ok === false
-      expect(await confirmUnlock('reportA')).toBe(false);
+      expect(await confirmUnlock('reportA')).toBe('unknown');
+    });
+
+    it("is 'unknown' — NOT 'denied' — when fetch itself throws (offline/WLAN drop)", async () => {
+      rememberUnlock('reportA', 'cs_a');
+      vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+      expect(await confirmUnlock('reportA')).toBe('unknown');
+    });
+
+    it("is 'unknown' when the response body isn't valid JSON", async () => {
+      rememberUnlock('reportA', 'cs_a');
+      vi.stubGlobal('fetch', vi.fn(async () => ({
+        ok: true,
+        json: async () => { throw new SyntaxError('Unexpected token'); },
+      })));
+      expect(await confirmUnlock('reportA')).toBe('unknown');
+    });
+  });
+
+  describe('reconcileUnlock (BEFUND 1: a network error must not delete a paid unlock)', () => {
+    function stubVerify(response: { paid: boolean; reportKey?: string } | null) {
+      vi.stubGlobal('fetch', vi.fn(async () => ({
+        ok: response !== null,
+        json: async () => response ?? {},
+      })));
+    }
+
+    it('THE critical regression test: a network error leaves the local claim intact', async () => {
+      rememberUnlock('reportA', 'cs_a');
+      vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+
+      const status = await reconcileUnlock('reportA');
+
+      expect(status).toBe('unknown');
+      // The whole point of BEFUND 1: forgetUnlock must NOT have run.
+      expect(isUnlocked('reportA')).toBe(true);
+      expect(getSessionIdFor('reportA')).toBe('cs_a');
+    });
+
+    it('a server error (non-2xx) also leaves the local claim intact', async () => {
+      rememberUnlock('reportA', 'cs_a');
+      stubVerify(null);
+      await reconcileUnlock('reportA');
+      expect(isUnlocked('reportA')).toBe(true);
+    });
+
+    it('an explicit denial DOES forget the claim', async () => {
+      rememberUnlock('reportA', 'cs_a');
+      stubVerify({ paid: false });
+      const status = await reconcileUnlock('reportA');
+      expect(status).toBe('denied');
+      expect(isUnlocked('reportA')).toBe(false);
+    });
+
+    it('a confirmation keeps the claim (and does not touch storage)', async () => {
+      rememberUnlock('reportA', 'cs_a');
+      stubVerify({ paid: true, reportKey: 'reportA' });
+      const status = await reconcileUnlock('reportA');
+      expect(status).toBe('confirmed');
+      expect(isUnlocked('reportA')).toBe(true);
+    });
+  });
+
+  describe('migrateLegacyUnlock (BEFUND 2: fingerprint migration)', () => {
+    function stubVerify(response: { paid: boolean; reportKey?: string } | null) {
+      vi.stubGlobal('fetch', vi.fn(async () => ({
+        ok: response !== null,
+        json: async () => response ?? {},
+      })));
+    }
+
+    it('re-stores a confirmed legacy claim under the new key and drops the old one', async () => {
+      rememberUnlock('legacyKey', 'cs_old');
+      stubVerify({ paid: true, reportKey: 'legacyKey' }); // Stripe metadata still has the OLD key
+
+      const status = await migrateLegacyUnlock('newKey', 'legacyKey');
+
+      expect(status).toBe('confirmed');
+      expect(isUnlocked('newKey')).toBe(true);
+      expect(getSessionIdFor('newKey')).toBe('cs_old');
+      expect(isUnlocked('legacyKey')).toBe(false); // migrated away
+    });
+
+    it('a network error during migration leaves the legacy claim untouched (and does not create the new one)', async () => {
+      rememberUnlock('legacyKey', 'cs_old');
+      vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+
+      const status = await migrateLegacyUnlock('newKey', 'legacyKey');
+
+      expect(status).toBe('unknown');
+      expect(isUnlocked('legacyKey')).toBe(true);
+      expect(isUnlocked('newKey')).toBe(false);
+    });
+
+    it('an explicit denial forgets the legacy claim without creating a new one', async () => {
+      rememberUnlock('legacyKey', 'cs_old');
+      stubVerify({ paid: false });
+
+      const status = await migrateLegacyUnlock('newKey', 'legacyKey');
+
+      expect(status).toBe('denied');
+      expect(isUnlocked('legacyKey')).toBe(false);
+      expect(isUnlocked('newKey')).toBe(false);
     });
   });
 });
