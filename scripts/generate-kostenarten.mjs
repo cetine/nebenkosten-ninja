@@ -18,6 +18,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KOSTENARTEN } from './kostenarten-data.ts';
+import { LEGAL_DOCUMENTS } from '../src/legal/documents.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE_URL = 'https://nebenkosten-ninja.de';
@@ -298,6 +299,43 @@ function renderHub({ updated }) {
     .replace('{{JSONLD_BLOCKS}}', jsonldBlocks);
 }
 
+/**
+ * Rechtsseiten (/impressum, /datenschutz, /agb, /widerruf): dieselbe Hülle wie der
+ * Ratgeber-Hub, aber ohne CTA-Band, FAQ und Lesezeit. Sie müssen ohne JavaScript
+ * lesbar sein — § 5 DDG verlangt "leicht erkennbar und unmittelbar erreichbar".
+ */
+function renderLegalPage(doc, { updated }) {
+  const url = `${BASE_URL}/${doc.slug}`;
+  const shellTop = template.slice(0, template.indexOf('<main>'));
+  const shellBottom = template.slice(template.indexOf('</main>') + '</main>'.length);
+
+  const jsonldBlocks = jsonldScript({
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: doc.title,
+    description: doc.metaDescription,
+    inLanguage: 'de-DE',
+    url,
+    publisher: ORG,
+  });
+
+  const main = `<main>
+    <h1 class="hero">${esc(doc.title)}</h1>
+    <p class="updated">Zuletzt aktualisiert: ${updated}</p>
+    <article>
+      ${doc.bodyHtml}
+    </article>
+  </main>`;
+
+  const head = shellTop
+    .replaceAll('{{URL}}', url)
+    .replaceAll('{{TITLE}}', esc(doc.title))
+    .replaceAll('{{META_DESCRIPTION}}', esc(doc.metaDescription))
+    .replace('{{JSONLD_BLOCKS}}', jsonldBlocks);
+
+  return `${head}${main}${shellBottom}`;
+}
+
 function renderSitemap(entries) {
   const urls = [
     { loc: `${BASE_URL}/`, prio: '1.0', freq: 'weekly', lastmod: entries.root.lastmod },
@@ -309,6 +347,10 @@ function renderSitemap(entries) {
     ...KOSTENARTEN.map((k) => ({
       loc: `${BASE_URL}/ratgeber/${k.slug}`, prio: '0.7', freq: 'monthly',
       lastmod: entries[k.slug].lastmod,
+    })),
+    ...LEGAL_DOCUMENTS.map((doc) => ({
+      loc: `${BASE_URL}/${doc.slug}`, prio: '0.3', freq: 'yearly',
+      lastmod: entries[doc.slug].lastmod,
     })),
   ];
   const items = urls.map((u) => `  <url>
@@ -365,6 +407,18 @@ for (const k of KOSTENARTEN) {
   writeFileSync(join(OUT_DIR, 'index.html'), hub);
 }
 
+// Rechtsseiten: eigene Dateien direkt unter public/, gehasht wie der Hub.
+for (const doc of LEGAL_DOCUMENTS) {
+  const draft = renderLegalPage(doc, { updated: 'SENTINEL' });
+  const hash = sha256(normalizedMainText(draft));
+  const entry = gateEntry(prevStore, doc.slug, hash, carriedDatePublished(doc.slug, prevStore[doc.slug]));
+  entries[doc.slug] = entry;
+  const html = renderLegalPage(doc, { updated: formatDateDe(entry.lastmod) });
+  const leftover = html.match(/\{\{[A-Z_]+\}\}/);
+  if (leftover) throw new Error(`Unfilled placeholder ${leftover[0]} in ${doc.slug}`);
+  writeFileSync(join(ROOT, 'public', `${doc.slug}.html`), html);
+}
+
 // Pillar pages (hand-written, not generated here) and the SPA root: hash the
 // file content so their sitemap lastmod only moves when the file changes.
 for (const p of PILLARS) {
@@ -382,5 +436,6 @@ writeFileSync(join(ROOT, 'public', 'sitemap.xml'), renderSitemap(entries));
 writeFileSync(HASHES_PATH, `${JSON.stringify(entries, null, 2)}\n`);
 console.log(
   `Generated ${KOSTENARTEN.length} Kostenarten pages + /ratgeber/ hub + sitemap.xml ` +
-  `(${KOSTENARTEN.length + PILLARS.length + 2} URLs), ${bumped} lastmod bump(s)`,
+  `+ ${LEGAL_DOCUMENTS.length} Rechtsseiten ` +
+  `(${KOSTENARTEN.length + PILLARS.length + 2 + LEGAL_DOCUMENTS.length} URLs), ${bumped} lastmod bump(s)`,
 );

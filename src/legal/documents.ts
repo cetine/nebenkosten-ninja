@@ -75,7 +75,7 @@ const DATENSCHUTZ = `
 <h3>Zahlungsdienstleister und Absender</h3>
 <p>
   Auf Ihrem Kontoauszug und in der Zahlungsbestätigung von Stripe kann als Absender
-  ${UMBRELLA_BRAND} erscheinen — der Dachmarke, unter der Enver Cetin neben
+  ${UMBRELLA_BRAND} erscheinen — die Dachmarke, unter der Enver Cetin neben
   Nebenkosten-Ninja auch das Schwesterprodukt Vertragsklar betreibt (siehe Impressum).
   An Ihrer Vertragspartnerin bzw. Ihrem Vertragspartner ändert das nichts:
   Vertragspartner bleibt Enver Cetin.
