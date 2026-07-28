@@ -1,5 +1,6 @@
 import { insertEvent, insertError, isAnalyticsConfigured, ALLOWED_EVENTS } from './_lib/analytics.js';
 import { isSameOrigin, type ApiRequest, type ApiResponse } from './_lib/http.js';
+import { enforceRateLimit, RATE_LIMITS } from './_lib/rateLimit.js';
 
 /**
  * Client -> server bridge for anonymous analytics + error telemetry.
@@ -9,10 +10,13 @@ import { isSameOrigin, type ApiRequest, type ApiResponse } from './_lib/http.js'
  * GET  -> { configured } probe (mirrors /api/ai-extract's availability flag), used
  *         to confirm the env wiring after a deploy without writing any data.
  *
- * Guardrails match the other unauthenticated endpoints: same-site origin only.
- * Telemetry must never surface as a user-visible failure, so a missing config or
- * an unrecognised payload returns 200 { stored: false } rather than an error
- * status; only a foreign origin (403) or a wrong method (405) is rejected.
+ * Guardrails: same-site origin + a per-IP rate limit (RATE_LIMITS.track) that
+ * fails OPEN (a broken counter must not take telemetry down with it — unlike
+ * the paid/AI endpoints, this path never costs money). Telemetry must never
+ * surface as a user-visible failure, so a missing config or an unrecognised
+ * payload returns 200 { stored: false } rather than an error status; only a
+ * foreign origin (403), a wrong method (405), or exceeding the rate limit
+ * (429) is rejected.
  */
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (req.method === 'GET') {
@@ -23,6 +27,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
+  // 'allow': telemetry must never block the user experience, even if the
+  // rate-limit counter itself is unavailable (see rateLimit.ts).
+  if (!(await enforceRateLimit(req, res, RATE_LIMITS.track, 'allow'))) return;
   if (!isSameOrigin(req)) {
     res.status(403).json({ error: 'forbidden' });
     return;

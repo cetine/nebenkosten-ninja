@@ -1,5 +1,9 @@
 import type { ExtractedStatement } from './parseStatementText';
 import { parseStatementText } from './parseStatementText';
+// Shared with the server (api/_lib/ai.ts, via statementLimits.ts) — see
+// extractPdf.ts for why the client cap must match the server's rejection
+// threshold exactly.
+import { MAX_STATEMENT_CHARS } from '../../api/_lib/statementLimits';
 
 /**
  * OCR fallback for scanned / photographed statements that have no text layer
@@ -110,7 +114,7 @@ export async function ocrStatementFromPdf(
     // Return whatever was read; the caller turns an empty result into a plain
     // "please enter manually" prompt rather than a hard error.
     const fullText = pageTexts.join('\n');
-    return { ...parseStatementText(fullText), rawText: fullText.slice(0, 150_000) };
+    return { ...parseStatementText(fullText), rawText: fullText.slice(0, MAX_STATEMENT_CHARS) };
   } finally {
     await worker.terminate();
   }

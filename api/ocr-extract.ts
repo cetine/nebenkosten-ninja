@@ -2,6 +2,7 @@ import { aiExtractPositions, isAiConfigured, AiInputTooLargeError, MAX_STATEMENT
 import { isSameOrigin, type ApiRequest, type ApiResponse } from './_lib/http.js';
 import { insertError } from './_lib/analytics.js';
 import { looksLikeStatement } from './_lib/looksLikeStatement.js';
+import { enforceRateLimit, RATE_LIMITS } from './_lib/rateLimit.js';
 
 /**
  * POST { statementText } -> AI extraction of statement positions, WITHOUT a paid
@@ -9,15 +10,16 @@ import { looksLikeStatement } from './_lib/looksLikeStatement.js';
  * read from noisy OCR text (product decision: scans should work for free users).
  *
  * Guardrails: same-site origin + a hard input cap (bounds per-call cost to a
- * fraction of a cent). NOTE: this free endpoint calls a paid model, so before
- * public launch add real rate limiting (Vercel WAF / a KV store), otherwise it
- * can be scripted to burn API credits.
+ * fraction of a cent) + a per-IP daily rate limit (RATE_LIMITS.ocr) that closes
+ * (503) if the counter itself fails — this is the cost brake that keeps a script
+ * from burning API credits on this free, unauthenticated path.
  */
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
+  if (!(await enforceRateLimit(req, res, RATE_LIMITS.ocr, 'deny'))) return;
   if (!isSameOrigin(req)) {
     res.status(403).json({ error: 'forbidden' });
     return;

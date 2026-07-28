@@ -13,7 +13,7 @@ Entscheidungen:
 
 ## Phase 2 — freie KI-Erst-Erkennung vor Paywall
 - [ ] Nach Upload, wenn deterministisches Parsing wenig/nichts findet: freien Button „Mit KI erkennen" anbieten (auch Text-PDFs, nicht nur Scans) — gated durch Vorabcheck.
-- [ ] Rate-Limit für `api/ocr-extract` (Supabase-REST wie analytics.ts: tageweiser Zähler pro IP) → Kostenobergrenze.
+- [x] Rate-Limit für `api/ocr-extract` (Supabase-REST wie analytics.ts: tageweiser Zähler pro IP) → Kostenobergrenze.
 - [ ] Damit KI-Erkennung „immer verfügbar" wenn plausibel (adressiert „wird nicht immer angezeigt").
 
 ## Phase 3 — Excel/CSV-Upload

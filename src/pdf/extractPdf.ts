@@ -1,5 +1,10 @@
 import type { ExtractedStatement } from './parseStatementText';
 import { parseStatementText } from './parseStatementText';
+// Shared with the server (api/_lib/ai.ts, via statementLimits.ts): the server
+// rejects statementText beyond this length, so the client must cap rawText at
+// the SAME value — otherwise any text between this cap and the old, larger
+// one always failed with 400 on the free OCR-AI / paid AI-extract paths.
+import { MAX_STATEMENT_CHARS } from '../../api/_lib/statementLimits';
 
 /**
  * Extracts text from a PDF entirely in the browser (pdfjs-dist, lazy-loaded)
@@ -41,5 +46,5 @@ export async function extractStatementFromPdf(file: File): Promise<ExtractedStat
   }
 
   // Raw text is kept (capped) so the paid tier can offer AI re-extraction.
-  return { ...parseStatementText(fullText), rawText: fullText.slice(0, 150_000) };
+  return { ...parseStatementText(fullText), rawText: fullText.slice(0, MAX_STATEMENT_CHARS) };
 }

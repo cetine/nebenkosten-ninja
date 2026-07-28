@@ -12,6 +12,7 @@
 
 import { sanitizeExplanations, validateLetter, letterAssertsUnsupportedDeadline, letterLeaksRuleId, stripRuleIds } from './reportGuards.js';
 import { insertError } from './analytics.js';
+import { MAX_STATEMENT_CHARS } from './statementLimits.js';
 
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 const ANTHROPIC_VERSION = '2023-06-01';
@@ -32,8 +33,10 @@ const DEFAULT_OPENAI_MODEL = 'google/gemma-4-31b-it:free';
  *  limits are shared, so heavy use still needs a paid model or a BYOK key. */
 const OPENAI_FALLBACK_MODELS = ['openrouter/free', 'openai/gpt-oss-20b:free'];
 
-/** Hard input cap: keeps a single call under ~2 cents even on huge PDFs. */
-export const MAX_STATEMENT_CHARS = 60_000;
+/** Hard input cap: keeps a single call under ~2 cents even on huge PDFs. Lives
+ *  in statementLimits.ts (shared with the client); re-exported here since
+ *  every other module already imports it from './ai.js'. */
+export { MAX_STATEMENT_CHARS };
 
 export class AiUnavailableError extends Error {
   constructor() { super('ai_unavailable'); this.name = 'AiUnavailableError'; }

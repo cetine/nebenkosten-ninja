@@ -220,6 +220,7 @@ export const de = {
     ocrAiConsent: 'Dafür wird der erkannte Abrechnungstext einmalig an unseren KI-Dienstleister Anthropic PBC (USA) übertragen. Freiwillig; du kannst die Positionen auch manuell eingeben.',
     ocrAiRunning: 'KI erkennt die Positionen …',
     notAStatement: 'Das sieht nicht nach einer Nebenkostenabrechnung aus. Bitte lade deine Betriebs-/Nebenkostenabrechnung hoch – oder gib die Positionen unten manuell ein.',
+    rateLimited: 'Du hast heute schon mehrere Abrechnungen automatisch auslesen lassen. Morgen geht es weiter — oder trag die Positionen unten von Hand ein, das funktioniert sofort.',
     spreadsheetNoPositions: 'In der Tabelle konnten keine Kostenpositionen erkannt werden. Erwartet werden Spalten mit Bezeichnung und Betrag. Du kannst die Positionen auch manuell unten eintragen.',
     spreadsheetError: 'Die Tabelle konnte nicht gelesen werden. Unterstützt werden .xlsx, .xls und .csv – oder gib die Positionen manuell ein.',
   },

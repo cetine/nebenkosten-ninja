@@ -9,15 +9,19 @@ function mockRes() {
   const res = {
     statusCode: 0,
     body: undefined as unknown,
+    headers: {} as Record<string, string>,
     status(code: number) { this.statusCode = code; return this; },
     json(payload: unknown) { this.body = payload; },
+    setHeader(name: string, value: string) { this.headers[name] = value; },
   };
-  return res as unknown as ApiResponse & { statusCode: number; body: unknown };
+  return res as unknown as ApiResponse & { statusCode: number; body: unknown; headers: Record<string, string> };
 }
 
-/** PostgREST returns 201 + empty body when Prefer: return=minimal is set. */
+/** PostgREST returns 201 + empty body when Prefer: return=minimal is set (events/
+ *  errors inserts); the rate-limit RPC returns the new count as a bare JSON
+ *  number instead, so this also doubles as its "well under the limit" stub. */
 function okResponse() {
-  return { ok: true, status: 201, text: () => Promise.resolve('') };
+  return { ok: true, status: 201, json: () => Promise.resolve(0), text: () => Promise.resolve('') };
 }
 
 function configure() {
@@ -150,13 +154,15 @@ describe('track handler', () => {
 
   it('returns 200 stored:false for an unknown event, without a DB call', async () => {
     configure();
-    const fetchMock = vi.fn();
+    const fetchMock = vi.fn().mockResolvedValue(okResponse());
     vi.stubGlobal('fetch', fetchMock);
     const res = mockRes();
     await trackHandler(fromSite('POST', { kind: 'event', event: 'nope' }), res);
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({ ok: true, stored: false });
-    expect(fetchMock).not.toHaveBeenCalled();
+    // The rate-limit bump still runs (it gates every POST), but the unknown
+    // event itself never reaches the events table.
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/rest/v1/events'))).toBe(false);
   });
 
   it('stores a valid event and reports stored:true', async () => {
@@ -176,7 +182,8 @@ describe('track handler', () => {
     await trackHandler(fromSite('POST', { kind: 'error', errorKind: 'ocr_exception', message: 'boom', location: 'PdfUpload.runOcr' }), res);
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({ ok: true, stored: true });
-    expect(fetchMock.mock.calls[0][0] as string).toBe('https://proj.supabase.co/rest/v1/errors');
+    // The rate-limit bump runs first; the errors write is the last call.
+    expect(fetchMock.mock.calls.at(-1)?.[0] as string).toBe('https://proj.supabase.co/rest/v1/errors');
   });
 
   it('returns 200 stored:false when not configured (telemetry never errors the client)', async () => {

@@ -45,6 +45,11 @@ function devApiPlugin(): Plugin {
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify(payload));
           },
+          // Forwards to the real Node response so rate-limited endpoints can set
+          // Retry-After during local dev the same way they do on Vercel.
+          setHeader(name: string, value: string) {
+            res.setHeader(name, value);
+          },
         };
 
         const mod = await loadRoute();

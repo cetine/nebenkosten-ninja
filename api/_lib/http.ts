@@ -8,6 +8,7 @@ export type ApiRequest = {
 export type ApiResponse = {
   status: (code: number) => ApiResponse;
   json: (body: unknown) => void;
+  setHeader: (name: string, value: string) => void;
 };
 
 const CANONICAL_ORIGIN = 'https://nebenkosten-ninja.de';

@@ -8,6 +8,16 @@ export class InvalidPromoError extends Error {
   }
 }
 
+/** Raised when the server rate-limited the request (HTTP 429), so callers can
+ *  show a specific "try again tomorrow / enter manually" message instead of a
+ *  generic failure. */
+export class RateLimitedError extends Error {
+  constructor() {
+    super('rate_limited');
+    this.name = 'RateLimitedError';
+  }
+}
+
 export async function startCheckout(reportKey: string, promoCode?: string): Promise<string> {
   const res = await fetch('/api/checkout', {
     method: 'POST',
@@ -287,6 +297,7 @@ export async function runOcrExtract(statementText: string): Promise<AiExtractRes
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ statementText }),
   });
+  if (res.status === 429) throw new RateLimitedError();
   if (!res.ok) throw new Error(`ocr_extract_failed_${res.status}`);
   return res.json() as Promise<AiExtractResult>;
 }
