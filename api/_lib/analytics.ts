@@ -15,6 +15,7 @@
 export const ALLOWED_EVENTS: ReadonlySet<string> = new Set<string>([
   'check_started',
   'pdf_uploaded',
+  'image_uploaded',
   'spreadsheet_uploaded',
   'ocr_used',
   'ocr_failed',

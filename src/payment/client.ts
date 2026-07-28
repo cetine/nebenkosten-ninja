@@ -1,3 +1,5 @@
+import type { PageImage } from '../pdf/renderPages';
+
 const UNLOCK_KEY = 'nn_unlocked';
 
 /** Raised when the server rejected the entered promo code (HTTP 400 invalid_promo). */
@@ -15,6 +17,17 @@ export class RateLimitedError extends Error {
   constructor() {
     super('rate_limited');
     this.name = 'RateLimitedError';
+  }
+}
+
+/** Raised when the server rejected the request because the combined image payload exceeded
+ *  its byte budget (HTTP 413) — should be rare, since the client already compresses page
+ *  images to fit the same budget before sending, but a distinct error lets the caller show a
+ *  specific message rather than a generic failure. */
+export class ImagesTooLargeError extends Error {
+  constructor() {
+    super('images_too_large');
+    this.name = 'ImagesTooLargeError';
   }
 }
 
@@ -304,4 +317,27 @@ export async function runOcrExtract(statementText: string): Promise<AiExtractRes
 
 export function runAiReport(request: AiReportRequest): Promise<AiReportResult> {
   return postAi<AiReportResult>('/api/ai-report', { ...request });
+}
+
+/**
+ * Free AI extraction for a photographed statement (no paid session): sends the rendered JPEG
+ * page(s) — from imageFileToPageImage for a single photo, or renderPdfPagesToImages for a
+ * multi-page scan — to the vision endpoint. The caller MUST show a consent notice before
+ * calling this, same as runOcrExtract's text path.
+ */
+export async function runVisionExtract(images: PageImage[]): Promise<AiExtractResult> {
+  const res = await fetch('/api/vision-extract', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      images: images.map(image => ({
+        mediaType: 'image/jpeg',
+        base64: image.dataUrl.slice(image.dataUrl.indexOf(',') + 1),
+      })),
+    }),
+  });
+  if (res.status === 429) throw new RateLimitedError();
+  if (res.status === 413) throw new ImagesTooLargeError();
+  if (!res.ok) throw new Error(`vision_extract_failed_${res.status}`);
+  return res.json() as Promise<AiExtractResult>;
 }

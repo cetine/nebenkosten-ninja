@@ -4,7 +4,8 @@
   "functions": {
     "api/ai-report.ts": { "maxDuration": 60 },
     "api/ai-extract.ts": { "maxDuration": 60 },
-    "api/ocr-extract.ts": { "maxDuration": 60 }
+    "api/ocr-extract.ts": { "maxDuration": 60 },
+    "api/vision-extract.ts": { "maxDuration": 60 }
   },
   "rewrites": [
     { "source": "/(.*)", "destination": "/" }

@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import { de } from '../i18n/de';
 import type { ExtractedStatement } from '../pdf/parseStatementText';
-import { checkAiAvailable, runOcrExtract } from '../payment/client';
+import type { PageImage } from '../pdf/renderPages';
+import { checkAiAvailable, runOcrExtract, runVisionExtract, RateLimitedError, ImagesTooLargeError } from '../payment/client';
 import { track, trackError } from '../analytics/track';
 import { looksLikeStatement } from '../../api/_lib/looksLikeStatement';
 import { isSpreadsheetFile, parseSpreadsheetFile } from '../spreadsheet/parseSpreadsheet';
-import { ACCEPT_ATTRIBUTE, classifyFile } from '../upload/acceptedFiles';
+import { ACCEPT_ATTRIBUTE, classifyFile, isProbablyHeic } from '../upload/acceptedFiles';
 import { FileUp, Loader2, ScanText } from 'lucide-react';
 
 type Props = {
@@ -21,7 +22,11 @@ type UploadState =
   // OCR read text but the parser found no positions: offer the AI fallback.
   | { kind: 'ocrAiOffer'; rawText: string }
   | { kind: 'ocrAiRunning' }
-  | { kind: 'success'; count: number }
+  // Photographed statement: decoded into a page image, awaiting consent to send it to the
+  // vision endpoint (same consent-gate pattern as ocrAiOffer, just for a photo instead of text).
+  | { kind: 'visionOffer'; images: PageImage[] }
+  | { kind: 'visionRunning' }
+  | { kind: 'success'; count: number; note?: string }
   | { kind: 'error'; message: string };
 
 export function PdfUpload({ onExtracted }: Props) {
@@ -50,13 +55,32 @@ export function PdfUpload({ onExtracted }: Props) {
     if (!file) return;
     if (isSpreadsheetFile(file)) { void handleSpreadsheet(file); return; }
     // Anything that isn't a PDF, a spreadsheet, or a recognised image gets a
-    // visible rejection instead of the previous silent no-op. Image
-    // handling itself (the realistic "photo of the bill" case) lands in a
-    // later step; classifyFile already recognises it so the file picker and
-    // drop zone stop blocking it at the gate.
+    // visible rejection instead of the previous silent no-op. classifyFile
+    // already recognises a photographed statement as 'image' so the file
+    // picker and drop zone stop blocking it at the gate.
     const kind = classifyFile(file);
     if (kind === 'unsupported') {
       setState({ kind: 'error', message: de.pdf.unsupportedFile });
+      return;
+    }
+    if (kind === 'image') {
+      track('image_uploaded');
+      setState({ kind: 'processing' });
+      try {
+        const { imageFileToPageImage } = await import('../pdf/renderPages');
+        const image = await imageFileToPageImage(file);
+        setState({ kind: 'visionOffer', images: [image] });
+      } catch (error: unknown) {
+        // HEIC/HEIF decodes in neither Chrome nor Firefox (no browser codec) — that specific,
+        // actionable message beats the generic one. Any other decode failure (corrupt file,
+        // unsupported format the OS itself can't open) falls back to the generic image error.
+        if (error instanceof Error && error.message === 'IMAGE_DECODE_FAILED' && isProbablyHeic(file)) {
+          setState({ kind: 'error', message: de.pdf.heicNotSupported });
+        } else {
+          trackError('image_decode_error', error instanceof Error ? error.message : String(error), 'PdfUpload.handleFile');
+          setState({ kind: 'error', message: de.pdf.imageError });
+        }
+      }
       return;
     }
     track('pdf_uploaded');
@@ -160,7 +184,32 @@ export function PdfUpload({ onExtracted }: Props) {
     }
   };
 
-  const busy = state.kind === 'processing' || state.kind === 'ocr' || state.kind === 'ocrAiRunning';
+  const runVision = async (images: PageImage[]) => {
+    setState({ kind: 'visionRunning' });
+    try {
+      const statement = await runVisionExtract(images);
+      if (statement.positions.length === 0) {
+        setState({ kind: 'error', message: de.pdf.visionNoPositions });
+        return;
+      }
+      onExtracted(statement);
+      setState({ kind: 'success', count: statement.positions.length, note: de.pdf.fromPhotoNotice });
+    } catch (error: unknown) {
+      if (error instanceof RateLimitedError) {
+        setState({ kind: 'error', message: de.pdf.rateLimited });
+        return;
+      }
+      if (error instanceof ImagesTooLargeError) {
+        setState({ kind: 'error', message: de.pdf.imagesTooLarge });
+        return;
+      }
+      console.error('Vision extract failed', error);
+      trackError('vision_exception', error instanceof Error ? error.message : String(error), 'PdfUpload.runVision');
+      setState({ kind: 'error', message: de.pdf.visionFailed });
+    }
+  };
+
+  const busy = state.kind === 'processing' || state.kind === 'ocr' || state.kind === 'ocrAiRunning' || state.kind === 'visionRunning';
 
   return (
     <div className="mb-5">
@@ -214,7 +263,7 @@ export function PdfUpload({ onExtracted }: Props) {
       {state.kind === 'success' && (
         <p className="mt-3 flex items-start gap-2.5 rounded-input bg-surface border border-line p-3.5 text-sm text-ink font-body animate-[fadeSlideIn_0.2s_ease-out]">
           <span aria-hidden="true" className="mt-1.5 w-2 h-2 rounded-[2px] bg-ok flex-shrink-0" />
-          {de.form.pdfUploadSuccess.replace('{count}', String(state.count))}
+          {de.form.pdfUploadSuccess.replace('{count}', String(state.count))}{state.note ? ` ${state.note}` : ''}
         </p>
       )}
       {state.kind === 'scanned' && (
@@ -261,6 +310,29 @@ export function PdfUpload({ onExtracted }: Props) {
         <p className="mt-3 flex items-center gap-2.5 rounded-input bg-surface border border-line p-3.5 text-sm text-ink font-body">
           <Loader2 size={15} className="text-green animate-spin flex-shrink-0" aria-hidden="true" />
           {de.pdf.ocrAiRunning}
+        </p>
+      )}
+      {state.kind === 'visionOffer' && (
+        <div className="mt-3 rounded-input bg-surface border border-line p-3.5 animate-[fadeSlideIn_0.2s_ease-out]">
+          <p className="flex items-start gap-2.5 text-sm text-ink font-body">
+            <span aria-hidden="true" className="mt-1.5 w-2 h-2 rounded-[2px] bg-warn flex-shrink-0" />
+            {de.pdf.visionOffer}
+          </p>
+          <button
+            type="button"
+            onClick={() => void runVision(state.images)}
+            className="mt-3 inline-flex items-center gap-2 rounded-btn bg-green px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-deep active:translate-y-px transition-[background-color] duration-150 ease-out cursor-pointer"
+          >
+            <ScanText size={15} aria-hidden="true" />
+            {de.pdf.visionButton}
+          </button>
+          <p className="mt-2 text-xs text-ink-faint font-body">{de.pdf.visionConsent}</p>
+        </div>
+      )}
+      {state.kind === 'visionRunning' && (
+        <p className="mt-3 flex items-center gap-2.5 rounded-input bg-surface border border-line p-3.5 text-sm text-ink font-body">
+          <Loader2 size={15} className="text-green animate-spin flex-shrink-0" aria-hidden="true" />
+          {de.pdf.visionRunning}
         </p>
       )}
       {state.kind === 'error' && (

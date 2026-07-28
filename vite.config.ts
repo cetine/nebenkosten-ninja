@@ -22,6 +22,7 @@ function devApiPlugin(): Plugin {
           '/api/ai-extract': () => import('./api/ai-extract'),
           '/api/ai-report': () => import('./api/ai-report'),
           '/api/ocr-extract': () => import('./api/ocr-extract'),
+          '/api/vision-extract': () => import('./api/vision-extract'),
           '/api/track': () => import('./api/track'),
         };
         const loadRoute = url ? routes[url] : undefined;

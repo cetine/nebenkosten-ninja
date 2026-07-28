@@ -12,6 +12,7 @@
 export type AnalyticsEvent =
   | 'check_started'
   | 'pdf_uploaded'
+  | 'image_uploaded'
   | 'spreadsheet_uploaded'
   | 'ocr_used'
   | 'ocr_failed'

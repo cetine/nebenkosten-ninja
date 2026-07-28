@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   isUnlocked, rememberUnlock, getUnlockedSessionId, getSessionIdFor, forgetUnlock, confirmUnlock,
-  reconcileUnlock, migrateLegacyUnlock,
+  reconcileUnlock, migrateLegacyUnlock, runVisionExtract, RateLimitedError, ImagesTooLargeError,
 } from '../client';
+import type { PageImage } from '../../pdf/renderPages';
 
 function makeLocalStorage() {
   const store = new Map<string, string>();
@@ -223,6 +224,53 @@ describe('per-document unlock store', () => {
       expect(status).toBe('denied');
       expect(isUnlocked('legacyKey')).toBe(false);
       expect(isUnlocked('newKey')).toBe(false);
+    });
+  });
+
+  describe('runVisionExtract (free photo fallback, no paid session)', () => {
+    const page = (dataUrl: string): PageImage => ({ dataUrl, bytes: 4 });
+
+    it('strips the data-URL prefix and sends the raw base64 with mediaType image/jpeg', async () => {
+      const fetchMock = vi.fn(async (_url: string, _init: { body: string }) => ({
+        ok: true,
+        json: async () => ({ positions: [{ category: 'Grundsteuer', amount: 420 }] }),
+      }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      const result = await runVisionExtract([page('data:image/jpeg;base64,AAAA')]);
+      expect(result.positions).toEqual([{ category: 'Grundsteuer', amount: 420 }]);
+
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toBe('/api/vision-extract');
+      expect(JSON.parse(init.body)).toEqual({ images: [{ mediaType: 'image/jpeg', base64: 'AAAA' }] });
+    });
+
+    it('sends multiple page images in order', async () => {
+      const fetchMock = vi.fn(async (_url: string, _init: { body: string }) => ({ ok: true, json: async () => ({ positions: [] }) }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      await runVisionExtract([page('data:image/jpeg;base64,AAAA'), page('data:image/jpeg;base64,BBBB')]);
+
+      const [, init] = fetchMock.mock.calls[0];
+      expect(JSON.parse(init.body).images).toEqual([
+        { mediaType: 'image/jpeg', base64: 'AAAA' },
+        { mediaType: 'image/jpeg', base64: 'BBBB' },
+      ]);
+    });
+
+    it('throws RateLimitedError on 429', async () => {
+      vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 429 })));
+      await expect(runVisionExtract([page('data:image/jpeg;base64,AAAA')])).rejects.toBeInstanceOf(RateLimitedError);
+    });
+
+    it('throws ImagesTooLargeError on 413', async () => {
+      vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 413 })));
+      await expect(runVisionExtract([page('data:image/jpeg;base64,AAAA')])).rejects.toBeInstanceOf(ImagesTooLargeError);
+    });
+
+    it('throws a generic error on any other failure status', async () => {
+      vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503 })));
+      await expect(runVisionExtract([page('data:image/jpeg;base64,AAAA')])).rejects.toThrow('vision_extract_failed_503');
     });
   });
 });

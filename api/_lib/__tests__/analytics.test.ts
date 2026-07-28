@@ -208,9 +208,9 @@ describe('track handler', () => {
 describe('ALLOWED_EVENTS', () => {
   it('contains exactly the funnel events', () => {
     expect([...ALLOWED_EVENTS].sort()).toEqual([
-      'ai_fallback_used', 'check_started', 'ics_downloaded', 'ocr_failed', 'ocr_used',
-      'paywall_shown', 'pdf_uploaded', 'promo_used', 'purchase_completed', 'results_shown',
-      'spreadsheet_uploaded',
+      'ai_fallback_used', 'check_started', 'ics_downloaded', 'image_uploaded', 'ocr_failed',
+      'ocr_used', 'paywall_shown', 'pdf_uploaded', 'promo_used', 'purchase_completed',
+      'results_shown', 'spreadsheet_uploaded',
     ]);
   });
 });
