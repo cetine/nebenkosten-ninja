@@ -1,6 +1,8 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { ApiRequest, ApiResponse } from './api/_lib/http'
 
@@ -52,6 +54,32 @@ function devApiPlugin(): Plugin {
   };
 }
 
+/**
+ * Maps extensionless paths to the matching generated HTML file under public/,
+ * e.g. /impressum -> public/impressum.html. In production this is Vercel's job
+ * (cleanUrls: true + filesystem priority, see vercel.json); the Vite dev server
+ * has no equivalent, so these paths would otherwise 404 under `npm run dev`.
+ * Dev-only (apply: 'serve') — vite build is untouched.
+ */
+function devCleanUrlPlugin(): Plugin {
+  return {
+    name: 'dev-clean-urls',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req: IncomingMessage, res: ServerResponse, next) => {
+        const url = req.url?.split('?')[0];
+        if (!url || url === '/' || url.endsWith('/') || url.includes('.')) return next();
+
+        const file = join(process.cwd(), 'public', `${url}.html`);
+        if (!existsSync(file)) return next();
+
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end(readFileSync(file));
+      });
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   // Make .env values visible to the dev API middleware, which reads
   // process.env like the real Vercel functions do.
@@ -67,6 +95,7 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       devApiPlugin(),
+      devCleanUrlPlugin(),
     ],
   };
 })

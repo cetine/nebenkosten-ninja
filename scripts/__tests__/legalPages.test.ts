@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LEGAL_DOCUMENTS } from '../../src/legal/documents';
@@ -27,6 +27,31 @@ describe('generierte Rechtsseiten', () => {
     const sitemap = readFileSync(join(ROOT, 'public', 'sitemap.xml'), 'utf8');
     for (const doc of LEGAL_DOCUMENTS) {
       expect(sitemap).toContain(`<loc>https://nebenkosten-ninja.de/${doc.slug}</loc>`);
+    }
+  });
+});
+
+describe('Footer-Pflichtlinks', () => {
+  const ratgeberDir = join(ROOT, 'public', 'ratgeber');
+  const pages = readdirSync(ratgeberDir).filter((f) => f.endsWith('.html'));
+
+  it('findet die generierten Ratgeber-Seiten', () => {
+    expect(pages.length).toBeGreaterThanOrEqual(21);
+  });
+
+  it('verlinkt auf jeder Ratgeber-Seite Impressum, Datenschutz, AGB und Widerruf', () => {
+    for (const page of pages) {
+      const html = readFileSync(join(ratgeberDir, page), 'utf8');
+      for (const doc of LEGAL_DOCUMENTS) {
+        expect(html, `${page} verlinkt /${doc.slug} nicht`).toContain(`href="/${doc.slug}"`);
+      }
+    }
+  });
+
+  it('verlinkt die Rechtsseiten auch untereinander', () => {
+    for (const doc of LEGAL_DOCUMENTS) {
+      const html = readFileSync(join(ROOT, 'public', `${doc.slug}.html`), 'utf8');
+      expect(html).toContain('href="/impressum"');
     }
   });
 });

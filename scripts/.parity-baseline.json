@@ -1,26 +1,26 @@
 {
-  "capturedAt": "2026-07-22T18:24:31.568Z",
+  "capturedAt": "2026-07-28T06:54:54.476Z",
   "pageCount": 21,
   "pages": {
     "allgemeinstrom": {
       "kind": "generated",
       "title": "Allgemeinstrom & Beleuchtung: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja",
       "metaDescription": "Allgemeinstrom & Beleuchtung in der Nebenkostenabrechnung: Bundesschnitt 0,06 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 11) und wie Sie die Position kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/allgemeinstrom",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/allgemeinstrom",
       "social": {
         "og:title": "Allgemeinstrom & Beleuchtung: umlagefähig? Vergleichswert 2024",
         "og:description": "Allgemeinstrom & Beleuchtung in der Nebenkostenabrechnung: Bundesschnitt 0,06 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 11) und wie Sie die Position kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/allgemeinstrom",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/allgemeinstrom",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Allgemeinstrom & Beleuchtung: umlagefähig? Vergleichswert 2024",
         "twitter:description": "Allgemeinstrom & Beleuchtung in der Nebenkostenabrechnung: Bundesschnitt 0,06 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 11) und wie Sie die Position kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Allgemeinstrom & Beleuchtung: Was Ihr Vermieter umlegen darf – und was nicht",
       "outline": [
@@ -35,10 +35,15 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=allgemeinstrom",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=allgemeinstrom",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -77,19 +82,19 @@
           "headline": "Allgemeinstrom & Beleuchtung: Was Ihr Vermieter umlegen darf – und was nicht",
           "description": "Allgemeinstrom & Beleuchtung in der Nebenkostenabrechnung: Bundesschnitt 0,06 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 11) und wie Sie die Position kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/allgemeinstrom",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/allgemeinstrom",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-22",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -100,13 +105,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -122,21 +127,21 @@
       "kind": "generated",
       "title": "Aufzugskosten: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja",
       "metaDescription": "Aufzugskosten in der Nebenkostenabrechnung: Bundesschnitt 0,20 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 7) und wie Sie die Position kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/aufzugskosten",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/aufzugskosten",
       "social": {
         "og:title": "Aufzugskosten: umlagefähig? Vergleichswert 2024",
         "og:description": "Aufzugskosten in der Nebenkostenabrechnung: Bundesschnitt 0,20 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 7) und wie Sie die Position kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/aufzugskosten",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/aufzugskosten",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Aufzugskosten: umlagefähig? Vergleichswert 2024",
         "twitter:description": "Aufzugskosten in der Nebenkostenabrechnung: Bundesschnitt 0,20 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 7) und wie Sie die Position kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Aufzugskosten: Was Ihr Vermieter umlegen darf – und was nicht",
       "outline": [
@@ -151,10 +156,15 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=aufzugskosten",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=aufzugskosten",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -193,19 +203,19 @@
           "headline": "Aufzugskosten: Was Ihr Vermieter umlegen darf – und was nicht",
           "description": "Aufzugskosten in der Nebenkostenabrechnung: Bundesschnitt 0,20 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 7) und wie Sie die Position kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/aufzugskosten",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/aufzugskosten",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-22",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -216,13 +226,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -238,21 +248,21 @@
       "kind": "generated",
       "title": "Gartenpflege: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja",
       "metaDescription": "Gartenpflege in der Nebenkostenabrechnung: Bundesschnitt 0,15 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 10) und wie Sie die Position kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/gartenpflege",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/gartenpflege",
       "social": {
         "og:title": "Gartenpflege: umlagefähig? Vergleichswert 2024",
         "og:description": "Gartenpflege in der Nebenkostenabrechnung: Bundesschnitt 0,15 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 10) und wie Sie die Position kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/gartenpflege",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/gartenpflege",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Gartenpflege: umlagefähig? Vergleichswert 2024",
         "twitter:description": "Gartenpflege in der Nebenkostenabrechnung: Bundesschnitt 0,15 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 10) und wie Sie die Position kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Gartenpflege: Was Ihr Vermieter umlegen darf – und was nicht",
       "outline": [
@@ -267,10 +277,15 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=gartenpflege",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=gartenpflege",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -309,19 +324,19 @@
           "headline": "Gartenpflege: Was Ihr Vermieter umlegen darf – und was nicht",
           "description": "Gartenpflege in der Nebenkostenabrechnung: Bundesschnitt 0,15 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 10) und wie Sie die Position kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/gartenpflege",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/gartenpflege",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-22",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -332,13 +347,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -354,21 +369,21 @@
       "kind": "generated",
       "title": "Gebäudereinigung: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja",
       "metaDescription": "Gebäudereinigung in der Nebenkostenabrechnung: Bundesschnitt 0,21 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 9) und wie Sie die Position kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/gebaeudereinigung",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/gebaeudereinigung",
       "social": {
         "og:title": "Gebäudereinigung: umlagefähig? Vergleichswert 2024",
         "og:description": "Gebäudereinigung in der Nebenkostenabrechnung: Bundesschnitt 0,21 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 9) und wie Sie die Position kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/gebaeudereinigung",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/gebaeudereinigung",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Gebäudereinigung: umlagefähig? Vergleichswert 2024",
         "twitter:description": "Gebäudereinigung in der Nebenkostenabrechnung: Bundesschnitt 0,21 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 9) und wie Sie die Position kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Gebäudereinigung: Was Ihr Vermieter umlegen darf – und was nicht",
       "outline": [
@@ -383,10 +398,15 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=gebaeudereinigung",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=gebaeudereinigung",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -425,19 +445,19 @@
           "headline": "Gebäudereinigung: Was Ihr Vermieter umlegen darf – und was nicht",
           "description": "Gebäudereinigung in der Nebenkostenabrechnung: Bundesschnitt 0,21 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 9) und wie Sie die Position kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/gebaeudereinigung",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/gebaeudereinigung",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-22",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -448,13 +468,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -470,21 +490,21 @@
       "kind": "generated",
       "title": "Grundsteuer: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja",
       "metaDescription": "Grundsteuer in der Nebenkostenabrechnung: Bundesschnitt 0,18 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 1) und wie Sie die Position kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/grundsteuer",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/grundsteuer",
       "social": {
         "og:title": "Grundsteuer: umlagefähig? Vergleichswert 2024",
         "og:description": "Grundsteuer in der Nebenkostenabrechnung: Bundesschnitt 0,18 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 1) und wie Sie die Position kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/grundsteuer",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/grundsteuer",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Grundsteuer: umlagefähig? Vergleichswert 2024",
         "twitter:description": "Grundsteuer in der Nebenkostenabrechnung: Bundesschnitt 0,18 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 1) und wie Sie die Position kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Grundsteuer: Was Ihr Vermieter umlegen darf – und was nicht",
       "outline": [
@@ -499,10 +519,15 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=grundsteuer",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=grundsteuer",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -541,19 +566,19 @@
           "headline": "Grundsteuer: Was Ihr Vermieter umlegen darf – und was nicht",
           "description": "Grundsteuer in der Nebenkostenabrechnung: Bundesschnitt 0,18 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 1) und wie Sie die Position kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/grundsteuer",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/grundsteuer",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-22",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -564,13 +589,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -586,21 +611,21 @@
       "kind": "generated",
       "title": "Hausmeisterkosten: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja",
       "metaDescription": "Hausmeisterkosten in der Nebenkostenabrechnung: Bundesschnitt 0,32 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 14) und wie Sie die Position kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/hausmeisterkosten",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/hausmeisterkosten",
       "social": {
         "og:title": "Hausmeisterkosten: umlagefähig? Vergleichswert 2024",
         "og:description": "Hausmeisterkosten in der Nebenkostenabrechnung: Bundesschnitt 0,32 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 14) und wie Sie die Position kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/hausmeisterkosten",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/hausmeisterkosten",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Hausmeisterkosten: umlagefähig? Vergleichswert 2024",
         "twitter:description": "Hausmeisterkosten in der Nebenkostenabrechnung: Bundesschnitt 0,32 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 14) und wie Sie die Position kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Hausmeisterkosten: Was Ihr Vermieter umlegen darf – und was nicht",
       "outline": [
@@ -615,10 +640,15 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=hausmeisterkosten",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=hausmeisterkosten",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -657,19 +687,19 @@
           "headline": "Hausmeisterkosten: Was Ihr Vermieter umlegen darf – und was nicht",
           "description": "Hausmeisterkosten in der Nebenkostenabrechnung: Bundesschnitt 0,32 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 14) und wie Sie die Position kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/hausmeisterkosten",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/hausmeisterkosten",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-22",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -680,13 +710,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -702,21 +732,21 @@
       "kind": "generated",
       "title": "Heizkosten: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja",
       "metaDescription": "Heizkosten in der Nebenkostenabrechnung: Bundesschnitt 1,05 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 4a) und wie Sie die Position kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/heizkosten",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/heizkosten",
       "social": {
         "og:title": "Heizkosten: umlagefähig? Vergleichswert 2024",
         "og:description": "Heizkosten in der Nebenkostenabrechnung: Bundesschnitt 1,05 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 4a) und wie Sie die Position kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/heizkosten",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/heizkosten",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Heizkosten: umlagefähig? Vergleichswert 2024",
         "twitter:description": "Heizkosten in der Nebenkostenabrechnung: Bundesschnitt 1,05 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 4a) und wie Sie die Position kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Heizkosten: Was Ihr Vermieter umlegen darf – und was nicht",
       "outline": [
@@ -731,10 +761,15 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=heizkosten",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=heizkosten",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -773,19 +808,19 @@
           "headline": "Heizkosten: Was Ihr Vermieter umlegen darf – und was nicht",
           "description": "Heizkosten in der Nebenkostenabrechnung: Bundesschnitt 1,05 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 4a) und wie Sie die Position kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/heizkosten",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/heizkosten",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-22",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -796,13 +831,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -818,21 +853,21 @@
       "kind": "hub",
       "title": "Nebenkosten-Ratgeber: Anleitungen & Vergleichswerte 2024 | Nebenkosten-Ninja",
       "metaDescription": "Alle Ratgeber zur Nebenkostenabrechnung: Schritt-für-Schritt-Prüfung, Fristen nach §556 BGB, nicht umlagefähige Kosten und Vergleichswerte für 15 Kostenarten (Betriebskostenspiegel 2024).",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/",
       "social": {
         "og:title": "Nebenkosten-Ratgeber: Anleitungen & Vergleichswerte 2024",
         "og:description": "Alle Ratgeber zur Nebenkostenabrechnung: Schritt-für-Schritt-Prüfung, Fristen nach §556 BGB, nicht umlagefähige Kosten und Vergleichswerte für 15 Kostenarten (Betriebskostenspiegel 2024).",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Nebenkosten-Ratgeber: Anleitungen & Vergleichswerte 2024",
         "twitter:description": "Alle Ratgeber zur Nebenkostenabrechnung: Schritt-für-Schritt-Prüfung, Fristen nach §556 BGB, nicht umlagefähige Kosten und Vergleichswerte für 15 Kostenarten (Betriebskostenspiegel 2024).",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Nebenkosten-Ratgeber",
       "outline": [
@@ -843,6 +878,9 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=ratgeber-index",
+        "/agb",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/allgemeinstrom",
         "/ratgeber/aufzugskosten",
         "/ratgeber/gartenpflege",
@@ -862,7 +900,8 @@
         "/ratgeber/versicherungskosten",
         "/ratgeber/warmwasserkosten",
         "/ratgeber/wasserkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -870,113 +909,113 @@
           "@type": "CollectionPage",
           "name": "Nebenkosten-Ratgeber: Anleitungen & Vergleichswerte 2024",
           "description": "Alle Ratgeber zur Nebenkostenabrechnung: Schritt-für-Schritt-Prüfung, Fristen nach §556 BGB, nicht umlagefähige Kosten und Vergleichswerte für 15 Kostenarten (Betriebskostenspiegel 2024).",
-          "url": "https://nebenkosten-ninja.vercel.app/ratgeber/",
+          "url": "https://nebenkosten-ninja.de/ratgeber/",
           "inLanguage": "de-DE",
           "isPartOf": {
             "@type": "WebSite",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "hasPart": [
             {
               "@type": "Article",
               "headline": "Nebenkostenabrechnung prüfen: die Anleitung",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/nebenkostenabrechnung-pruefen"
+              "url": "https://nebenkosten-ninja.de/ratgeber/nebenkostenabrechnung-pruefen"
             },
             {
               "@type": "Article",
               "headline": "Fristen der Nebenkostenabrechnung (§556 BGB)",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/nebenkostenabrechnung-frist"
+              "url": "https://nebenkosten-ninja.de/ratgeber/nebenkostenabrechnung-frist"
             },
             {
               "@type": "Article",
               "headline": "Diese Kosten darf Ihr Vermieter nicht umlegen",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/nicht-umlagefaehige-nebenkosten"
+              "url": "https://nebenkosten-ninja.de/ratgeber/nicht-umlagefaehige-nebenkosten"
             },
             {
               "@type": "Article",
               "headline": "Nebenkosten pro m²: alle Vergleichswerte 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/nebenkosten-pro-qm"
+              "url": "https://nebenkosten-ninja.de/ratgeber/nebenkosten-pro-qm"
             },
             {
               "@type": "Article",
               "headline": "Widerspruch gegen die Nebenkostenabrechnung",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/widerspruch-nebenkostenabrechnung"
+              "url": "https://nebenkosten-ninja.de/ratgeber/widerspruch-nebenkostenabrechnung"
             },
             {
               "@type": "Article",
               "headline": "Heizkosten: umlagefähig? Vergleichswert 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/heizkosten"
+              "url": "https://nebenkosten-ninja.de/ratgeber/heizkosten"
             },
             {
               "@type": "Article",
               "headline": "Warmwasserkosten: umlagefähig? Vergleichswert 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/warmwasserkosten"
+              "url": "https://nebenkosten-ninja.de/ratgeber/warmwasserkosten"
             },
             {
               "@type": "Article",
               "headline": "Wasser- und Abwasserkosten: umlagefähig? Vergleichswert 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/wasserkosten"
+              "url": "https://nebenkosten-ninja.de/ratgeber/wasserkosten"
             },
             {
               "@type": "Article",
               "headline": "Grundsteuer: umlagefähig? Vergleichswert 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/grundsteuer"
+              "url": "https://nebenkosten-ninja.de/ratgeber/grundsteuer"
             },
             {
               "@type": "Article",
               "headline": "Müllgebühren: umlagefähig? Vergleichswert 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/muellgebuehren"
+              "url": "https://nebenkosten-ninja.de/ratgeber/muellgebuehren"
             },
             {
               "@type": "Article",
               "headline": "Gebäudereinigung: umlagefähig? Vergleichswert 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/gebaeudereinigung"
+              "url": "https://nebenkosten-ninja.de/ratgeber/gebaeudereinigung"
             },
             {
               "@type": "Article",
               "headline": "Gartenpflege: umlagefähig? Vergleichswert 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/gartenpflege"
+              "url": "https://nebenkosten-ninja.de/ratgeber/gartenpflege"
             },
             {
               "@type": "Article",
               "headline": "Aufzugskosten: umlagefähig? Vergleichswert 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/aufzugskosten"
+              "url": "https://nebenkosten-ninja.de/ratgeber/aufzugskosten"
             },
             {
               "@type": "Article",
               "headline": "Straßenreinigung & Winterdienst: umlagefähig? Vergleichswert 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/strassenreinigung"
+              "url": "https://nebenkosten-ninja.de/ratgeber/strassenreinigung"
             },
             {
               "@type": "Article",
               "headline": "Allgemeinstrom & Beleuchtung: umlagefähig? Vergleichswert 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/allgemeinstrom"
+              "url": "https://nebenkosten-ninja.de/ratgeber/allgemeinstrom"
             },
             {
               "@type": "Article",
               "headline": "Schornsteinfegerkosten: umlagefähig? Vergleichswert 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/schornsteinfegerkosten"
+              "url": "https://nebenkosten-ninja.de/ratgeber/schornsteinfegerkosten"
             },
             {
               "@type": "Article",
               "headline": "Versicherungskosten: umlagefähig? Vergleichswert 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/versicherungskosten"
+              "url": "https://nebenkosten-ninja.de/ratgeber/versicherungskosten"
             },
             {
               "@type": "Article",
               "headline": "Hausmeisterkosten: umlagefähig? Vergleichswert 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/hausmeisterkosten"
+              "url": "https://nebenkosten-ninja.de/ratgeber/hausmeisterkosten"
             },
             {
               "@type": "Article",
               "headline": "Kabel-TV-Gebühren: umlagefähig? Vergleichswert 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/kabelgebuehren"
+              "url": "https://nebenkosten-ninja.de/ratgeber/kabelgebuehren"
             },
             {
               "@type": "Article",
               "headline": "Sonstige Betriebskosten: umlagefähig? Vergleichswert 2024",
-              "url": "https://nebenkosten-ninja.vercel.app/ratgeber/sonstige-betriebskosten"
+              "url": "https://nebenkosten-ninja.de/ratgeber/sonstige-betriebskosten"
             }
           ]
         },
@@ -988,7 +1027,7 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
@@ -998,27 +1037,27 @@
           ]
         }
       ],
-      "textNormalized": "Nebenkosten-Ratgeber Anleitungen zur Prüfung Ihrer Nebenkostenabrechnung und Vergleichswerte für alle Kostenarten - auf Basis des Betriebskostenspiegels des Deutschen Mieterbunds (Abrechnungsjahr 2024), der BetrKV und des BGB. Grundlagen Nebenkostenabrechnung prüfen: die Anleitung Fristen der Nebenkostenabrechnung (§556 BGB) Diese Kosten darf Ihr Vermieter nicht umlegen Nebenkosten pro m²: alle Vergleichswerte 2024 Widerspruch gegen die Nebenkostenabrechnung Kostenarten: Vergleichswerte & Umlagefähigkeit Heizkosten - Ø 1,05 €/m²/Monat Warmwasserkosten - Ø 0,27 €/m²/Monat Wasser- und Abwasserkosten - Ø 0,29 €/m²/Monat Grundsteuer - Ø 0,18 €/m²/Monat Müllgebühren - Ø 0,16 €/m²/Monat Gebäudereinigung - Ø 0,21 €/m²/Monat Gartenpflege - Ø 0,15 €/m²/Monat Aufzugskosten - Ø 0,20 €/m²/Monat Straßenreinigung & Winterdienst - Ø 0,04 €/m²/Monat Allgemeinstrom & Beleuchtung - Ø 0,06 €/m²/Monat Schornsteinfegerkosten - Ø 0,04 €/m²/Monat Versicherungskosten - Ø 0,31 €/m²/Monat Hausmeisterkosten - Ø 0,32 €/m²/Monat Kabel-TV-Gebühren - Ø 0,07 €/m²/Monat Sonstige Betriebskosten - Ø 0,07 €/m²/Monat Abrechnung direkt prüfen statt lesen? Der kostenlose Check vergleicht alle Positionen Ihrer Abrechnung in 60 Sekunden mit dem Betriebskostenspiegel - inklusive Fristen-Check nach §556 BGB. Abrechnung kostenlos prüfen Kostenlos · ohne Registrierung · Ihre Abrechnung verlässt Ihren Browser nicht"
+      "textNormalized": "Nebenkosten-Ratgeber Anleitungen zur Prüfung Ihrer Nebenkostenabrechnung und Vergleichswerte für alle Kostenarten - auf Basis des Betriebskostenspiegels des Deutschen Mieterbunds (Abrechnungsjahr 2024), der BetrKV und des BGB. Grundlagen Nebenkostenabrechnung prüfen: die Anleitung Fristen der Nebenkostenabrechnung (§556 BGB) Diese Kosten darf Ihr Vermieter nicht umlegen Nebenkosten pro m²: alle Vergleichswerte 2024 Widerspruch gegen die Nebenkostenabrechnung Kostenarten: Vergleichswerte & Umlagefähigkeit Kostenart Ø €/m²/Monat Heizkosten 1,05 Warmwasserkosten 0,27 Wasser- und Abwasserkosten 0,29 Grundsteuer 0,18 Müllgebühren 0,16 Gebäudereinigung 0,21 Gartenpflege 0,15 Aufzugskosten 0,20 Straßenreinigung & Winterdienst 0,04 Allgemeinstrom & Beleuchtung 0,06 Schornsteinfegerkosten 0,04 Versicherungskosten 0,31 Hausmeisterkosten 0,32 Kabel-TV-Gebühren 0,07 Sonstige Betriebskosten 0,07 Abrechnung direkt prüfen statt lesen? Der kostenlose Check vergleicht alle Positionen Ihrer Abrechnung in 60 Sekunden mit dem Betriebskostenspiegel - inklusive Fristen-Check nach §556 BGB. Abrechnung kostenlos prüfen Kostenlos · ohne Registrierung · Ihre Abrechnung verlässt Ihren Browser nicht"
     },
     "kabelgebuehren": {
       "kind": "generated",
       "title": "Kabel-TV-Gebühren: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja",
       "metaDescription": "Kabel-TV-Gebühren in der Nebenkostenabrechnung: Bundesschnitt 0,07 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 15a,b) und wie Sie die Position kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/kabelgebuehren",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/kabelgebuehren",
       "social": {
         "og:title": "Kabel-TV-Gebühren: umlagefähig? Vergleichswert 2024",
         "og:description": "Kabel-TV-Gebühren in der Nebenkostenabrechnung: Bundesschnitt 0,07 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 15a,b) und wie Sie die Position kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/kabelgebuehren",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/kabelgebuehren",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Kabel-TV-Gebühren: umlagefähig? Vergleichswert 2024",
         "twitter:description": "Kabel-TV-Gebühren in der Nebenkostenabrechnung: Bundesschnitt 0,07 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 15a,b) und wie Sie die Position kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Kabel-TV-Gebühren: Was Ihr Vermieter umlegen darf – und was nicht",
       "outline": [
@@ -1033,10 +1072,15 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=kabelgebuehren",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=kabelgebuehren",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -1075,19 +1119,19 @@
           "headline": "Kabel-TV-Gebühren: Was Ihr Vermieter umlegen darf – und was nicht",
           "description": "Kabel-TV-Gebühren in der Nebenkostenabrechnung: Bundesschnitt 0,07 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 15a,b) und wie Sie die Position kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/kabelgebuehren",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/kabelgebuehren",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-22",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -1098,13 +1142,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -1120,21 +1164,21 @@
       "kind": "generated",
       "title": "Müllgebühren: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja",
       "metaDescription": "Müllgebühren in der Nebenkostenabrechnung: Bundesschnitt 0,16 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 8) und wie Sie die Position kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/muellgebuehren",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/muellgebuehren",
       "social": {
         "og:title": "Müllgebühren: umlagefähig? Vergleichswert 2024",
         "og:description": "Müllgebühren in der Nebenkostenabrechnung: Bundesschnitt 0,16 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 8) und wie Sie die Position kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/muellgebuehren",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/muellgebuehren",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Müllgebühren: umlagefähig? Vergleichswert 2024",
         "twitter:description": "Müllgebühren in der Nebenkostenabrechnung: Bundesschnitt 0,16 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 8) und wie Sie die Position kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Müllgebühren: Was Ihr Vermieter umlegen darf – und was nicht",
       "outline": [
@@ -1149,10 +1193,15 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=muellgebuehren",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=muellgebuehren",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -1191,19 +1240,19 @@
           "headline": "Müllgebühren: Was Ihr Vermieter umlegen darf – und was nicht",
           "description": "Müllgebühren in der Nebenkostenabrechnung: Bundesschnitt 0,16 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 8) und wie Sie die Position kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/muellgebuehren",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/muellgebuehren",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-22",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -1214,13 +1263,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -1236,21 +1285,21 @@
       "kind": "pillar",
       "title": "Nebenkosten pro qm 2026: Vergleichswerte & Tabelle | Nebenkosten-Ninja",
       "metaDescription": "Nebenkosten pro qm im Vergleich: Ø 2,67 €/m²/Monat laut Betriebskostenspiegel 2024. Alle Einzelwerte in der Tabelle – jetzt Abrechnung kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/nebenkosten-pro-qm",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/nebenkosten-pro-qm",
       "social": {
         "og:title": "Nebenkosten pro qm 2026: Vergleichswerte & Tabelle",
         "og:description": "Nebenkosten pro qm im Vergleich: Ø 2,67 €/m²/Monat laut Betriebskostenspiegel 2024. Alle Einzelwerte in der Tabelle – jetzt Abrechnung kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/nebenkosten-pro-qm",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/nebenkosten-pro-qm",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Nebenkosten pro qm 2026: Vergleichswerte & Tabelle",
         "twitter:description": "Nebenkosten pro qm im Vergleich: Ø 2,67 €/m²/Monat laut Betriebskostenspiegel 2024. Alle Einzelwerte in der Tabelle – jetzt Abrechnung kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Nebenkosten pro m²: Sind Ihre Betriebskosten zu hoch? (Vergleichswerte 2026)",
       "outline": [
@@ -1265,11 +1314,15 @@
       ],
       "hrefs": [
         "/",
-        "/?utm_source=ratgeber&utm_campaign=nebenkosten-pro-qm",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=nebenkosten-pro-qm",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkostenabrechnung-frist",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -1316,19 +1369,19 @@
           "headline": "Nebenkosten pro qm 2026: Vergleichswerte & Tabelle",
           "description": "Nebenkosten pro qm im Vergleich: Ø 2,67 €/m²/Monat laut Betriebskostenspiegel 2024. Alle Einzelwerte in der Tabelle – jetzt Abrechnung kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/nebenkosten-pro-qm",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/nebenkosten-pro-qm",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-23",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -1339,13 +1392,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -1361,21 +1414,21 @@
       "kind": "pillar",
       "title": "Nebenkostenabrechnung Frist: Wann die Nachzahlung entfällt | Nebenkosten-Ninja",
       "metaDescription": "Die Nebenkostenabrechnung muss binnen 12 Monaten zugehen (§ 556 BGB) – sonst ist die Nachforderung in der Regel unwirksam. Jetzt kostenlos Fristen prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/nebenkostenabrechnung-frist",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/nebenkostenabrechnung-frist",
       "social": {
         "og:title": "Nebenkostenabrechnung Frist: Wann die Nachzahlung entfällt",
         "og:description": "Die Nebenkostenabrechnung muss binnen 12 Monaten zugehen (§ 556 BGB) – sonst ist die Nachforderung in der Regel unwirksam. Jetzt kostenlos Fristen prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/nebenkostenabrechnung-frist",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/nebenkostenabrechnung-frist",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Nebenkostenabrechnung Frist: Wann die Nachzahlung entfällt",
         "twitter:description": "Die Nebenkostenabrechnung muss binnen 12 Monaten zugehen (§ 556 BGB) – sonst ist die Nachforderung in der Regel unwirksam. Jetzt kostenlos Fristen prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Nebenkostenabrechnung zu spät? Diese Frist macht Nachforderungen unwirksam",
       "outline": [
@@ -1393,11 +1446,15 @@
       ],
       "hrefs": [
         "/",
-        "/?utm_source=ratgeber&utm_campaign=nebenkostenabrechnung-frist",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=nebenkostenabrechnung-frist",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -1444,19 +1501,19 @@
           "headline": "Nebenkostenabrechnung Frist: Wann die Nachzahlung entfällt",
           "description": "Die Nebenkostenabrechnung muss binnen 12 Monaten zugehen (§ 556 BGB) – sonst ist die Nachforderung in der Regel unwirksam. Jetzt kostenlos Fristen prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/nebenkostenabrechnung-frist",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/nebenkostenabrechnung-frist",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-23",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -1467,13 +1524,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -1489,31 +1546,31 @@
       "kind": "pillar",
       "title": "Nebenkostenabrechnung prüfen: Fehler in 10 Minuten finden | Nebenkosten-Ninja",
       "metaDescription": "Rund jede zweite Nebenkostenabrechnung ist fehlerhaft. Prüfen Sie Fristen, Kostenarten und Heizkosten Schritt für Schritt – oder kostenlos in 60 Sekunden.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/nebenkostenabrechnung-pruefen",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/nebenkostenabrechnung-pruefen",
       "social": {
         "og:title": "Nebenkostenabrechnung prüfen: Fehler in 10 Minuten finden",
         "og:description": "Rund jede zweite Nebenkostenabrechnung ist fehlerhaft. Prüfen Sie Fristen, Kostenarten und Heizkosten Schritt für Schritt – oder kostenlos in 60 Sekunden.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/nebenkostenabrechnung-pruefen",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/nebenkostenabrechnung-pruefen",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Nebenkostenabrechnung prüfen: Fehler in 10 Minuten finden",
         "twitter:description": "Rund jede zweite Nebenkostenabrechnung ist fehlerhaft. Prüfen Sie Fristen, Kostenarten und Heizkosten Schritt für Schritt – oder kostenlos in 60 Sekunden.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Nebenkostenabrechnung prüfen: So finden Sie Fehler in 10 Minuten",
       "outline": [
         "h2|Warum es sich lohnt, die Nebenkostenabrechnung zu prüfen",
         "h2|Nebenkostenabrechnung prüfen: die Anleitung in 5 Schritten",
-        "h3|Schritt 1: Formelle Prüfung — Fristen und Mindestangaben",
-        "h3|Schritt 2: Umlagefähigkeit — was überhaupt abgerechnet werden darf",
-        "h3|Schritt 3: Kostenhöhe — der Vergleich mit dem Betriebskostenspiegel",
-        "h3|Schritt 4: Heizkosten — Verteilung und CO₂-Kosten",
-        "h3|Schritt 5: Kabel-TV — seit dem 1. Juli 2024 nicht mehr umlagefähig",
+        "h3|Schritt 1: Formelle Prüfung (Fristen und Mindestangaben)",
+        "h3|Schritt 2: Umlagefähigkeit (was überhaupt abgerechnet werden darf)",
+        "h3|Schritt 3: Kostenhöhe (der Vergleich mit dem Betriebskostenspiegel)",
+        "h3|Schritt 4: Heizkosten (Verteilung und CO₂-Kosten)",
+        "h3|Schritt 5: Kabel-TV ist seit dem 1. Juli 2024 nicht mehr umlagefähig",
         "h2|Die 7 häufigsten Fehler in der Nebenkostenabrechnung",
         "h2|Nach der Prüfung: Welche Rechte Mieter haben",
         "h2|Ihre Abrechnung in 60 Sekunden gegenchecken",
@@ -1522,11 +1579,15 @@
       ],
       "hrefs": [
         "/",
-        "/?utm_source=ratgeber&utm_campaign=nebenkostenabrechnung-pruefen",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=nebenkostenabrechnung-pruefen",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-frist",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -1573,19 +1634,19 @@
           "headline": "Nebenkostenabrechnung prüfen: Fehler in 10 Minuten finden",
           "description": "Rund jede zweite Nebenkostenabrechnung ist fehlerhaft. Prüfen Sie Fristen, Kostenarten und Heizkosten Schritt für Schritt – oder kostenlos in 60 Sekunden.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/nebenkostenabrechnung-pruefen",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/nebenkostenabrechnung-pruefen",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-23",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -1596,13 +1657,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -1612,27 +1673,27 @@
           ]
         }
       ],
-      "textNormalized": "Nebenkostenabrechnung prüfen: So finden Sie Fehler in 10 Minuten Verspätete Zustellung, Verwaltungskosten, falsche Heizkostenverteilung: Die meisten Fehler folgen wiederkehrenden Mustern. Diese Anleitung führt Sie in fünf Schritten durch alle Prüfpunkte. Wer seine Nebenkostenabrechnung prüfen möchte, braucht dafür kein Jurastudium - sondern vor allem ein System. Die meisten Fehler stecken an immer denselben Stellen: bei den Fristen, bei Kostenpositionen, die gar nicht auf Mieter umgelegt werden dürfen, und bei der Verteilung der Heizkosten. Diese Anleitung führt Sie in fünf Schritten durch genau diese Punkte - mit den passenden Paragrafen und den aktuellen Vergleichswerten des Betriebskostenspiegels. Warum es sich lohnt, die Nebenkostenabrechnung zu prüfen Nach Angaben des Deutschen Mieterbunds ist rund jede zweite Nebenkostenabrechnung fehlerhaft; betroffene Mieter zahlen im Schnitt 200 bis 500 Euro pro Jahr zu viel. Der kommerzielle Prüfdienst Mineko meldet aus über 80.000 geprüften Abrechnungen sogar eine Fehlerquote von 93 Prozent bei einer durchschnittlichen Ersparnis von rund 515 Euro. Dieser Wert ist allerdings fair einzuordnen: Dort landen überwiegend Abrechnungen, bei denen Mieter ohnehin einen Verdacht hatten - ein klassischer Selektionsbias. Realistisch bleibt dennoch: Die Wahrscheinlichkeit, in der eigenen Abrechnung mindestens einen prüfwürdigen Punkt zu finden, ist hoch. Und mit Anleitung dauert die Prüfung etwa zehn Minuten. Nebenkostenabrechnung prüfen: die Anleitung in 5 Schritten Schritt 1: Formelle Prüfung - Fristen und Mindestangaben Bevor Sie einzelne Zahlen nachrechnen, prüfen Sie den Rahmen der Abrechnung: Absender: Die Abrechnung muss erkennen lassen, wer abrechnet - Vermieter oder beauftragte Hausverwaltung. Abrechnungszeitraum: maximal 12 Monate (§ 556 Abs. 3 BGB), meist das Kalenderjahr. Zugangsfrist: Die Abrechnung muss spätestens 12 Monate nach Ende des Abrechnungszeitraums zugehen. Kommt sie später, ist eine Nachforderung in der Regel ausgeschlossen - ein Guthaben steht dem Mieter dagegen weiterhin zu (§ 556 Abs. 3 BGB). Mindestangaben: Gesamtkosten je Kostenart, der angewandte Verteilerschlüssel, Ihr rechnerischer Anteil und die geleisteten Vorauszahlungen. Fehlt einer dieser Punkte, ist die Abrechnung formell fehlerhaft. Vorauszahlungen: Gleichen Sie die angesetzten Vorauszahlungen mit Ihren tatsächlichen Zahlungen laut Kontoauszug ab. Rechtsgrundlage: § 556 Abs. 3 BGB Schritt 2: Umlagefähigkeit - was überhaupt abgerechnet werden darf Umlagefähig sind nur die 16 in § 2 BetrKV benannten Kostenarten - etwa Grundsteuer, Wasser, Heizung, Müllbeseitigung, Gebäudereinigung, Versicherungen und Hauswart - sowie „sonstige Betriebskosten“, die nur zählen, wenn sie im Mietvertrag konkret benannt sind. Nicht auf Mieter umgelegt werden dürfen dagegen insbesondere: Verwaltungskosten - etwa Hausverwaltung, Porto oder Kontoführung Instandhaltung und Instandsetzung - Reparaturen jeder Art; Wartung ist umlagefähig, Mängelbeseitigung nicht Bankgebühren und Mahnkosten Mietausfallwagnis Leerstand - der Kostenanteil leerstehender Wohnungen geht in der Regel zulasten des Vermieters Rechtsgrundlagen: § 2 BetrKV, § 1 Abs. 2 BetrKV Schritt 3: Kostenhöhe - der Vergleich mit dem Betriebskostenspiegel Ob eine Position auffällig teuer ist, zeigt der Betriebskostenspiegel des Deutschen Mieterbunds (Abrechnungsjahr 2024): Mieter zahlen im Schnitt 2,67 €/m² pro Monat; werden alle denkbaren Kostenarten umgelegt, erreicht die „zweite Miete“ bis zu 3,68 €/m². Für eine 80-m²-Wohnung entspricht der Durchschnitt rund 3.532,80 € im Jahr. Rechnen Sie Ihre Positionen auf €/m² pro Monat um (Betrag ÷ Wohnfläche ÷ 12) und vergleichen Sie: Kostenart Ø €/m² pro Monat Heizung + Warmwasser 1,32 (Spitze: 2,18) Hauswart 0,32 Versicherung 0,31 Wasser/Abwasser 0,29 Gebäudereinigung 0,21 Aufzug 0,20 Grundsteuer 0,18 Müllbeseitigung 0,16 Gartenpflege 0,15 Kabel/Antenne 0,07 (−42 % zum Vorjahr) Sonstige Betriebskosten 0,07 Allgemeinstrom 0,06 Straßenreinigung 0,04 Schornsteinreinigung 0,04 Quelle: Betriebskostenspiegel des Deutschen Mieterbunds, Abrechnungsjahr 2024 (Gesamtdurchschnitt 2,67 €/m²/Monat) Eine deutliche Überschreitung ist noch kein Fehler - Region, Gebäudezustand und Ausstattung variieren stark. Sie ist aber ein guter Anlass, die Position zu hinterfragen: Vermieter sind an das Wirtschaftlichkeitsgebot gebunden (§ 556 Abs. 3 Satz 1 BGB). Schritt 4: Heizkosten - Verteilung und CO₂-Kosten Heizung und Warmwasser sind mit durchschnittlich 1,32 €/m² pro Monat die mit Abstand größte Position. Zwei Prüfpunkte lohnen sich besonders: Verbrauchsanteil: 50 bis 70 Prozent der Heiz- und Warmwasserkosten müssen nach dem tatsächlichen Verbrauch abgerechnet werden (§ 7 HeizkostenV). Wird stattdessen rein nach Wohnfläche verteilt, können Mieter den auf sie entfallenden Betrag in der Regel um 15 Prozent kürzen (§ 12 HeizkostenV). CO₂-Kostenaufteilung: Seit dem 1. Januar 2023 müssen sich Vermieter nach dem CO2KostAufG an den CO₂-Kosten beteiligen. Das 10-Stufenmodell richtet sich nach dem CO₂-Ausstoß pro m²: Bei schlecht sanierten Gebäuden (ab 52 kg CO₂/m² im Jahr) trägt der Vermieter bis zu 95 Prozent; nur bei sehr effizienten Gebäuden (unter 12 kg) tragen Mieter die CO₂-Kosten allein. Fehlt die Aufteilung in der Heizkostenabrechnung komplett, ist das ein häufiger und gut erkennbarer Fehler. Rechtsgrundlagen: §§ 7, 12 HeizkostenV; CO2KostAufG Schritt 5: Kabel-TV - seit dem 1. Juli 2024 nicht mehr umlagefähig Mit dem Ende des „Nebenkostenprivilegs“ durch die TKG-Novelle dürfen Kosten für den Kabel-TV-Anschluss seit dem 1. Juli 2024 nicht mehr über die Betriebskosten umgelegt werden. Taucht die Position für Zeiträume ab Juli 2024 dennoch auf, gehört sie in der Regel gestrichen. Der Effekt ist bereits messbar: Im Betriebskostenspiegel 2024 sank die Position Kabel/Antenne um 42 Prozent auf 0,07 €/m² pro Monat. Alle fünf Schritte automatisch - in 60 Sekunden Fristen, nicht umlagefähige Posten, Verteilerschlüssel, Heizkostenquote und der Abgleich mit dem Betriebskostenspiegel lassen sich automatisiert prüfen: Der kostenlose Online-Check von Nebenkosten-Ninja geht alle genannten Punkte in rund 60 Sekunden durch und markiert Auffälligkeiten - als erste Orientierung, bevor Sie Zeit in die Detailprüfung investieren. Die 7 häufigsten Fehler in der Nebenkostenabrechnung Nicht umlagefähige Kosten: Verwaltung, Instandhaltung oder Reparaturen werden auf Mieter umgelegt (§ 1 Abs. 2 BetrKV). Verspätete Zustellung: Die Abrechnung geht später als 12 Monate nach Periodenende zu - Nachforderungen sind dann in der Regel ausgeschlossen (§ 556 Abs. 3 BGB). Verteilerschlüssel: Er fehlt, ist nicht nachvollziehbar oder weicht vom Mietvertrag ab. Rechen- und Buchungsfehler: Vorauszahlungen sind unvollständig angerechnet oder Anteile falsch berechnet. Heizkostenverteilung: Heiz- und Warmwasserkosten werden nicht zu 50 bis 70 Prozent nach Verbrauch abgerechnet (§ 7 HeizkostenV). Fehlende CO₂-Aufteilung: Der Vermieteranteil nach dem CO2KostAufG fehlt in der Heizkostenabrechnung. Kabel-TV: Kabelgebühren werden auch für Zeiträume nach dem 30. Juni 2024 abgerechnet (TKG-Novelle). Die 3 teuersten Fehler Zu spät zugestellte Abrechnung: Die komplette Nachforderung entfällt in der Regel (§ 556 Abs. 3 BGB) - bei hohen Nachzahlungen der größte Einzelhebel. Falsche Heizkostenverteilung: Heizung ist mit Ø 1,32 €/m² pro Monat die größte Kostenposition; das 15-Prozent-Kürzungsrecht (§ 12 HeizkostenV) wirkt entsprechend stark. Umgelegte Verwaltungs- und Instandhaltungskosten: Klassische Blacklist-Posten, die sich ohne Prüfung Jahr für Jahr wiederholen. Nach der Prüfung: Welche Rechte Mieter haben Wer Auffälligkeiten findet, muss die Nachzahlung nicht ungeprüft akzeptieren. Mieter können in der Regel: Belege einsehen: Es besteht ein Anspruch auf Einsicht in die Originalbelege (§ 259 BGB). Bis die Einsicht gewährt ist, kann die Nachzahlung in der Regel zurückbehalten werden. Einwendungen erheben: Dafür bleiben 12 Monate ab Zugang der Abrechnung Zeit (§ 556 Abs. 3 BGB). Bei formell fehlerhaften Abrechnungen beginnt diese Frist in der Regel nicht zu laufen. Beratung einholen: Für die verbindliche Bewertung des Einzelfalls sind Mietervereine oder Anwältinnen und Anwälte die richtige Anlaufstelle. Wichtig: Diese Seite bietet allgemeine Rechtsinformationen - keine Prüfung oder Beratung im Einzelfall. Ob eine konkrete Position in Ihrer Abrechnung zulässig ist, hängt auch vom Mietvertrag und den Umständen des Einzelfalls ab. Ihre Abrechnung in 60 Sekunden gegenchecken Der kostenlose Online-Check prüft automatisch alle fünf Schritte dieser Anleitung: Fristen nach § 556 Abs. 3 BGB, nicht umlagefähige Posten nach BetrKV, Heizkostenquote, CO₂-Aufteilung und Ihre Kosten im Vergleich zum Betriebskostenspiegel. Abrechnung kostenlos prüfen Kostenlos · ohne Registrierung · Ihre Abrechnung verlässt Ihren Browser nicht Häufige Fragen Wie lange können Mieter einer Nebenkostenabrechnung widersprechen? Einwendungen gegen die Abrechnung müssen dem Vermieter innerhalb von 12 Monaten nach Zugang mitgeteilt werden (§ 556 Abs. 3 BGB). Ist die Abrechnung formell fehlerhaft - fehlen etwa Gesamtkosten, Verteilerschlüssel oder Vorauszahlungen -, beginnt diese Frist in der Regel nicht zu laufen. Welche Kosten darf der Vermieter nicht auf Mieter umlegen? Nicht umlagefähig sind insbesondere Verwaltungskosten, Instandhaltung und Reparaturen, Bankgebühren, Mahnkosten und das Mietausfallwagnis (§ 1 Abs. 2 BetrKV). Sonstige Betriebskosten dürfen nur abgerechnet werden, wenn sie im Mietvertrag konkret benannt sind (§ 2 BetrKV). Was gilt, wenn die Nebenkostenabrechnung zu spät kommt? Geht die Abrechnung später als 12 Monate nach Ende des Abrechnungszeitraums zu, kann der Vermieter in der Regel keine Nachzahlung mehr verlangen (§ 556 Abs. 3 BGB). Ein Guthaben aus der Abrechnung steht dem Mieter dagegen weiterhin zu. Wie hoch sind Nebenkosten pro Quadratmeter im Durchschnitt? Laut Betriebskostenspiegel des Deutschen Mieterbunds (Abrechnungsjahr 2024) zahlen Mieter durchschnittlich 2,67 Euro pro Quadratmeter und Monat. Werden alle denkbaren Kostenarten umgelegt, kann die sogenannte zweite Miete bis zu 3,68 Euro pro Quadratmeter und Monat erreichen. Weiterlesen Nebenkostenabrechnung zu spät? Diese Frist macht Nachforderungen unwirksam Diese Kosten darf Ihr Vermieter nicht umlegen (Checkliste 2026) Nebenkosten pro m²: Sind Ihre Betriebskosten zu hoch? (Vergleichswerte 2026) Widerspruch gegen die Nebenkostenabrechnung: Frist, Form und Vorgehen"
+      "textNormalized": "Nebenkostenabrechnung prüfen: So finden Sie Fehler in 10 Minuten Verspätete Zustellung, Verwaltungskosten, falsche Heizkostenverteilung: Die meisten Fehler folgen wiederkehrenden Mustern. Diese Anleitung führt Sie in fünf Schritten durch alle Prüfpunkte. Wer seine Nebenkostenabrechnung prüfen möchte, braucht dafür kein Jurastudium, sondern vor allem ein System. Die meisten Fehler stecken an immer denselben Stellen: bei den Fristen, bei Kostenpositionen, die gar nicht auf Mieter umgelegt werden dürfen, und bei der Verteilung der Heizkosten. Diese Anleitung führt Sie in fünf Schritten durch genau diese Punkte, mit den passenden Paragrafen und den aktuellen Vergleichswerten des Betriebskostenspiegels. Warum es sich lohnt, die Nebenkostenabrechnung zu prüfen Nach Angaben des Deutschen Mieterbunds ist rund jede zweite Nebenkostenabrechnung fehlerhaft; betroffene Mieter zahlen im Schnitt 200 bis 500 Euro pro Jahr zu viel. Der kommerzielle Prüfdienst Mineko meldet aus über 80.000 geprüften Abrechnungen sogar eine Fehlerquote von 93 Prozent bei einer durchschnittlichen Ersparnis von rund 515 Euro. Dieser Wert ist allerdings fair einzuordnen: Dort landen überwiegend Abrechnungen, bei denen Mieter ohnehin einen Verdacht hatten (ein klassischer Selektionsbias). Realistisch bleibt dennoch: Die Wahrscheinlichkeit, in der eigenen Abrechnung mindestens einen prüfwürdigen Punkt zu finden, ist hoch. Und mit Anleitung dauert die Prüfung etwa zehn Minuten. Nebenkostenabrechnung prüfen: die Anleitung in 5 Schritten Schritt 1: Formelle Prüfung (Fristen und Mindestangaben) Bevor Sie einzelne Zahlen nachrechnen, prüfen Sie den Rahmen der Abrechnung: Absender: Die Abrechnung muss erkennen lassen, wer abrechnet: Vermieter oder beauftragte Hausverwaltung. Abrechnungszeitraum: maximal 12 Monate (§ 556 Abs. 3 BGB), meist das Kalenderjahr. Zugangsfrist: Die Abrechnung muss spätestens 12 Monate nach Ende des Abrechnungszeitraums zugehen. Kommt sie später, ist eine Nachforderung in der Regel ausgeschlossen. Ein Guthaben steht dem Mieter dagegen weiterhin zu (§ 556 Abs. 3 BGB). Mindestangaben: Gesamtkosten je Kostenart, der angewandte Verteilerschlüssel, Ihr rechnerischer Anteil und die geleisteten Vorauszahlungen. Fehlt einer dieser Punkte, ist die Abrechnung formell fehlerhaft. Vorauszahlungen: Gleichen Sie die angesetzten Vorauszahlungen mit Ihren tatsächlichen Zahlungen laut Kontoauszug ab. Rechtsgrundlage: § 556 Abs. 3 BGB Schritt 2: Umlagefähigkeit (was überhaupt abgerechnet werden darf) Umlagefähig sind nur die 16 in § 2 BetrKV benannten Kostenarten (etwa Grundsteuer, Wasser, Heizung, Müllbeseitigung, Gebäudereinigung, Versicherungen und Hauswart) sowie „sonstige Betriebskosten“, die nur zählen, wenn sie im Mietvertrag konkret benannt sind. Nicht auf Mieter umgelegt werden dürfen dagegen insbesondere: Verwaltungskosten: etwa Hausverwaltung, Porto oder Kontoführung Instandhaltung und Instandsetzung: Reparaturen jeder Art; Wartung ist umlagefähig, Mängelbeseitigung nicht Bankgebühren und Mahnkosten Mietausfallwagnis Leerstand: Der Kostenanteil leerstehender Wohnungen geht in der Regel zulasten des Vermieters Rechtsgrundlagen: § 2 BetrKV, § 1 Abs. 2 BetrKV Schritt 3: Kostenhöhe (der Vergleich mit dem Betriebskostenspiegel) Ob eine Position auffällig teuer ist, zeigt der Betriebskostenspiegel des Deutschen Mieterbunds (Abrechnungsjahr 2024): Mieter zahlen im Schnitt 2,67 €/m² pro Monat; werden alle denkbaren Kostenarten umgelegt, erreicht die „zweite Miete“ bis zu 3,68 €/m². Für eine 80-m²-Wohnung entspricht der Durchschnitt rund 3.532,80 € im Jahr. Rechnen Sie Ihre Positionen auf €/m² pro Monat um (Betrag ÷ Wohnfläche ÷ 12) und vergleichen Sie: Kostenart Ø €/m² pro Monat Heizung + Warmwasser 1,32 (Spitze: 2,18) Hauswart 0,32 Versicherung 0,31 Wasser/Abwasser 0,29 Gebäudereinigung 0,21 Aufzug 0,20 Grundsteuer 0,18 Müllbeseitigung 0,16 Gartenpflege 0,15 Kabel/Antenne 0,07 (−42 % zum Vorjahr) Sonstige Betriebskosten 0,07 Allgemeinstrom 0,06 Straßenreinigung 0,04 Schornsteinreinigung 0,04 Quelle: Betriebskostenspiegel des Deutschen Mieterbunds, Abrechnungsjahr 2024 (Gesamtdurchschnitt 2,67 €/m²/Monat) Eine deutliche Überschreitung ist noch kein Fehler: Region, Gebäudezustand und Ausstattung variieren stark. Sie ist aber ein guter Anlass, die Position zu hinterfragen: Vermieter sind an das Wirtschaftlichkeitsgebot gebunden (§ 556 Abs. 3 Satz 1 BGB). Schritt 4: Heizkosten (Verteilung und CO₂-Kosten) Heizung und Warmwasser sind mit durchschnittlich 1,32 €/m² pro Monat die mit Abstand größte Position. Zwei Prüfpunkte lohnen sich besonders: Verbrauchsanteil: 50 bis 70 Prozent der Heiz- und Warmwasserkosten müssen nach dem tatsächlichen Verbrauch abgerechnet werden (§ 7 HeizkostenV). Wird stattdessen rein nach Wohnfläche verteilt, können Mieter den auf sie entfallenden Betrag in der Regel um 15 Prozent kürzen (§ 12 HeizkostenV). CO₂-Kostenaufteilung: Seit dem 1. Januar 2023 müssen sich Vermieter nach dem CO2KostAufG an den CO₂-Kosten beteiligen. Das 10-Stufenmodell richtet sich nach dem CO₂-Ausstoß pro m²: Bei schlecht sanierten Gebäuden (ab 52 kg CO₂/m² im Jahr) trägt der Vermieter bis zu 95 Prozent; nur bei sehr effizienten Gebäuden (unter 12 kg) tragen Mieter die CO₂-Kosten allein. Fehlt die Aufteilung in der Heizkostenabrechnung komplett, ist das ein häufiger und gut erkennbarer Fehler. Rechtsgrundlagen: §§ 7, 12 HeizkostenV; CO2KostAufG Schritt 5: Kabel-TV ist seit dem 1. Juli 2024 nicht mehr umlagefähig Mit dem Ende des „Nebenkostenprivilegs“ durch die TKG-Novelle dürfen Kosten für den Kabel-TV-Anschluss seit dem 1. Juli 2024 nicht mehr über die Betriebskosten umgelegt werden. Taucht die Position für Zeiträume ab Juli 2024 dennoch auf, gehört sie in der Regel gestrichen. Der Effekt ist bereits messbar: Im Betriebskostenspiegel 2024 sank die Position Kabel/Antenne um 42 Prozent auf 0,07 €/m² pro Monat. Alle fünf Schritte automatisch in 60 Sekunden Fristen, nicht umlagefähige Posten, Verteilerschlüssel, Heizkostenquote und der Abgleich mit dem Betriebskostenspiegel lassen sich automatisiert prüfen: Der kostenlose Online-Check von Nebenkosten-Ninja geht alle genannten Punkte in rund 60 Sekunden durch und markiert Auffälligkeiten (als erste Orientierung, bevor Sie Zeit in die Detailprüfung investieren). Die 7 häufigsten Fehler in der Nebenkostenabrechnung Nicht umlagefähige Kosten: Verwaltung, Instandhaltung oder Reparaturen werden auf Mieter umgelegt (§ 1 Abs. 2 BetrKV). Verspätete Zustellung: Die Abrechnung geht später als 12 Monate nach Periodenende zu. Nachforderungen sind dann in der Regel ausgeschlossen (§ 556 Abs. 3 BGB). Verteilerschlüssel: Er fehlt, ist nicht nachvollziehbar oder weicht vom Mietvertrag ab. Rechen- und Buchungsfehler: Vorauszahlungen sind unvollständig angerechnet oder Anteile falsch berechnet. Heizkostenverteilung: Heiz- und Warmwasserkosten werden nicht zu 50 bis 70 Prozent nach Verbrauch abgerechnet (§ 7 HeizkostenV). Fehlende CO₂-Aufteilung: Der Vermieteranteil nach dem CO2KostAufG fehlt in der Heizkostenabrechnung. Kabel-TV: Kabelgebühren werden auch für Zeiträume nach dem 30. Juni 2024 abgerechnet (TKG-Novelle). Die 3 teuersten Fehler Zu spät zugestellte Abrechnung: Die komplette Nachforderung entfällt in der Regel (§ 556 Abs. 3 BGB), bei hohen Nachzahlungen der größte Einzelhebel. Falsche Heizkostenverteilung: Heizung ist mit Ø 1,32 €/m² pro Monat die größte Kostenposition; das 15-Prozent-Kürzungsrecht (§ 12 HeizkostenV) wirkt entsprechend stark. Umgelegte Verwaltungs- und Instandhaltungskosten: Klassische Blacklist-Posten, die sich ohne Prüfung Jahr für Jahr wiederholen. Nach der Prüfung: Welche Rechte Mieter haben Wer Auffälligkeiten findet, muss die Nachzahlung nicht ungeprüft akzeptieren. Mieter können in der Regel: Belege einsehen: Es besteht ein Anspruch auf Einsicht in die Originalbelege (§ 259 BGB). Bis die Einsicht gewährt ist, kann die Nachzahlung in der Regel zurückbehalten werden. Einwendungen erheben: Dafür bleiben 12 Monate ab Zugang der Abrechnung Zeit (§ 556 Abs. 3 BGB). Bei formell fehlerhaften Abrechnungen beginnt diese Frist in der Regel nicht zu laufen. Beratung einholen: Für die verbindliche Bewertung des Einzelfalls sind Mietervereine oder Anwältinnen und Anwälte die richtige Anlaufstelle. Wichtig: Diese Seite bietet allgemeine Rechtsinformationen, keine Prüfung oder Beratung im Einzelfall. Ob eine konkrete Position in Ihrer Abrechnung zulässig ist, hängt auch vom Mietvertrag und den Umständen des Einzelfalls ab. Ihre Abrechnung in 60 Sekunden gegenchecken Der kostenlose Online-Check prüft automatisch alle fünf Schritte dieser Anleitung: Fristen nach § 556 Abs. 3 BGB, nicht umlagefähige Posten nach BetrKV, Heizkostenquote, CO₂-Aufteilung und Ihre Kosten im Vergleich zum Betriebskostenspiegel. Abrechnung kostenlos prüfen Kostenlos · ohne Registrierung · Ihre Abrechnung verlässt Ihren Browser nicht Häufige Fragen Wie lange können Mieter einer Nebenkostenabrechnung widersprechen? Einwendungen gegen die Abrechnung müssen dem Vermieter innerhalb von 12 Monaten nach Zugang mitgeteilt werden (§ 556 Abs. 3 BGB). Ist die Abrechnung formell fehlerhaft - fehlen etwa Gesamtkosten, Verteilerschlüssel oder Vorauszahlungen -, beginnt diese Frist in der Regel nicht zu laufen. Welche Kosten darf der Vermieter nicht auf Mieter umlegen? Nicht umlagefähig sind insbesondere Verwaltungskosten, Instandhaltung und Reparaturen, Bankgebühren, Mahnkosten und das Mietausfallwagnis (§ 1 Abs. 2 BetrKV). Sonstige Betriebskosten dürfen nur abgerechnet werden, wenn sie im Mietvertrag konkret benannt sind (§ 2 BetrKV). Was gilt, wenn die Nebenkostenabrechnung zu spät kommt? Geht die Abrechnung später als 12 Monate nach Ende des Abrechnungszeitraums zu, kann der Vermieter in der Regel keine Nachzahlung mehr verlangen (§ 556 Abs. 3 BGB). Ein Guthaben aus der Abrechnung steht dem Mieter dagegen weiterhin zu. Wie hoch sind Nebenkosten pro Quadratmeter im Durchschnitt? Laut Betriebskostenspiegel des Deutschen Mieterbunds (Abrechnungsjahr 2024) zahlen Mieter durchschnittlich 2,67 Euro pro Quadratmeter und Monat. Werden alle denkbaren Kostenarten umgelegt, kann die sogenannte zweite Miete bis zu 3,68 Euro pro Quadratmeter und Monat erreichen. Weiterlesen Nebenkostenabrechnung zu spät? Diese Frist macht Nachforderungen unwirksam Diese Kosten darf Ihr Vermieter nicht umlegen (Checkliste 2026) Nebenkosten pro m²: Sind Ihre Betriebskosten zu hoch? (Vergleichswerte 2026) Widerspruch gegen die Nebenkostenabrechnung: Frist, Form und Vorgehen"
     },
     "nicht-umlagefaehige-nebenkosten": {
       "kind": "pillar",
       "title": "Nicht umlagefähige Nebenkosten: Checkliste 2026 | Nebenkosten-Ninja",
       "metaDescription": "Verwaltung, Reparaturen, Bankgebühren: Diese Posten sind nicht umlagefähig. Checkliste nach § 2 BetrKV – jetzt Abrechnung kostenlos online prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/nicht-umlagefaehige-nebenkosten",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/nicht-umlagefaehige-nebenkosten",
       "social": {
         "og:title": "Nicht umlagefähige Nebenkosten: Checkliste 2026",
         "og:description": "Verwaltung, Reparaturen, Bankgebühren: Diese Posten sind nicht umlagefähig. Checkliste nach § 2 BetrKV – jetzt Abrechnung kostenlos online prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/nicht-umlagefaehige-nebenkosten",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/nicht-umlagefaehige-nebenkosten",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Nicht umlagefähige Nebenkosten: Checkliste 2026",
         "twitter:description": "Verwaltung, Reparaturen, Bankgebühren: Diese Posten sind nicht umlagefähig. Checkliste nach § 2 BetrKV – jetzt Abrechnung kostenlos online prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Diese Kosten darf Ihr Vermieter nicht umlegen (Checkliste 2026)",
       "outline": [
@@ -1652,11 +1713,15 @@
       ],
       "hrefs": [
         "/",
-        "/?utm_source=ratgeber&utm_campaign=nicht-umlagefaehige-nebenkosten",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=nicht-umlagefaehige-nebenkosten",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-frist",
         "/ratgeber/nebenkostenabrechnung-pruefen",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -1703,19 +1768,19 @@
           "headline": "Nicht umlagefähige Nebenkosten: Checkliste 2026",
           "description": "Verwaltung, Reparaturen, Bankgebühren: Diese Posten sind nicht umlagefähig. Checkliste nach § 2 BetrKV – jetzt Abrechnung kostenlos online prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/nicht-umlagefaehige-nebenkosten",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/nicht-umlagefaehige-nebenkosten",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-23",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -1726,13 +1791,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -1748,21 +1813,21 @@
       "kind": "generated",
       "title": "Schornsteinfegerkosten: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja",
       "metaDescription": "Schornsteinfegerkosten in der Nebenkostenabrechnung: Bundesschnitt 0,04 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 12) und wie Sie die Position kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/schornsteinfegerkosten",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/schornsteinfegerkosten",
       "social": {
         "og:title": "Schornsteinfegerkosten: umlagefähig? Vergleichswert 2024",
         "og:description": "Schornsteinfegerkosten in der Nebenkostenabrechnung: Bundesschnitt 0,04 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 12) und wie Sie die Position kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/schornsteinfegerkosten",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/schornsteinfegerkosten",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Schornsteinfegerkosten: umlagefähig? Vergleichswert 2024",
         "twitter:description": "Schornsteinfegerkosten in der Nebenkostenabrechnung: Bundesschnitt 0,04 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 12) und wie Sie die Position kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Schornsteinfegerkosten: Was Ihr Vermieter umlegen darf – und was nicht",
       "outline": [
@@ -1777,10 +1842,15 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=schornsteinfegerkosten",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=schornsteinfegerkosten",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -1819,19 +1889,19 @@
           "headline": "Schornsteinfegerkosten: Was Ihr Vermieter umlegen darf – und was nicht",
           "description": "Schornsteinfegerkosten in der Nebenkostenabrechnung: Bundesschnitt 0,04 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 12) und wie Sie die Position kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/schornsteinfegerkosten",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/schornsteinfegerkosten",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-22",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -1842,13 +1912,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -1864,21 +1934,21 @@
       "kind": "generated",
       "title": "Sonstige Betriebskosten: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja",
       "metaDescription": "Sonstige Betriebskosten in der Nebenkostenabrechnung: Bundesschnitt 0,07 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 17) und wie Sie die Position kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/sonstige-betriebskosten",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/sonstige-betriebskosten",
       "social": {
         "og:title": "Sonstige Betriebskosten: umlagefähig? Vergleichswert 2024",
         "og:description": "Sonstige Betriebskosten in der Nebenkostenabrechnung: Bundesschnitt 0,07 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 17) und wie Sie die Position kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/sonstige-betriebskosten",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/sonstige-betriebskosten",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Sonstige Betriebskosten: umlagefähig? Vergleichswert 2024",
         "twitter:description": "Sonstige Betriebskosten in der Nebenkostenabrechnung: Bundesschnitt 0,07 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 17) und wie Sie die Position kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Sonstige Betriebskosten: Was Ihr Vermieter umlegen darf – und was nicht",
       "outline": [
@@ -1893,10 +1963,15 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=sonstige-betriebskosten",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=sonstige-betriebskosten",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -1935,19 +2010,19 @@
           "headline": "Sonstige Betriebskosten: Was Ihr Vermieter umlegen darf – und was nicht",
           "description": "Sonstige Betriebskosten in der Nebenkostenabrechnung: Bundesschnitt 0,07 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 17) und wie Sie die Position kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/sonstige-betriebskosten",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/sonstige-betriebskosten",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-22",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -1958,13 +2033,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -1980,21 +2055,21 @@
       "kind": "generated",
       "title": "Straßenreinigung & Winterdienst: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja",
       "metaDescription": "Straßenreinigung & Winterdienst in der Nebenkostenabrechnung: Bundesschnitt 0,04 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 8) und wie Sie die Position kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/strassenreinigung",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/strassenreinigung",
       "social": {
         "og:title": "Straßenreinigung & Winterdienst: umlagefähig? Vergleichswert 2024",
         "og:description": "Straßenreinigung & Winterdienst in der Nebenkostenabrechnung: Bundesschnitt 0,04 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 8) und wie Sie die Position kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/strassenreinigung",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/strassenreinigung",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Straßenreinigung & Winterdienst: umlagefähig? Vergleichswert 2024",
         "twitter:description": "Straßenreinigung & Winterdienst in der Nebenkostenabrechnung: Bundesschnitt 0,04 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 8) und wie Sie die Position kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Straßenreinigung & Winterdienst: Was Ihr Vermieter umlegen darf – und was nicht",
       "outline": [
@@ -2009,10 +2084,15 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=strassenreinigung",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=strassenreinigung",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -2051,19 +2131,19 @@
           "headline": "Straßenreinigung & Winterdienst: Was Ihr Vermieter umlegen darf – und was nicht",
           "description": "Straßenreinigung & Winterdienst in der Nebenkostenabrechnung: Bundesschnitt 0,04 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 8) und wie Sie die Position kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/strassenreinigung",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/strassenreinigung",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-22",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -2074,13 +2154,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -2096,21 +2176,21 @@
       "kind": "generated",
       "title": "Versicherungskosten: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja",
       "metaDescription": "Versicherungskosten in der Nebenkostenabrechnung: Bundesschnitt 0,31 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 13) und wie Sie die Position kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/versicherungskosten",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/versicherungskosten",
       "social": {
         "og:title": "Versicherungskosten: umlagefähig? Vergleichswert 2024",
         "og:description": "Versicherungskosten in der Nebenkostenabrechnung: Bundesschnitt 0,31 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 13) und wie Sie die Position kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/versicherungskosten",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/versicherungskosten",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Versicherungskosten: umlagefähig? Vergleichswert 2024",
         "twitter:description": "Versicherungskosten in der Nebenkostenabrechnung: Bundesschnitt 0,31 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 13) und wie Sie die Position kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Versicherungskosten: Was Ihr Vermieter umlegen darf – und was nicht",
       "outline": [
@@ -2125,10 +2205,15 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=versicherungskosten",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=versicherungskosten",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -2167,19 +2252,19 @@
           "headline": "Versicherungskosten: Was Ihr Vermieter umlegen darf – und was nicht",
           "description": "Versicherungskosten in der Nebenkostenabrechnung: Bundesschnitt 0,31 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 13) und wie Sie die Position kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/versicherungskosten",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/versicherungskosten",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-22",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -2190,13 +2275,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -2212,21 +2297,21 @@
       "kind": "generated",
       "title": "Warmwasserkosten: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja",
       "metaDescription": "Warmwasserkosten in der Nebenkostenabrechnung: Bundesschnitt 0,27 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 5a) und wie Sie die Position kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/warmwasserkosten",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/warmwasserkosten",
       "social": {
         "og:title": "Warmwasserkosten: umlagefähig? Vergleichswert 2024",
         "og:description": "Warmwasserkosten in der Nebenkostenabrechnung: Bundesschnitt 0,27 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 5a) und wie Sie die Position kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/warmwasserkosten",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/warmwasserkosten",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Warmwasserkosten: umlagefähig? Vergleichswert 2024",
         "twitter:description": "Warmwasserkosten in der Nebenkostenabrechnung: Bundesschnitt 0,27 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 5a) und wie Sie die Position kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Warmwasserkosten: Was Ihr Vermieter umlegen darf – und was nicht",
       "outline": [
@@ -2241,10 +2326,15 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=warmwasserkosten",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=warmwasserkosten",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -2283,19 +2373,19 @@
           "headline": "Warmwasserkosten: Was Ihr Vermieter umlegen darf – und was nicht",
           "description": "Warmwasserkosten in der Nebenkostenabrechnung: Bundesschnitt 0,27 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 5a) und wie Sie die Position kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/warmwasserkosten",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/warmwasserkosten",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-22",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -2306,13 +2396,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -2328,21 +2418,21 @@
       "kind": "generated",
       "title": "Wasser- und Abwasserkosten: umlagefähig? Vergleichswert 2024 | Nebenkosten-Ninja",
       "metaDescription": "Wasser- und Abwasserkosten in der Nebenkostenabrechnung: Bundesschnitt 0,29 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 2, 3) und wie Sie die Position kostenlos prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/wasserkosten",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/wasserkosten",
       "social": {
         "og:title": "Wasser- und Abwasserkosten: umlagefähig? Vergleichswert 2024",
         "og:description": "Wasser- und Abwasserkosten in der Nebenkostenabrechnung: Bundesschnitt 0,29 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 2, 3) und wie Sie die Position kostenlos prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/wasserkosten",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/wasserkosten",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Wasser- und Abwasserkosten: umlagefähig? Vergleichswert 2024",
         "twitter:description": "Wasser- und Abwasserkosten in der Nebenkostenabrechnung: Bundesschnitt 0,29 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 2, 3) und wie Sie die Position kostenlos prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Wasser- und Abwasserkosten: Was Ihr Vermieter umlegen darf – und was nicht",
       "outline": [
@@ -2357,10 +2447,15 @@
       "hrefs": [
         "/",
         "/?utm_source=ratgeber&utm_campaign=wasserkosten",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=wasserkosten",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-pruefen",
         "/ratgeber/nicht-umlagefaehige-nebenkosten",
-        "/ratgeber/widerspruch-nebenkostenabrechnung"
+        "/ratgeber/widerspruch-nebenkostenabrechnung",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -2399,19 +2494,19 @@
           "headline": "Wasser- und Abwasserkosten: Was Ihr Vermieter umlegen darf – und was nicht",
           "description": "Wasser- und Abwasserkosten in der Nebenkostenabrechnung: Bundesschnitt 0,29 €/m²/Monat, was umlagefähig ist (BetrKV §2 Nr. 2, 3) und wie Sie die Position kostenlos prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/wasserkosten",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/wasserkosten",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-22",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -2422,13 +2517,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
@@ -2444,21 +2539,21 @@
       "kind": "pillar",
       "title": "Widerspruch Nebenkostenabrechnung: Frist, Form & Aufbau | Nebenkosten-Ninja",
       "metaDescription": "Widerspruch gegen die Nebenkostenabrechnung: 12-Monats-Frist, Form und Aufbau des Schreibens mit allen Rechtsgrundlagen. Jetzt Abrechnung gratis prüfen.",
-      "canonical": "https://nebenkosten-ninja.vercel.app/ratgeber/widerspruch-nebenkostenabrechnung",
+      "canonical": "https://nebenkosten-ninja.de/ratgeber/widerspruch-nebenkostenabrechnung",
       "social": {
         "og:title": "Widerspruch Nebenkostenabrechnung: Frist, Form & Aufbau",
         "og:description": "Widerspruch gegen die Nebenkostenabrechnung: 12-Monats-Frist, Form und Aufbau des Schreibens mit allen Rechtsgrundlagen. Jetzt Abrechnung gratis prüfen.",
         "og:type": "article",
         "og:locale": "de_DE",
-        "og:url": "https://nebenkosten-ninja.vercel.app/ratgeber/widerspruch-nebenkostenabrechnung",
+        "og:url": "https://nebenkosten-ninja.de/ratgeber/widerspruch-nebenkostenabrechnung",
         "og:site_name": "Nebenkosten Ninja",
-        "og:image": "https://nebenkosten-ninja.vercel.app/og.png",
+        "og:image": "https://nebenkosten-ninja.de/og.png",
         "og:image:width": "1200",
         "og:image:height": "630",
         "twitter:card": "summary_large_image",
         "twitter:title": "Widerspruch Nebenkostenabrechnung: Frist, Form & Aufbau",
         "twitter:description": "Widerspruch gegen die Nebenkostenabrechnung: 12-Monats-Frist, Form und Aufbau des Schreibens mit allen Rechtsgrundlagen. Jetzt Abrechnung gratis prüfen.",
-        "twitter:image": "https://nebenkosten-ninja.vercel.app/og.png"
+        "twitter:image": "https://nebenkosten-ninja.de/og.png"
       },
       "h1": "Widerspruch gegen die Nebenkostenabrechnung: Frist, Form und Vorgehen",
       "outline": [
@@ -2474,11 +2569,15 @@
       ],
       "hrefs": [
         "/",
-        "/?utm_source=ratgeber&utm_campaign=widerspruch-nebenkostenabrechnung",
+        "/agb",
+        "/check?utm_source=ratgeber&utm_campaign=widerspruch-nebenkostenabrechnung",
+        "/datenschutz",
+        "/impressum",
         "/ratgeber/nebenkosten-pro-qm",
         "/ratgeber/nebenkostenabrechnung-frist",
         "/ratgeber/nebenkostenabrechnung-pruefen",
-        "/ratgeber/nicht-umlagefaehige-nebenkosten"
+        "/ratgeber/nicht-umlagefaehige-nebenkosten",
+        "/widerruf"
       ],
       "jsonld": [
         {
@@ -2525,19 +2624,19 @@
           "headline": "Widerspruch Nebenkostenabrechnung: Frist, Form & Aufbau",
           "description": "Widerspruch gegen die Nebenkostenabrechnung: 12-Monats-Frist, Form und Aufbau des Schreibens mit allen Rechtsgrundlagen. Jetzt Abrechnung gratis prüfen.",
           "inLanguage": "de-DE",
-          "mainEntityOfPage": "https://nebenkosten-ninja.vercel.app/ratgeber/widerspruch-nebenkostenabrechnung",
-          "image": "https://nebenkosten-ninja.vercel.app/og.png",
+          "mainEntityOfPage": "https://nebenkosten-ninja.de/ratgeber/widerspruch-nebenkostenabrechnung",
+          "image": "https://nebenkosten-ninja.de/og.png",
           "datePublished": "2026-07-08",
-          "dateModified": "2026-07-10",
+          "dateModified": "2026-07-23",
           "author": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           },
           "publisher": {
             "@type": "Organization",
             "name": "Nebenkosten Ninja",
-            "url": "https://nebenkosten-ninja.vercel.app/"
+            "url": "https://nebenkosten-ninja.de/"
           }
         },
         {
@@ -2548,13 +2647,13 @@
               "@type": "ListItem",
               "position": 1,
               "name": "Start",
-              "item": "https://nebenkosten-ninja.vercel.app/"
+              "item": "https://nebenkosten-ninja.de/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Ratgeber",
-              "item": "https://nebenkosten-ninja.vercel.app/ratgeber/"
+              "item": "https://nebenkosten-ninja.de/ratgeber/"
             },
             {
               "@type": "ListItem",
