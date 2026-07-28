@@ -115,6 +115,10 @@ export async function createCheckout(origin: string, promoCode?: string, reportK
     success_url: `${origin}/?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/?canceled=1`,
     locale: 'de',
+    // Setzt nur die Kopfzeile der Checkout-Seite. Beleg-E-Mail und Kontoauszug
+    // tragen den Account-Namen bzw. den Descriptor-Prefix — beides Dashboard,
+    // siehe docs/stripe-go-live.md.
+    branding_settings: { display_name: 'Nebenkosten-Ninja' },
     // Codes are entered in our own field and applied here server-side. We do
     // NOT set allow_promotion_codes: Stripe's field rejects 100 % codes in live
     // mode, and two entry points would confuse users.
