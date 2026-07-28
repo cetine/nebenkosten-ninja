@@ -8,7 +8,7 @@ import { ResultsDashboard } from './components/ResultsDashboard';
 import { PdfUpload } from './components/PdfUpload';
 import { runChecks } from './engine/runChecks';
 import { validateInput, calculateMonths } from './engine/validate';
-import { parseDate, addMonths } from './engine/dates';
+import { einwendungsfrist } from './engine/dates';
 import { summarize } from './engine/summarize';
 import { BENCHMARKS } from './engine/benchmarks';
 import { generateLetter } from './letter/generateLetter';
@@ -386,14 +386,7 @@ function App() {
   );
   // Fingerprint of the report on screen: binds the checkout to this exact bill.
   const currentReportKey = useMemo(() => (lastInput ? reportKey(lastInput) : ''), [lastInput]);
-  const einwendungsfristEnd = useMemo(() => {
-    if (!lastInput?.receivedDate) return undefined;
-    const received = parseDate(lastInput.receivedDate);
-    if (!received) return undefined;
-    return addMonths(received, 12).toLocaleDateString('de-DE', {
-      day: '2-digit', month: '2-digit', year: 'numeric',
-    });
-  }, [lastInput]);
+  const frist = useMemo(() => einwendungsfrist(lastInput?.receivedDate), [lastInput]);
 
   return (
     <Layout>
@@ -461,7 +454,7 @@ function App() {
             results={results}
             summary={summary}
             billingPeriodMonths={billingMonths}
-            einwendungsfristEnd={einwendungsfristEnd}
+            einwendungsfrist={frist ?? undefined}
             unlocked={unlocked}
             verifying={verifying}
             reportKey={currentReportKey}
@@ -471,6 +464,7 @@ function App() {
             onAiApply={handleAiApply}
             onBeforeRedirect={() => savePendingCheck(makeSnapshot())}
             onReset={handleReset}
+            onEditInput={() => setView('form')}
           />
         </>
       )}

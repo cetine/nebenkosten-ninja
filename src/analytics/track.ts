@@ -18,7 +18,8 @@ export type AnalyticsEvent =
   | 'results_shown'
   | 'paywall_shown'
   | 'promo_used'
-  | 'purchase_completed';
+  | 'purchase_completed'
+  | 'ics_downloaded';
 
 export type ScoreBucket = 'gruen' | 'gelb' | 'rot';
 type DeviceClass = 'mobile' | 'desktop';

@@ -1,20 +1,24 @@
 import { useState } from 'react';
 import type { CheckResult, ResultSummary, UserInput } from '../engine/types';
 import type { ExtractedStatement } from '../pdf/parseStatementText';
+import type { Einwendungsfrist } from '../engine/dates';
+import { buildEinwendungsfristIcs } from '../calendar/buildIcs';
+import { downloadIcs } from '../calendar/downloadIcs';
 import { ResultCard } from './ResultCard';
 import { FORMAL_LABELS } from './formalLabels';
 import { Paywall } from './Paywall';
 import { LetterView } from './LetterView';
 import { AiReport } from './AiReport';
 import { de } from '../i18n/de';
-import { RotateCcw, Lock } from 'lucide-react';
+import { track } from '../analytics/track';
+import { RotateCcw, Lock, CalendarPlus } from 'lucide-react';
 
 type Props = {
   results: CheckResult[];
   summary: ResultSummary;
   billingPeriodMonths: number;
-  /** Formatted end date of the tenant's 12-month objection window (§556 Abs. 3 S. 5 BGB), if known */
-  einwendungsfristEnd?: string;
+  /** Ende der 12-Monats-Einwendungsfrist (§556 Abs. 3 S. 5–6 BGB), falls das Zugangsdatum bekannt ist */
+  einwendungsfrist?: Einwendungsfrist;
   unlocked: boolean;
   /** True while an existing unlock is being re-verified with the server */
   verifying?: boolean;
@@ -29,6 +33,8 @@ type Props = {
   onAiApply?: (statement: ExtractedStatement) => void;
   onBeforeRedirect: () => void;
   onReset: () => void;
+  /** Zurück in den Prüfbogen, ohne die Eingaben zu verwerfen */
+  onEditInput: () => void;
 };
 
 function scoreColor(score: number): string {
@@ -83,8 +89,8 @@ function LockedFindingRow({ result }: { result: CheckResult }) {
 }
 
 export function ResultsDashboard({
-  results, summary, billingPeriodMonths, einwendungsfristEnd, unlocked, verifying, reportKey, letterText,
-  input, statementText, onAiApply, onBeforeRedirect, onReset,
+  results, summary, billingPeriodMonths, einwendungsfrist, unlocked, verifying, reportKey, letterText,
+  input, statementText, onAiApply, onBeforeRedirect, onReset, onEditInput,
 }: Props) {
   const [aiLetter, setAiLetter] = useState<string | null>(null);
   const positionResults = results.filter(r => !r.category.startsWith('_') && r.ruleId !== 'missing_category');
@@ -113,10 +119,42 @@ export function ResultsDashboard({
         </p>
       )}
 
-      {einwendungsfristEnd && (
-        <p className="text-sm text-ink-soft font-body mb-4 max-w-2xl">
-          {de.results.einwendungsfrist.replace('{date}', einwendungsfristEnd)}
-        </p>
+      {einwendungsfrist ? (
+        <div className="mb-4 max-w-2xl">
+          <p className="text-sm text-ink-soft font-body">
+            {de.results.einwendungsfrist.replace('{date}', einwendungsfrist.label)}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              track('ics_downloaded');
+              downloadIcs(
+                buildEinwendungsfristIcs({
+                  deadline: einwendungsfrist.date,
+                  disputedTotalEur: summary.totalSavingPotentialEur,
+                  now: new Date(),
+                }),
+                'einwendungsfrist-nebenkostenabrechnung.ics'
+              );
+            }}
+            className="mt-2 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint hover:text-ink transition-colors duration-150"
+          >
+            <CalendarPlus size={14} aria-hidden="true" />
+            {de.results.calendarButton}
+          </button>
+          <p className="mt-1 text-xs text-ink-faint font-body">{de.results.calendarHint}</p>
+        </div>
+      ) : (
+        <div className="mb-4 max-w-2xl">
+          <p className="text-sm text-ink-soft font-body">{de.results.calendarMissingDate}</p>
+          <button
+            type="button"
+            onClick={onEditInput}
+            className="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint hover:text-ink transition-colors duration-150 underline decoration-line underline-offset-2"
+          >
+            {de.results.calendarMissingDateAction}
+          </button>
+        </div>
       )}
 
       {/* Verdikt: Doppellinie, drei Kennzahlen, dokumentarisch */}
