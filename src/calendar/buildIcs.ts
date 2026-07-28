@@ -22,6 +22,14 @@ export type IcsInput = {
   disputedTotalEur?: number;
   /** Zeitstempel für DTSTAMP; als Parameter, damit Tests deterministisch bleiben. */
   now: Date;
+  /**
+   * Fingerprint der geprüften Abrechnung (siehe payment/reportKey.ts), Teil
+   * der UID. Zwei VERSCHIEDENE Abrechnungen können dasselbe Zugangsdatum
+   * haben (z.B. zwei Nachträge im selben Umschlag) — ohne diesen Anteil
+   * würden ihre Termine kollidieren und sich beim Import gegenseitig
+   * überschreiben (BEFUND 6).
+   */
+  reportKey: string;
 };
 
 /** Puffer für Belegeinsicht und Postlauf — die Erinnerung liegt nicht auf dem Stichtag. */
@@ -29,6 +37,9 @@ export const REMINDER_DAYS_BEFORE = 28;
 
 const PRODID = '-//Nebenkosten-Ninja//Einwendungsfrist//DE';
 const UID_DOMAIN = 'nebenkosten-ninja.de';
+/** Rückweg zum Produkt: Der Termin überlebt den Report (nur im Speicher) und
+ *  localStorage — ohne Link hat die Nutzerin am Stichtag nichts in der Hand. */
+const PRODUCT_URL = 'https://nebenkosten-ninja.de/';
 
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder('utf-8');
@@ -68,8 +79,21 @@ function escapeText(value: string): string {
     .replace(/\r?\n/g, '\\n');
 }
 
-/** RFC 5545 §3.1: Zeilen auf 75 Oktett falten, Folgezeilen mit einem Leerzeichen. */
-function foldLine(line: string): string {
+/**
+ * RFC 5545 §3.1: Zeilen auf 75 Oktett falten, Folgezeilen mit einem Leerzeichen.
+ *
+ * Exportiert (statt privat), weil BEFUND 10 gezielt einen einzelnen
+ * Grenzfall testet: Landet der reine Byte-Schnitt exakt auf einem
+ * Leerzeichen, darf die entstehende Zeile NICHT darauf enden. Ein korrekter
+ * RFC-5545-Entfalter verliert dadurch nichts (CRLF+ein WSP sind reine
+ * Faltungsartefakte), aber jeder Transport, der Trailing-Whitespace pro Zeile
+ * trimmt (z.B. ein E-Mail-Gateway), würde sonst genau dieses Leerzeichen
+ * verschlucken und zwei Wörter verkleben. Die Verschiebung ins nächste
+ * Fragment ist verlustfrei: die Folgezeile bekommt dann zwei Leerzeichen
+ * (Faltungs-Marker + das echte Inhalts-Leerzeichen), von denen das Entfalten
+ * nur eines entfernt.
+ */
+export function foldLine(line: string): string {
   const bytes = textEncoder.encode(line);
   if (bytes.length <= 75) return line;
 
@@ -80,6 +104,8 @@ function foldLine(line: string): string {
     let end = Math.min(start + limit, bytes.length);
     // Nicht mitten in eine UTF-8-Sequenz schneiden.
     while (end > start && end < bytes.length && (bytes[end] & 0xc0) === 0x80) end -= 1;
+    // Nicht auf einem Leerzeichen enden — ins nächste Fragment schieben.
+    if (end < bytes.length && end - 1 > start && bytes[end - 1] === 0x20) end -= 1;
     parts.push(textDecoder.decode(bytes.subarray(start, end)));
     start = end;
     limit = 74; // Folgezeilen tragen ein führendes Leerzeichen.
@@ -106,6 +132,18 @@ function summaryWithAmount(baseSummary: string, disputedTotalEur: number | undef
   return escapeText(`${baseSummary} (${eur(disputedTotalEur)} strittig)`);
 }
 
+/**
+ * Satzfragment mit der strittigen Summe für die Beschreibung des
+ * Erinnerungstermins (BEFUND 4) — unabhängig von summaryWithAmount(), das nur
+ * den Titel bestückt. Leer, wenn kein Betrag vorliegt.
+ */
+function disputedAmountSentence(disputedTotalEur: number | undefined): string {
+  if (typeof disputedTotalEur !== 'number' || !Number.isFinite(disputedTotalEur) || disputedTotalEur <= 0) {
+    return '';
+  }
+  return ` Strittig laut Prüfbericht: ${eur(disputedTotalEur)}.`;
+}
+
 type EventInput = {
   uid: string;
   start: Date;
@@ -125,6 +163,10 @@ function renderEvent({ uid, start, summary, description, stamp }: EventInput): s
     `DTEND;VALUE=DATE:${dateStamp(addDays(start, 1))}`,
     `SUMMARY:${summary}`,
     `DESCRIPTION:${escapeText(description)}`,
+    // Der Termin überlebt den Report (nur im Speicher, ggf. gesperrt) und
+    // localStorage — ohne Rückweg hat die Nutzerin am Stichtag nichts in der
+    // Hand (BEFUND 4).
+    `URL:${PRODUCT_URL}`,
     'TRANSP:TRANSPARENT',
     'BEGIN:VALARM',
     'TRIGGER:PT9H',
@@ -135,10 +177,12 @@ function renderEvent({ uid, start, summary, description, stamp }: EventInput): s
   ];
 }
 
-export function buildEinwendungsfristIcs({ deadline, disputedTotalEur, now }: IcsInput): string {
+export function buildEinwendungsfristIcs({ deadline, disputedTotalEur, now, reportKey }: IcsInput): string {
   const stamp = utcStamp(now);
   const reminderDate = addDays(deadline, -REMINDER_DAYS_BEFORE);
-  const key = dateStamp(deadline);
+  // reportKey macht die UID eindeutig, auch wenn zwei verschiedene
+  // Abrechnungen dasselbe Zugangsdatum tragen (BEFUND 6).
+  const key = `${dateStamp(deadline)}-${reportKey}`;
 
   const lines = [
     'BEGIN:VCALENDAR',
@@ -150,7 +194,11 @@ export function buildEinwendungsfristIcs({ deadline, disputedTotalEur, now }: Ic
       uid: `nn-widerspruch-${key}@${UID_DOMAIN}`,
       start: reminderDate,
       summary: summaryWithAmount('Widerspruchsbrief abschicken', disputedTotalEur),
-      description: 'In vier Wochen endet die Einwendungsfrist (§556 BGB).',
+      description:
+        'In vier Wochen endet die Einwendungsfrist (§556 BGB).' +
+        disputedAmountSentence(disputedTotalEur) +
+        ' Widerspruchsbrief abschicken und bei Bedarf Belegeinsicht verlangen.' +
+        ' Prüfbericht erneut abrufbar unter nebenkosten-ninja.de.',
       stamp,
     }),
     ...renderEvent({
@@ -159,8 +207,11 @@ export function buildEinwendungsfristIcs({ deadline, disputedTotalEur, now }: Ic
       summary: escapeText('Letzter Tag der Einwendungsfrist'),
       description:
         'Heute endet die 12-Monats-Einwendungsfrist nach §556 Abs. 3 S. 5-6 BGB.' +
-        ' Danach sind Einwendungen gegen diese Abrechnung ausgeschlossen.' +
-        ' Prüfbericht und Belegeinsicht griffbereit halten, falls noch offene Fragen bestehen.',
+        ' Danach sind Einwendungen gegen diese Abrechnung in der Regel ausgeschlossen' +
+        ' (Ausnahme: hast du die Verspätung nicht zu vertreten, bleiben sie es laut' +
+        ' §556 Abs. 3 S. 6 BGB weiterhin).' +
+        ' Prüfbericht und Belegeinsicht griffbereit halten, falls noch offene Fragen bestehen.' +
+        ' Prüfbericht erneut abrufbar unter nebenkosten-ninja.de.',
       stamp,
     }),
     'END:VCALENDAR',

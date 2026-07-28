@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildEinwendungsfristIcs, REMINDER_DAYS_BEFORE } from '../buildIcs';
+import { buildEinwendungsfristIcs, REMINDER_DAYS_BEFORE, foldLine } from '../buildIcs';
 
 const NOW = new Date(2026, 6, 28, 10, 30, 0);
 const DEADLINE = new Date(2027, 0, 15);
+const REPORT_KEY = 'r1abc';
 
-const ics = () => buildEinwendungsfristIcs({ deadline: DEADLINE, disputedTotalEur: 248.5, now: NOW });
+const ics = () => buildEinwendungsfristIcs({ deadline: DEADLINE, disputedTotalEur: 248.5, now: NOW, reportKey: REPORT_KEY });
 
 describe('buildEinwendungsfristIcs', () => {
   it('rahmt einen gültigen Kalender', () => {
@@ -46,7 +47,23 @@ describe('buildEinwendungsfristIcs', () => {
     expect(uids).toHaveLength(2);
     expect(new Set(uids).size).toBe(2);
     expect(uids.every((u) => u.endsWith('@nebenkosten-ninja.de'))).toBe(true);
-    expect(buildEinwendungsfristIcs({ deadline: DEADLINE, now: new Date(2026, 8, 1) })).toContain(uids[0]);
+    // Stabil: gleiche Abrechnung (gleicher reportKey), anderes "now" -> gleiche UID.
+    expect(buildEinwendungsfristIcs({ deadline: DEADLINE, now: new Date(2026, 8, 1), reportKey: REPORT_KEY })).toContain(uids[0]);
+  });
+
+  describe('UID-Kollision zweier Abrechnungen mit gleichem Zugangsdatum (BEFUND 6)', () => {
+    it('erzeugt unterschiedliche UIDs für zwei verschiedene Abrechnungen mit derselben Frist', () => {
+      const uidsA = [...buildEinwendungsfristIcs({ deadline: DEADLINE, now: NOW, reportKey: 'reportA' }).matchAll(/^UID:(.+)\r$/gm)].map((m) => m[1]);
+      const uidsB = [...buildEinwendungsfristIcs({ deadline: DEADLINE, now: NOW, reportKey: 'reportB' }).matchAll(/^UID:(.+)\r$/gm)].map((m) => m[1]);
+      expect(uidsA[0]).not.toBe(uidsB[0]);
+      expect(uidsA[1]).not.toBe(uidsB[1]);
+    });
+
+    it('erzeugt dieselben UIDs für dieselbe Abrechnung, unabhängig vom Betrag', () => {
+      const withAmount = [...buildEinwendungsfristIcs({ deadline: DEADLINE, now: NOW, reportKey: REPORT_KEY, disputedTotalEur: 100 }).matchAll(/^UID:(.+)\r$/gm)].map((m) => m[1]);
+      const withoutAmount = [...buildEinwendungsfristIcs({ deadline: DEADLINE, now: NOW, reportKey: REPORT_KEY }).matchAll(/^UID:(.+)\r$/gm)].map((m) => m[1]);
+      expect(withAmount).toEqual(withoutAmount);
+    });
   });
 
   it('setzt DTSTAMP als echtes UTC aus dem übergebenen Zeitpunkt', () => {
@@ -65,7 +82,7 @@ describe('buildEinwendungsfristIcs', () => {
   });
 
   it('lässt die Summe weg, wenn keine übergeben wurde', () => {
-    const out = buildEinwendungsfristIcs({ deadline: DEADLINE, now: NOW });
+    const out = buildEinwendungsfristIcs({ deadline: DEADLINE, now: NOW, reportKey: REPORT_KEY });
     expect(out).not.toContain('undefined');
     expect(out).not.toContain('NaN');
   });
@@ -94,5 +111,71 @@ describe('buildEinwendungsfristIcs', () => {
 
   it('setzt für jeden Termin eine Erinnerung am Morgen', () => {
     expect(ics().match(/BEGIN:VALARM/g)).toHaveLength(2);
+  });
+
+  describe('Rückweg zum Produkt (BEFUND 4)', () => {
+    it('setzt eine URL-Property auf jeden Termin', () => {
+      const out = ics();
+      expect(out.match(/^URL:https:\/\/nebenkosten-ninja\.de\/\r$/gm)).toHaveLength(2);
+    });
+
+    it('nennt in der Beschreibung des Erinnerungstermins Belegeinsicht und den strittigen Betrag', () => {
+      const unfolded = ics().replace(/\r\n[ \t]/g, '');
+      const reminderDescription = unfolded.match(/^DESCRIPTION:(.*)\r$/m)?.[1] ?? '';
+      expect(reminderDescription).toContain('Belegeinsicht');
+      expect(reminderDescription).toContain('248\\,50');
+    });
+
+    it('nennt in beiden Beschreibungen den Weg zurück zum Produkt', () => {
+      const unfolded = ics().replace(/\r\n[ \t]/g, '');
+      const descriptions = [...unfolded.matchAll(/^DESCRIPTION:(.*)\r$/gm)].map((m) => m[1]);
+      // Nur die VEVENT-DESCRIPTION zählt hier (nicht die VALARM-DESCRIPTION,
+      // die den Titel wiederholt) — beide Vorkommen matchen aber trotzdem,
+      // weil die VALARM-DESCRIPTION der Titel ist und den Link nicht braucht.
+      const veventDescriptions = descriptions.filter((d) => d.length > 60);
+      expect(veventDescriptions).toHaveLength(2);
+      for (const d of veventDescriptions) {
+        expect(d).toContain('nebenkosten-ninja.de');
+      }
+    });
+  });
+
+  describe('Vorbehalt aus §556 Abs. 3 S. 6 BGB (BEFUND 8)', () => {
+    it('erklärt die Nutzerin nach Fristablauf nicht fälschlich für rechtlos', () => {
+      const unfolded = ics().replace(/\r\n[ \t]/g, '');
+      const descriptions = [...unfolded.matchAll(/^DESCRIPTION:(.*)\r$/gm)].map((m) => m[1]);
+      const deadlineDescription = descriptions.find((d) => d.includes('Heute endet'));
+      expect(deadlineDescription).toBeDefined();
+      expect(deadlineDescription).toContain('Ausnahme');
+      expect(deadlineDescription).toContain('556 Abs. 3 S. 6 BGB');
+    });
+  });
+
+  describe('foldLine (BEFUND 10: kein Trailing-Whitespace an Faltgrenzen)', () => {
+    it('endet nie auf einem Leerzeichen, selbst wenn der 75-Oktett-Schnitt genau darauf fiele', () => {
+      // Konstruiert absichtlich so, dass der naive Byte-Schnitt bei Oktett 75
+      // exakt auf das Leerzeichen zwischen den beiden Wörtern fällt: "X:" (2) +
+      // 72 × "a" füllen die Bytes 0..73, das Leerzeichen liegt auf Byte 74 —
+      // exakt der letzte Index, den ein 75-Oktett-Schnitt (Bytes 0..74) noch
+      // mitnehmen würde.
+      const line = 'X:' + 'a'.repeat(72) + ' ' + 'b'.repeat(20);
+      const folded = foldLine(line);
+      const physicalLines = folded.split('\r\n');
+      expect(physicalLines.length).toBeGreaterThan(1);
+      for (const l of physicalLines) {
+        expect(l.endsWith(' ')).toBe(false);
+      }
+    });
+
+    it('bleibt nach Standard-Entfaltung (CRLF + genau ein WSP entfernen) inhaltsgleich zum Original', () => {
+      const line = 'X:' + 'a'.repeat(72) + ' ' + 'b'.repeat(20);
+      const folded = foldLine(line);
+      const unfolded = folded.replace(/\r\n[ \t]/g, '');
+      expect(unfolded).toBe(line);
+    });
+
+    it('lässt kurze Zeilen unverändert', () => {
+      expect(foldLine('X:kurz')).toBe('X:kurz');
+    });
   });
 });
