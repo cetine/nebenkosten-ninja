@@ -18,7 +18,7 @@ describe('generierte Rechtsseiten', () => {
       const html = readFileSync(join(ROOT, 'public', `${doc.slug}.html`), 'utf8');
       expect(html).toContain(`<title>${doc.title} | Nebenkosten-Ninja</title>`);
       expect(html).toContain(`<link rel="canonical" href="https://nebenkosten-ninja.de/${doc.slug}" />`);
-      expect(html).toContain(doc.bodyHtml.slice(0, 60));
+      expect(html).toContain(doc.bodyHtml);
       expect(html).not.toMatch(/\{\{[A-Z_]+\}\}/);
     }
   });

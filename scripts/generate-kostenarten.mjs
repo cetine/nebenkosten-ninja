@@ -1,15 +1,21 @@
 /**
  * Generates the programmatic /ratgeber/<kostenart> pages (one per BetrKV cost type)
- * from scripts/kostenarten-data.ts, using the shared visual shell in
- * docs/seo/template.html, plus the /ratgeber/ hub page, and rewrites
- * public/sitemap.xml (with lastmod).
+ * from scripts/kostenarten-data.ts, the /ratgeber/ hub page, and the four static
+ * legal pages (/impressum, /datenschutz, /agb, /widerruf) from
+ * src/legal/documents.ts — all using the shared visual shell in
+ * docs/seo/template.html — and rewrites public/sitemap.xml (with lastmod).
  *
  * Hash-gating: the normalized page content is hashed per slug into
  * scripts/.content-hashes.json ({hash, lastmod, datePublished}). dateModified,
  * sitemap lastmod and the visible "Zuletzt aktualisiert" line only move when
- * the content hash actually changed; datePublished is carried over and never
- * changes. The 5 hand-written pillar pages and the SPA root are hash-gated on
- * their file content for sitemap lastmod purposes.
+ * the content hash actually changed; datePublished is carried over (recovered
+ * from the existing file's JSON-LD when the hash store is missing an entry,
+ * see carriedDatePublished) and never changes once set. The 5 hand-written
+ * pillar pages and the SPA root are hash-gated on their file content for
+ * sitemap lastmod purposes; the pillar pages additionally get their
+ * <footer class="site"> block re-synced from the current template on every
+ * run (see syncPillarFooter), so footer-only template changes (e.g. the legal
+ * links) propagate without a manual patch of those 5 files.
  *
  * Run: npm run generate:seo   (re-run after changing data or template)
  */
@@ -22,7 +28,8 @@ import { LEGAL_DOCUMENTS } from '../src/legal/documents.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE_URL = 'https://nebenkosten-ninja.de';
-const OUT_DIR = join(ROOT, 'public', 'ratgeber');
+const PUBLIC_DIR = join(ROOT, 'public');
+const OUT_DIR = join(PUBLIC_DIR, 'ratgeber');
 const HASHES_PATH = join(ROOT, 'scripts', '.content-hashes.json');
 const TODAY = new Date().toISOString().slice(0, 10);
 const DATE_PUBLISHED = '2026-07-08';
@@ -79,9 +86,14 @@ function normalizedMainText(html) {
 const readMinutes = (text) =>
   Math.max(MIN_READ_MINUTES, Math.ceil(text.split(/\s+/).length / WORDS_PER_MINUTE));
 
-/** datePublished must never change: carry it over from the existing file if present */
-function carriedDatePublished(slug, prevEntry) {
-  const file = join(OUT_DIR, `${slug}.html`);
+/**
+ * datePublished must never change: carry it over from the existing file if
+ * present. `dir` is the directory the slug's HTML file actually lives in —
+ * public/ratgeber for Kostenarten/pillar/hub pages, public/ directly for the
+ * legal pages (see LEGAL_DOCUMENTS loop below).
+ */
+function carriedDatePublished(slug, prevEntry, dir = OUT_DIR) {
+  const file = join(dir, `${slug}.html`);
   if (existsSync(file)) {
     const m = readFileSync(file, 'utf8').match(/"datePublished":\s*"(\d{4}-\d{2}-\d{2})"/);
     if (m) return m[1];
@@ -316,6 +328,7 @@ function renderLegalPage(doc, { updated }) {
     description: doc.metaDescription,
     inLanguage: 'de-DE',
     url,
+    datePublished: doc.datePublished,
     publisher: ORG,
   });
 
@@ -334,6 +347,22 @@ function renderLegalPage(doc, { updated }) {
     .replace('{{JSONLD_BLOCKS}}', jsonldBlocks);
 
   return `${head}${main}${shellBottom}`;
+}
+
+/**
+ * Splices the current <footer class="site">…</footer> block from template.html
+ * into a hand-curated pillar page, leaving its hand-written <main> content and
+ * everything else untouched. Keeps the 5 pillar pages' footer (incl. the legal
+ * links) in sync with the template automatically instead of requiring a manual
+ * re-patch every time the template footer changes.
+ */
+function syncPillarFooter(html) {
+  const templateFooter = template.match(/<footer class="site">[\s\S]*?<\/footer>/)?.[0];
+  if (!templateFooter) throw new Error('template.html: <footer class="site"> block not found');
+  if (!/<footer class="site">[\s\S]*?<\/footer>/.test(html)) {
+    throw new Error('pillar page: <footer class="site"> block not found');
+  }
+  return html.replace(/<footer class="site">[\s\S]*?<\/footer>/, templateFooter);
 }
 
 function renderSitemap(entries) {
@@ -408,22 +437,37 @@ for (const k of KOSTENARTEN) {
 }
 
 // Rechtsseiten: eigene Dateien direkt unter public/, gehasht wie der Hub.
+// datePublished wird wie bei den Kostenarten-Seiten aus der bereits vorhandenen
+// Datei zurückgelesen (hier: public/, nicht public/ratgeber/) und landet im
+// WebPage-JSON-LD, damit der Selbstheilungspfad tatsächlich greift.
 for (const doc of LEGAL_DOCUMENTS) {
-  const draft = renderLegalPage(doc, { updated: 'SENTINEL' });
+  const datePublished = carriedDatePublished(doc.slug, prevStore[doc.slug], PUBLIC_DIR);
+  const page = { ...doc, datePublished };
+
+  const draft = renderLegalPage(page, { updated: 'SENTINEL' });
   const hash = sha256(normalizedMainText(draft));
-  const entry = gateEntry(prevStore, doc.slug, hash, carriedDatePublished(doc.slug, prevStore[doc.slug]));
+  const entry = gateEntry(prevStore, doc.slug, hash, datePublished);
   entries[doc.slug] = entry;
-  const html = renderLegalPage(doc, { updated: formatDateDe(entry.lastmod) });
+  const html = renderLegalPage(page, { updated: formatDateDe(entry.lastmod) });
   const leftover = html.match(/\{\{[A-Z_]+\}\}/);
   if (leftover) throw new Error(`Unfilled placeholder ${leftover[0]} in ${doc.slug}`);
-  writeFileSync(join(ROOT, 'public', `${doc.slug}.html`), html);
+  writeFileSync(join(PUBLIC_DIR, `${doc.slug}.html`), html);
 }
 
-// Pillar pages (hand-written, not generated here) and the SPA root: hash the
-// file content so their sitemap lastmod only moves when the file changes.
+// Pillar pages (hand-written <main>, not generated here) and the SPA root:
+// hash the file content so their sitemap lastmod only moves when the file
+// changes. The footer is synced from the current template on every run, so
+// footer changes (e.g. the legal links) propagate without a manual re-patch.
 for (const p of PILLARS) {
   const file = join(OUT_DIR, `${p.slug}.html`);
-  const hash = sha256(existsSync(file) ? readFileSync(file, 'utf8') : p.slug);
+  let content = p.slug;
+  if (existsSync(file)) {
+    const current = readFileSync(file, 'utf8');
+    const synced = syncPillarFooter(current);
+    if (synced !== current) writeFileSync(file, synced);
+    content = synced;
+  }
+  const hash = sha256(content);
   entries[p.slug] = gateEntry(prevStore, p.slug, hash, carriedDatePublished(p.slug, prevStore[p.slug]));
 }
 {
@@ -432,7 +476,7 @@ for (const p of PILLARS) {
   entries.root = gateEntry(prevStore, 'root', hash, prevStore.root?.datePublished ?? DATE_PUBLISHED);
 }
 
-writeFileSync(join(ROOT, 'public', 'sitemap.xml'), renderSitemap(entries));
+writeFileSync(join(PUBLIC_DIR, 'sitemap.xml'), renderSitemap(entries));
 writeFileSync(HASHES_PATH, `${JSON.stringify(entries, null, 2)}\n`);
 console.log(
   `Generated ${KOSTENARTEN.length} Kostenarten pages + /ratgeber/ hub + sitemap.xml ` +
