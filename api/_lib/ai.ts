@@ -274,6 +274,26 @@ export function extractJsonObject(text: string): unknown {
 }
 
 /**
+ * Modellausgaben sind Fremddaten. Ein Zugangsdatum wird zur Grundlage einer
+ * Rechtsfrist — es darf nur durch, wenn es ein echtes TT.MM.JJJJ-Datum ist.
+ */
+export function normalizeReceivedDate(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value.trim());
+  if (!match) return undefined;
+  const [, dd, mm, yyyy] = match;
+  const day = Number(dd);
+  const month = Number(mm);
+  const year = Number(yyyy);
+  if (year < 2000 || year > 2100) return undefined;
+  const date = new Date(year, month - 1, day);
+  if (date.getDate() !== day || date.getMonth() !== month - 1 || date.getFullYear() !== year) {
+    return undefined;
+  }
+  return `${dd}.${mm}.${yyyy}`;
+}
+
+/**
  * Extracts cost positions + metadata from raw statement text. The text is
  * untrusted user data — the system prompt pins it as data, not instructions.
  */
@@ -335,7 +355,7 @@ export async function aiExtractPositions(statementText: string): Promise<AiExtra
       ...(p.customLabel ? { customLabel: String(p.customLabel).slice(0, 80) } : {}),
     }));
 
-  return { ...result, positions };
+  return { ...result, positions, receivedDate: normalizeReceivedDate(result.receivedDate) };
 }
 
 /**

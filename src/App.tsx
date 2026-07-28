@@ -306,6 +306,7 @@ function App() {
     if (statement.periodStart) setBillingStart(isoFromDDMMYYYY(statement.periodStart));
     if (statement.periodEnd) setBillingEnd(isoFromDDMMYYYY(statement.periodEnd));
     if (statement.nachzahlungEur) setNachzahlung(String(statement.nachzahlungEur));
+    if (statement.receivedDate) setReceivedDate(isoFromDDMMYYYY(statement.receivedDate));
     if (statement.rawText) setStatementText(statement.rawText);
   }, []);
 
@@ -316,14 +317,16 @@ function App() {
     const nextStart = billingStart || (statement.periodStart ? isoFromDDMMYYYY(statement.periodStart) : '');
     const nextEnd = billingEnd || (statement.periodEnd ? isoFromDDMMYYYY(statement.periodEnd) : '');
     const nextNachzahlung = nachzahlung || (statement.nachzahlungEur ? String(statement.nachzahlungEur) : '');
+    const nextReceivedDate = receivedDate || (statement.receivedDate ? isoFromDDMMYYYY(statement.receivedDate) : '');
     setPositions(nextPositions);
     setSizeSqm(nextSize);
     setBillingStart(nextStart);
     setBillingEnd(nextEnd);
     setNachzahlung(nextNachzahlung);
+    setReceivedDate(nextReceivedDate);
     runAnalysis(buildInput({
       sizeSqm: nextSize, persons, billingStart: nextStart, billingEnd: nextEnd,
-      receivedDate, nachzahlung: nextNachzahlung, heatingShare, co2Split,
+      receivedDate: nextReceivedDate, nachzahlung: nextNachzahlung, heatingShare, co2Split,
       positions: nextPositions,
     }), { keepUnlock: true });
   }, [positions, sizeSqm, billingStart, billingEnd, nachzahlung, persons, receivedDate, heatingShare, co2Split, buildInput, runAnalysis]);
