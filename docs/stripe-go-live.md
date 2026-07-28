@@ -79,10 +79,17 @@ Ein Nebenkosten-Kunde sähe also „Vertragsklar" → Verwirrung, Chargeback-Ris
 
 ## Bekannte Design-Entscheidungen / Grenzen
 
-- **Kein Webhook:** Freischaltung passiert beim Redirect. Schließt jemand den Tab
-  zwischen Zahlung und Rückkehr, ist der Kauf bezahlt, aber nicht freigeschaltet →
-  der Stripe-Beleg (s. o.) + 14-Tage-Geld-zurück fangen das ab. Bei Volumen später:
-  Webhook + Magic-Link per E-Mail.
+### Bezahlt, aber nicht freigeschaltet
+
+Es gibt keinen Webhook. Wenn eine Zahlung durchgeht, die Freischaltung aber nicht
+ankommt (Browser geschlossen, localStorage verloren, Gerätewechsel), ist der einzige
+Beleg der Kundin die Stripe-Zahlungsbestätigung per E-Mail.
+
+Vorgehen: Zahlung im Stripe-Dashboard anhand von Betrag und Zeitpunkt verifizieren,
+dann per Kulanz erstatten (Stripe → Payment → Refund). Es gibt **keine** beworbene
+Geld-zurück-Garantie — die Zusage wurde mit Commit `42ddc26` aus der Oberfläche
+entfernt. Kulanz bleibt Einzelfallentscheidung und wird nirgends als Anspruch
+dargestellt.
 - **Unlock ist Geräte-lokal** (localStorage): Gerätewechsel = kein Zugriff auf den
   gekauften Report. Bewusster MVP-Trade-off (keine Accounts, keine Datenbank).
 - **Preisänderung** (z. B. 5 € → 9,90 €): EINE Zeile in `api/_lib/pricing.ts`
