@@ -152,6 +152,31 @@ const defaultBump: BumpFn = async (rule, identifier) => {
   return count;
 };
 
+/**
+ * One-shot "has this window already fired" gate, built on the SAME atomic counter store as
+ * `enforceRateLimit` (not a rate limit itself — nothing is ever blocked by it, and it never
+ * writes an HTTP response). Returns `true` only the FIRST time it's called for a given (rule,
+ * identifier) pair within `rule.windowSeconds`; every later call in the same window returns
+ * `false`. Atomic across concurrent callers and Vercel function instances — the underlying bump
+ * is the same `INSERT ... ON CONFLICT ... DO UPDATE ... RETURNING` statement `enforceRateLimit`
+ * uses, so exactly one caller ever sees `true` per window even under concurrency. This is the
+ * reason it exists instead of an in-process module-level flag: a serverless function runs many
+ * concurrent instances, each with its own memory, so an in-memory flag would fire once PER
+ * INSTANCE rather than once per window. Never throws: a store failure resolves to `false` (stay
+ * silent rather than risk spamming on top of an already-broken counter).
+ */
+export async function firstInWindow(
+  rule: RateLimitRule,
+  identifier: string,
+  bump: BumpFn = defaultBump,
+): Promise<boolean> {
+  try {
+    return (await bump(rule, identifier)) === 1;
+  } catch {
+    return false;
+  }
+}
+
 export type EnforceRateLimitOptions = {
   /** Overrides the per-request identifier (default: `clientIp(req)`). Pass
    *  `GLOBAL_RATE_LIMIT_IDENTIFIER` for a rule meant to be shared across every caller
@@ -160,8 +185,11 @@ export type EnforceRateLimitOptions = {
   /** Called with the freshly-bumped count whenever `bump` succeeds (never on a store
    *  failure). Lets a caller raise its own early warning — over the existing error
    *  telemetry — before the hard limit is actually hit, without changing this function's
-   *  allow/deny contract or its callers' existing signatures. */
-  onCount?: (count: number) => void;
+   *  allow/deny contract or its callers' existing signatures. Awaited before
+   *  `enforceRateLimit` returns (may return a Promise) — deliberately not fire-and-forget:
+   *  a Vercel function instance can be frozen/torn down right after the response is sent,
+   *  so an un-awaited side effect started here is not guaranteed to ever complete. */
+  onCount?: (count: number) => void | Promise<void>;
   /** Error code returned in the 429 body's `error` field when this rule is exceeded.
    *  Defaults to `'rate_limited'` — the contract every existing caller (ocr/checkout/verify/
    *  track) already expects. Override only when the client needs to tell this rule's 429
@@ -203,7 +231,7 @@ export async function enforceRateLimit(
     return true;
   }
 
-  options.onCount?.(count);
+  await options.onCount?.(count);
 
   if (count > rule.limit) {
     res.setHeader('Retry-After', String(rule.windowSeconds));

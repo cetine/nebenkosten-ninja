@@ -1,7 +1,9 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { buildAnthropicContent, MAX_IMAGE_BASE64_BYTES, aiExtractPositionsFromImages, AiUnavailableError } from '../ai';
+import {
+  buildAnthropicContent, MAX_IMAGE_BASE64_BYTES, aiExtractPositionsFromImages, AiUnavailableError, isVisionConfigured,
+} from '../ai';
 import { RATE_LIMITS } from '../rateLimit';
-import visionExtractHandler from '../../vision-extract';
+import visionExtractHandler, { VISION_GLOBAL_WARNING_THRESHOLD } from '../../vision-extract';
 import type { ApiRequest, ApiResponse } from '../http';
 
 // Starts with the JPEG magic-byte base64 prefix ("/9j/", the base64 encoding of the 0xFF 0xD8 0xFF
@@ -23,6 +25,41 @@ function mockRes() {
 
 const fromSite = (body: unknown) =>
   ({ method: 'POST', headers: { origin: 'https://nebenkosten-ninja.de' }, body }) as ApiRequest;
+
+/**
+ * A fetch mock that behaves like the real Supabase-backed rate limiter and analytics sink:
+ * every `bump_rate_limit` RPC call is routed by its `(p_bucket, p_identifier)` pair — the same
+ * scope the real Postgres counter uses — to an independently incrementing counter (seedable by
+ * bucket name, applied to every identifier in that bucket, so a test can start a bucket already
+ * near its limit), every `POST /rest/v1/errors` is recorded, and anything else (the actual model
+ * call) resolves to `modelResponse`. Used for the multi-bucket, multi-request "globale
+ * Notbremse" scenarios below, where a rigid `.mockResolvedValueOnce(...)` chain would be too
+ * brittle to express a sequence of requests or a mix of independently-bumped buckets/identifiers.
+ */
+function makeBackedFetch(options: { seed?: Record<string, number>; modelResponse?: unknown } = {}) {
+  const seed = options.seed ?? {};
+  const counts: Record<string, number> = {};
+  const errorPosts: Array<Record<string, unknown>> = [];
+  const modelResponse = options.modelResponse ?? {
+    content: [{ type: 'tool_use', name: 'record_statement', input: { positions: [] } }],
+  };
+  const fn = vi.fn(async (url: string, init?: { body?: string }) => {
+    if (url.includes('/rpc/bump_rate_limit')) {
+      const body = JSON.parse(init?.body ?? '{}') as { p_bucket: string; p_identifier: string };
+      const key = `${body.p_bucket}::${body.p_identifier}`;
+      const start = seed[body.p_bucket] ?? 0;
+      counts[key] = (counts[key] ?? start) + 1;
+      return { ok: true, json: () => Promise.resolve(counts[key]) };
+    }
+    if (url.includes('/rest/v1/errors')) {
+      const rows = JSON.parse(init?.body ?? '[]') as Array<Record<string, unknown>>;
+      errorPosts.push(...rows);
+      return { ok: true, json: () => Promise.resolve(true) };
+    }
+    return { ok: true, json: () => Promise.resolve(modelResponse) };
+  });
+  return { fn, counts, errorPosts };
+}
 
 describe('buildAnthropicContent', () => {
   it('sendet reinen Text, wenn keine Bilder dabei sind', () => {
@@ -118,6 +155,41 @@ describe('aiExtractPositionsFromImages', () => {
   });
 });
 
+describe('isVisionConfigured', () => {
+  const ORIGINAL = { ...process.env };
+  beforeEach(() => {
+    delete process.env.ANTHROPIC_API_KEY;
+    delete process.env.AI_PROVIDER;
+    delete process.env.AI_API_KEY;
+    delete process.env.AI_MODEL;
+  });
+  afterEach(() => {
+    process.env = { ...ORIGINAL };
+  });
+
+  it('is false without any provider key (same as isAiConfigured)', () => {
+    expect(isVisionConfigured()).toBe(false);
+  });
+
+  it('is true for the Anthropic provider once a key is set — no AI_MODEL requirement there', () => {
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+    expect(isVisionConfigured()).toBe(true);
+  });
+
+  it('is false for the OpenAI-compatible provider with a key but no explicit AI_MODEL (its free-tier default has no vision guarantee)', () => {
+    process.env.AI_PROVIDER = 'openai-compatible';
+    process.env.AI_API_KEY = 'sk-or-test';
+    expect(isVisionConfigured()).toBe(false);
+  });
+
+  it('is true for the OpenAI-compatible provider once AI_MODEL is explicitly set', () => {
+    process.env.AI_PROVIDER = 'openai-compatible';
+    process.env.AI_API_KEY = 'sk-or-test';
+    process.env.AI_MODEL = 'openai/gpt-4o-mini';
+    expect(isVisionConfigured()).toBe(true);
+  });
+});
+
 describe('vision-extract handler (free photo fallback, no paid session)', () => {
   beforeEach(() => {
     delete process.env.ANTHROPIC_API_KEY;
@@ -166,7 +238,7 @@ describe('vision-extract handler (free photo fallback, no paid session)', () => 
     expect(res.statusCode).toBe(400);
   });
 
-  it('rejects an image whose base64 does not start with the JPEG magic bytes with 400 (Befund 2)', async () => {
+  it('rejects an image whose base64 does not start with the JPEG magic bytes with 400 (Review Runde 1, Befund 2)', async () => {
     const res = mockRes();
     // Correct mediaType, non-empty base64 — but random content, not an actual JPEG.
     await visionExtractHandler(fromSite({ images: [{ mediaType: 'image/jpeg', base64: 'not-a-real-jpeg' }] }), res);
@@ -182,14 +254,17 @@ describe('vision-extract handler (free photo fallback, no paid session)', () => 
     expect(res.body).toEqual({ error: 'images_too_large' });
   });
 
-  it('returns 503 when AI is not configured', async () => {
+  it('returns 503 when AI is not configured, without ever touching the network (per-IP bucket is inert, global bucket is never reached)', async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
     const res = mockRes();
     await visionExtractHandler(fromSite({ images: [image] }), res);
     expect(res.statusCode).toBe(503);
     expect(res.body).toEqual({ error: 'ai_unavailable' });
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('returns 503 (not a generic 500) when the OpenAI-compatible transport refuses images without an explicit AI_MODEL', async () => {
+  it('returns 503 via the isVisionConfigured pre-check when images are set but AI_MODEL is not explicit (openai-compatible has no vision guarantee)', async () => {
     process.env.AI_PROVIDER = 'openai-compatible';
     process.env.AI_API_KEY = 'sk-or-test';
     const fetchSpy = vi.fn();
@@ -226,7 +301,7 @@ describe('vision-extract handler (free photo fallback, no paid session)', () => 
 
 describe('vision-extract handler — globale Notbremse (RATE_LIMITS.visionGlobal)', () => {
   beforeEach(() => {
-    delete process.env.ANTHROPIC_API_KEY;
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
     delete process.env.AI_PROVIDER;
     delete process.env.AI_API_KEY;
     delete process.env.AI_MODEL;
@@ -239,70 +314,90 @@ describe('vision-extract handler — globale Notbremse (RATE_LIMITS.visionGlobal
   });
 
   it('antwortet 429 capacity_exhausted, wenn NUR der globale Bucket erschöpft ist (Pro-IP-Bucket ist noch im grünen Bereich)', async () => {
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(1) }) // vision (pro IP): unauffällig
-      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(RATE_LIMITS.visionGlobal.limit + 1) }); // visionGlobal: über dem Deckel
-    vi.stubGlobal('fetch', fetchMock);
+    const { fn } = makeBackedFetch({ seed: { [RATE_LIMITS.visionGlobal.bucket]: RATE_LIMITS.visionGlobal.limit } });
+    vi.stubGlobal('fetch', fn);
     const res = mockRes();
     await visionExtractHandler(fromSite({ images: [image] }), res);
     expect(res.statusCode).toBe(429);
     expect(res.body).toEqual({ error: 'capacity_exhausted' });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('bumpt den globalen Bucket mit einem festen Bezeichner, nicht der IP', async () => {
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(1) })
-      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(1) });
-    vi.stubGlobal('fetch', fetchMock);
+    const { fn } = makeBackedFetch();
+    vi.stubGlobal('fetch', fn);
     const res = mockRes();
     await visionExtractHandler(fromSite({ images: [image] }), res);
+    expect(res.statusCode).toBe(200);
 
-    const globalCallBody = JSON.parse((fetchMock.mock.calls[1][1] as { body: string }).body);
-    expect(globalCallBody.p_bucket).toBe(RATE_LIMITS.visionGlobal.bucket);
+    const globalBumpCall = fn.mock.calls.find(([url, init]) => {
+      if (!url.includes('/rpc/bump_rate_limit')) return false;
+      const body = JSON.parse((init as { body: string }).body) as { p_bucket: string };
+      return body.p_bucket === RATE_LIMITS.visionGlobal.bucket;
+    });
+    expect(globalBumpCall).toBeDefined();
+    const globalCallBody = JSON.parse((globalBumpCall![1] as { body: string }).body);
     expect(globalCallBody.p_identifier).toBe('global');
   });
 
-  it('meldet eine Warnung über insertError, sobald der globale Bucket ~2/3 seines Kontingents erreicht (noch unterhalb des Deckels)', async () => {
-    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
-    const warningCount = Math.ceil(RATE_LIMITS.visionGlobal.limit * 2 / 3);
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(1) }) // vision (pro IP)
-      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(warningCount) }) // visionGlobal: an der Warnschwelle, noch <= limit
-      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(true) }) // insertError -> POST /rest/v1/errors
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({
-          content: [{ type: 'tool_use', name: 'record_statement', input: { positions: [] } }],
-        }),
-      }); // der eigentliche Modellaufruf, da alle Wächter grün sind
-    vi.stubGlobal('fetch', fetchMock);
-    const res = mockRes();
-    await visionExtractHandler(fromSite({ images: [image] }), res);
+  it(
+    'Review Runde 2, Befund 1: strukturell ungültige Requests (falsche Magic Bytes) bumpen NIE den globalen Zähler, ' +
+    'egal wie oft ("rotierende IPs") sie wiederholt werden',
+    async () => {
+      const { fn } = makeBackedFetch();
+      vi.stubGlobal('fetch', fn);
 
-    expect(res.statusCode).toBe(200);
-    const [warningUrl, warningInit] = fetchMock.mock.calls[2] as [string, { body: string }];
-    expect(warningUrl).toContain('/rest/v1/errors');
-    const payload = JSON.parse(warningInit.body);
-    expect(payload[0].kind).toBe('vision_quota_warning');
-  });
+      // 50 verschiedene IPs — jede bumpt ihren EIGENEN Pro-IP-Bucket (der Flutschutz bleibt
+      // bewusst früh und pro IP wirksam), aber keine von ihnen darf je den GETEILTEN globalen
+      // Bucket erreichen, weil alle an der Bildvalidierung scheitern.
+      for (let i = 0; i < 50; i++) {
+        const res = mockRes();
+        const req = {
+          method: 'POST',
+          headers: { origin: 'https://nebenkosten-ninja.de', 'x-forwarded-for': `10.0.0.${i}` },
+          body: { images: [{ mediaType: 'image/jpeg', base64: 'not-a-real-jpeg' }] },
+        } as ApiRequest;
+        await visionExtractHandler(req, res);
+        expect(res.statusCode).toBe(400);
+      }
+
+      const bumpBuckets = fn.mock.calls
+        .filter(([url]) => url.includes('/rpc/bump_rate_limit'))
+        .map(([, init]) => (JSON.parse((init as { body: string }).body) as { p_bucket: string }).p_bucket);
+
+      expect(bumpBuckets).not.toContain(RATE_LIMITS.visionGlobal.bucket);
+      // Der Pro-IP-Flutschutz bleibt bewusst früh und bumpt weiterhin — das ist seine Aufgabe.
+      expect(bumpBuckets.filter(b => b === RATE_LIMITS.vision.bucket)).toHaveLength(50);
+    },
+  );
+
+  it(
+    'Review Runde 2, Befund 2: warnt GENAU EINMAL pro Fenster über eine Folge von Aufrufen durch den Warnbereich hindurch',
+    async () => {
+      // Der globale Zähler startet einen Schritt unterhalb der Warnschwelle; jeder der fünf
+      // Aufrufe erhöht ihn um genau 1 und durchläuft damit den gesamten Warnbereich.
+      const { fn, errorPosts } = makeBackedFetch({
+        seed: { [RATE_LIMITS.visionGlobal.bucket]: VISION_GLOBAL_WARNING_THRESHOLD - 1 },
+      });
+      vi.stubGlobal('fetch', fn);
+
+      for (let i = 0; i < 5; i++) {
+        const res = mockRes();
+        await visionExtractHandler(fromSite({ images: [image] }), res);
+        expect(res.statusCode).toBe(200);
+      }
+
+      const warnings = errorPosts.filter(row => row.kind === 'vision_quota_warning');
+      expect(warnings).toHaveLength(1);
+    },
+  );
 
   it('warnt NICHT, solange der globale Bucket klar unter der Warnschwelle liegt', async () => {
-    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(1) }) // vision (pro IP)
-      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(1) }) // visionGlobal: weit unter der Warnschwelle
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({
-          content: [{ type: 'tool_use', name: 'record_statement', input: { positions: [] } }],
-        }),
-      });
-    vi.stubGlobal('fetch', fetchMock);
+    const { fn, errorPosts } = makeBackedFetch();
+    vi.stubGlobal('fetch', fn);
     const res = mockRes();
     await visionExtractHandler(fromSite({ images: [image] }), res);
 
     expect(res.statusCode).toBe(200);
-    expect(fetchMock).toHaveBeenCalledTimes(3); // kein zusätzlicher insertError-Aufruf
+    expect(errorPosts.filter(row => row.kind === 'vision_quota_warning')).toHaveLength(0);
   });
 });

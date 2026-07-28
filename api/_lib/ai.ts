@@ -84,6 +84,21 @@ export function isAiConfigured(): boolean {
     : Boolean(process.env.ANTHROPIC_API_KEY);
 }
 
+/**
+ * Stricter than isAiConfigured(): true only if a vision call would actually be attempted, not
+ * merely fail loudly. The OpenAI-compatible transport additionally refuses images unless
+ * AI_MODEL is explicitly set (its free-tier default has no vision guarantee — see
+ * callOpenAICompatible's guard). Callers that always send images (api/vision-extract.ts) should
+ * gate on this instead of isAiConfigured(), so a request that's guaranteed to hit
+ * AiUnavailableError is rejected by this cheap, side-effect-free check — before it can consume
+ * anything that costs money or counts against a quota, not after a call was already attempted.
+ */
+export function isVisionConfigured(): boolean {
+  if (!isAiConfigured()) return false;
+  if (getProvider() === 'openai-compatible' && !process.env.AI_MODEL) return false;
+  return true;
+}
+
 /** Mirrors src/pdf/parseStatementText.ts categories — keep in sync. */
 const CATEGORIES = [
   'Grundsteuer', 'Warmwasser', 'Heizkosten', 'Wasser/Abwasser', 'Straßenreinigung',

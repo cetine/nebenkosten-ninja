@@ -1,5 +1,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { clientIp, enforceRateLimit, isRateLimitConfigured, RATE_LIMITS, GLOBAL_RATE_LIMIT_IDENTIFIER } from '../rateLimit.js';
+import {
+  clientIp, enforceRateLimit, isRateLimitConfigured, RATE_LIMITS, GLOBAL_RATE_LIMIT_IDENTIFIER, firstInWindow,
+} from '../rateLimit.js';
 
 const req = (headers: Record<string, string>) => ({ headers, method: 'POST' }) as never;
 
@@ -137,6 +139,40 @@ describe('enforceRateLimit mit options.identifier (globale Notbremse, z. B. RATE
     const bump = vi.fn().mockResolvedValue(RATE_LIMITS.visionGlobal.limit + 1);
     await enforceRateLimit(request, res, RATE_LIMITS.visionGlobal, 'deny', bump);
     expect(sent.body).toEqual({ error: 'rate_limited' });
+  });
+});
+
+/** Review Runde 2, Befund 2: the one-shot "already warned this window" gate used by
+ *  api/vision-extract.ts to fire its quota warning exactly once, built on the same atomic
+ *  counter store as enforceRateLimit rather than an in-process flag (which would fire once per
+ *  Vercel instance, not once per window). */
+describe('firstInWindow', () => {
+  const rule = { bucket: 'test_warned', limit: 1, windowSeconds: 86_400 };
+
+  it('is true on the first bump for a (rule, identifier) pair', async () => {
+    const bump = vi.fn().mockResolvedValue(1);
+    await expect(firstInWindow(rule, 'global', bump)).resolves.toBe(true);
+    expect(bump).toHaveBeenCalledWith(rule, 'global');
+  });
+
+  it('is false on every later bump in the same window', async () => {
+    const bump = vi.fn().mockResolvedValue(2);
+    await expect(firstInWindow(rule, 'global', bump)).resolves.toBe(false);
+  });
+
+  it('is false — not throwing — when the underlying counter fails (stay silent rather than risk spamming)', async () => {
+    const bump = vi.fn().mockRejectedValue(new Error('supabase down'));
+    await expect(firstInWindow(rule, 'global', bump)).resolves.toBe(false);
+  });
+
+  it('a sequence of bumps: only the very first call in the window sees true', async () => {
+    let count = 0;
+    const bump = vi.fn().mockImplementation(async () => { count += 1; return count; });
+    const results: boolean[] = [];
+    for (let i = 0; i < 5; i++) {
+      results.push(await firstInWindow(rule, 'global', bump));
+    }
+    expect(results).toEqual([true, false, false, false, false]);
   });
 });
 

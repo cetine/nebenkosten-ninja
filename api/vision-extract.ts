@@ -1,9 +1,11 @@
 import {
-  aiExtractPositionsFromImages, isAiConfigured, AiUnavailableError, fitsImageByteBudget, type ToolCallImage,
+  aiExtractPositionsFromImages, isVisionConfigured, AiUnavailableError, fitsImageByteBudget, type ToolCallImage,
 } from './_lib/ai.js';
 import { isSameOrigin, type ApiRequest, type ApiResponse } from './_lib/http.js';
 import { insertError } from './_lib/analytics.js';
-import { enforceRateLimit, RATE_LIMITS, GLOBAL_RATE_LIMIT_IDENTIFIER } from './_lib/rateLimit.js';
+import {
+  enforceRateLimit, firstInWindow, RATE_LIMITS, GLOBAL_RATE_LIMIT_IDENTIFIER, type RateLimitRule,
+} from './_lib/rateLimit.js';
 
 /** Mirrors MAX_IMAGE_PAGES in src/pdf/renderPages.ts. Duplicated rather than imported: that
  *  module is browser-only (pdfjs-dist plus canvas/DOM APIs used inside its functions), while
@@ -11,19 +13,31 @@ import { enforceRateLimit, RATE_LIMITS, GLOBAL_RATE_LIMIT_IDENTIFIER } from './_
  *  duplicated in ai.ts instead of imported from the client. Keep in sync if either changes. */
 const MAX_IMAGE_PAGES = 6;
 
-/** Review Zusatz (Controller-Entscheidung): the per-IP limit (RATE_LIMITS.vision) only caps
+/** Review Runde 1 (Controller-Entscheidung): the per-IP limit (RATE_LIMITS.vision) only caps
  *  cost per IP identity — an attacker with rotating IPs can re-earn it indefinitely (see the
  *  cost math in task-4-report.md). This is a second, IP-independent emergency brake shared by
  *  every caller. Sized as a worst-case backstop (~250 calls/day, low double-digit euros even at
  *  full six-page calls), not expected normal traffic — a niche tool sees nowhere near this. */
-const VISION_GLOBAL_WARNING_THRESHOLD = Math.ceil(RATE_LIMITS.visionGlobal.limit * 2 / 3);
+export const VISION_GLOBAL_WARNING_THRESHOLD = Math.ceil(RATE_LIMITS.visionGlobal.limit * 2 / 3);
+
+/** Review Runde 2, Befund 2: NOT a real rate limit — reuses the same atomic bump_rate_limit
+ *  counter purely as a one-shot "have we already warned this window" flag, via firstInWindow().
+ *  Explicit, DB-backed state was chosen over an in-process module flag (which would fire once
+ *  per Vercel instance, not once per day) and over relying on the main counter ever landing on
+ *  an exact threshold value (fragile if the bump semantics ever change to something other than a
+ *  strict +1 per call). windowSeconds matches RATE_LIMITS.visionGlobal so both reset in sync. */
+const VISION_GLOBAL_WARNED_RULE: RateLimitRule = {
+  bucket: 'vision_global_warned',
+  limit: 1,
+  windowSeconds: RATE_LIMITS.visionGlobal.windowSeconds,
+};
 
 type RawImage = { mediaType?: unknown; base64?: unknown };
 
 /** Base64 encoding of the JPEG SOI marker (bytes 0xFF 0xD8 0xFF) — every real JPEG, and
  *  therefore every image src/pdf/renderPages.ts's canvas.toDataURL('image/jpeg', …) ever
  *  produces, starts with this fixed four-character prefix. Cheap to check and catches garbage
- *  before it reaches the model call (Befund 2). */
+ *  before it reaches the model call (Review Runde 1, Befund 2). */
 function looksLikeJpeg(base64: string): boolean {
   return base64.startsWith('/9j/');
 }
@@ -45,10 +59,19 @@ function isValidImage(image: RawImage): image is ToolCallImage {
  *
  * The junk pre-check that guards ocr-extract.ts (looksLikeStatement) does not apply here: on a
  * photo there is no text to look at before the paid extraction call itself runs. Two rate
- * limits are therefore the cost brake on this endpoint: RATE_LIMITS.vision (per IP — the
- * tightest daily cap of the AI endpoints) and RATE_LIMITS.visionGlobal (shared across every
- * caller, regardless of IP — an emergency brake against a rotating-IP attacker re-earning the
- * per-IP budget indefinitely; see task-4-report.md for the cost math behind both numbers).
+ * limits are therefore the cost brake on this endpoint, but they serve DIFFERENT purposes and
+ * sit at DIFFERENT points in the guard chain:
+ *  - RATE_LIMITS.vision (per IP) is a flood guard, not a cost guard — it runs first, before any
+ *    validation work, exactly like every other AI endpoint's rate limit.
+ *  - RATE_LIMITS.visionGlobal (shared across every caller, regardless of IP — an emergency brake
+ *    against a rotating-IP attacker re-earning the per-IP budget indefinitely) is a COST guard,
+ *    so it runs LAST, immediately before the model call, after every structural check (origin,
+ *    image format/magic-bytes, byte budget, vision-configuration) has already passed. Review
+ *    Runde 2, Befund 1: placing it earlier let free, structurally-invalid junk (bad origin, bad
+ *    base64, oversized payloads) exhaust the shared budget at zero cost to an attacker — a
+ *    cheaper availability attack than the cost attack the brake exists to prevent. There must be
+ *    no path from the last structural check to the model call that skips this bump.
+ * See task-4-report.md for the cost math behind both numbers.
  */
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (req.method !== 'POST') {
@@ -56,28 +79,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     return;
   }
   if (!(await enforceRateLimit(req, res, RATE_LIMITS.vision, 'deny'))) return;
-  if (!(await enforceRateLimit(
-    req, res, RATE_LIMITS.visionGlobal, 'deny', undefined,
-    {
-      identifier: GLOBAL_RATE_LIMIT_IDENTIFIER,
-      // Distinct from the per-IP 429's 'rate_limited': the client shows an honest, distinct
-      // message for "the whole service paused for today", not the per-user "you already did
-      // this several times today" text, which would be dishonest on someone's first attempt.
-      errorCode: 'capacity_exhausted',
-      // Warn well before the hard cutoff (over the existing error telemetry) so a human can
-      // react before real first-time users hit the wall — a cap with no advance warning only
-      // trades a cost risk for an availability risk.
-      onCount: count => {
-        if (count >= VISION_GLOBAL_WARNING_THRESHOLD && count <= RATE_LIMITS.visionGlobal.limit) {
-          void insertError({
-            kind: 'vision_quota_warning',
-            message: `${count}/${RATE_LIMITS.visionGlobal.limit}`,
-            location: 'api/vision-extract',
-          });
-        }
-      },
-    },
-  ))) return;
   if (!isSameOrigin(req)) {
     res.status(403).json({ error: 'forbidden' });
     return;
@@ -96,18 +97,49 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     return;
   }
 
-  if (!isAiConfigured()) {
+  if (!isVisionConfigured()) {
     res.status(503).json({ error: 'ai_unavailable' });
     return;
   }
+
+  // Cost brake (see the module doc comment above): every structural check has passed, so from
+  // here on a request that proceeds is actually about to cost money. Nothing sits between this
+  // guard and the model call below except the guard itself.
+  if (!(await enforceRateLimit(
+    req, res, RATE_LIMITS.visionGlobal, 'deny', undefined,
+    {
+      identifier: GLOBAL_RATE_LIMIT_IDENTIFIER,
+      // Distinct from the per-IP 429's 'rate_limited': the client shows an honest, distinct
+      // message for "the whole service paused for today", not the per-user "you already did
+      // this several times today" text, which would be dishonest on someone's first attempt.
+      errorCode: 'capacity_exhausted',
+      // Warn well before the hard cutoff (over the existing error telemetry) so a human can
+      // react before real first-time users hit the wall — a cap with no advance warning only
+      // trades a cost risk for an availability risk. Fires exactly once per window (Review
+      // Runde 2, Befund 2): firstInWindow() gates on the SAME atomic DB counter mechanism, so
+      // only the first of the many requests that land in the warning range actually reports —
+      // every other one (potentially dozens, across any number of concurrent Vercel instances)
+      // sees `false` and stays silent.
+      onCount: async count => {
+        if (count < VISION_GLOBAL_WARNING_THRESHOLD || count > RATE_LIMITS.visionGlobal.limit) return;
+        if (!(await firstInWindow(VISION_GLOBAL_WARNED_RULE, GLOBAL_RATE_LIMIT_IDENTIFIER))) return;
+        await insertError({
+          kind: 'vision_quota_warning',
+          message: `${count}/${RATE_LIMITS.visionGlobal.limit}`,
+          location: 'api/vision-extract',
+        });
+      },
+    },
+  ))) return;
 
   try {
     const statement = await aiExtractPositionsFromImages(images);
     res.status(200).json(statement);
   } catch (error: unknown) {
     // The OpenAI-compatible transport throws this when images are set but no vision-capable
-    // model was explicitly configured (see ai.ts) — a real "not available for this", not a
-    // random failure, so it gets the same 503 isAiConfigured() would have given upfront.
+    // model was explicitly configured (see ai.ts) — isVisionConfigured() above already catches
+    // this case, so this branch is defense-in-depth against a TOCTOU env change, not the
+    // primary guard.
     if (error instanceof AiUnavailableError) {
       res.status(503).json({ error: 'ai_unavailable' });
       return;
