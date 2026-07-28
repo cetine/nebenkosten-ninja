@@ -61,6 +61,14 @@ describe('reportKey', () => {
     expect(reportKey(makeInput({ billingPeriodMonths: 11 }))).toBe(reportKey(makeInput()));
   });
 
+  it('ignores receivedDate: same bill with and without a Zugangsdatum has the same key', () => {
+    const withoutDate = reportKey(makeInput());
+    const withDate = reportKey(makeInput({ receivedDate: '15.06.2023' }));
+    const withOtherDate = reportKey(makeInput({ receivedDate: '01.01.2024' }));
+    expect(withDate).toBe(withoutDate);
+    expect(withOtherDate).toBe(withoutDate);
+  });
+
   it('produces a compact string key', () => {
     expect(typeof reportKey(makeInput())).toBe('string');
     expect(reportKey(makeInput()).length).toBeGreaterThan(0);

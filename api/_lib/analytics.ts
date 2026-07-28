@@ -22,6 +22,7 @@ export const ALLOWED_EVENTS: ReadonlySet<string> = new Set<string>([
   'paywall_shown',
   'promo_used',
   'purchase_completed',
+  'ics_downloaded',
 ]);
 
 /** Non-personal meta keys we persist; anything else the client sends is dropped. */

@@ -10,6 +10,14 @@ import type { UserInput } from '../engine/types';
  * uploaded (different) bill produces a new key that is not yet paid for. It is
  * not a security boundary — the report gate is client-side — only a reliable
  * identity for "the same bill".
+ *
+ * `receivedDate` (Zugangsdatum) is deliberately NOT part of the fingerprint: it
+ * answers "wann kam die Abrechnung an", not "welche Abrechnung ist das" — the
+ * positions, Wohnfläche, Zeitraum and Nachzahlung already determine that
+ * uniquely. Including it would unlock-then-relock a paid report the moment the
+ * date is filled in afterwards (e.g. via the calendar empty-state's "Zugangsdatum
+ * nachtragen" flow), since that single field change would otherwise produce a
+ * different key with no matching paid session.
  */
 export function reportKey(input: UserInput): string {
   // Positions are order-independent: sort so a reordered-but-identical bill maps
@@ -25,7 +33,6 @@ export function reportKey(input: UserInput): string {
     input.persons,
     input.billingPeriodStart,
     input.billingPeriodEnd,
-    input.receivedDate ?? '',
     input.nachzahlungEur ?? '',
     input.heatingConsumptionSharePercent ?? '',
     input.co2SplitShown ?? '',
