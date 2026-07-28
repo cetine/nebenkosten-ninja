@@ -80,8 +80,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   key={link.href}
                   className="text-ink-faint hover:text-ink transition-colors duration-150"
                   href={link.href}
+                  target="_blank"
+                  rel="noopener"
                 >
                   {link.label}
+                  <span className="sr-only"> (öffnet in neuem Tab)</span>
                 </a>
               ))}
             </p>
