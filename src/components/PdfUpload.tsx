@@ -69,6 +69,15 @@ export function PdfUpload({ onExtracted }: Props) {
       track('image_uploaded');
       setState({ kind: 'processing' });
       try {
+        // Befund (Minor): photos can ONLY be read via the paid-free KI path — unlike the OCR
+        // text path there is no deterministic fallback — so check availability BEFORE offering
+        // consent, exactly like the OCR path already does. Without this, a user without AI
+        // configured would consent and only then hit a generic post-consent error.
+        const aiAvailable = await checkAiAvailable();
+        if (!aiAvailable) {
+          setState({ kind: 'error', message: de.pdf.visionUnavailable });
+          return;
+        }
         const { imageFileToPageImage } = await import('../pdf/renderPages');
         const image = await imageFileToPageImage(file);
         setState({ kind: 'visionOffer', images: [image] });
@@ -179,6 +188,14 @@ export function PdfUpload({ onExtracted }: Props) {
       onExtracted(statement);
       setState({ kind: 'success', count: statement.positions.length });
     } catch (error: unknown) {
+      // Checked before the generic catch-all (Befund I4): runOcrExtract throws RateLimitedError
+      // on a 429 exactly like runVisionExtract does, but this branch used to fold it into the
+      // generic "recognition failed" message — telling the user to retry the very upload that
+      // just got rate-limited. de.pdf.rateLimited is written specifically for this case.
+      if (error instanceof RateLimitedError) {
+        setState({ kind: 'error', message: de.pdf.rateLimited });
+        return;
+      }
       console.error('OCR AI extract failed', error);
       trackError('ocr_ai_exception', error instanceof Error ? error.message : String(error), 'PdfUpload.runAiFromOcr');
       track('ocr_failed', { reason: 'ai_exception' });

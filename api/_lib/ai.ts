@@ -2,7 +2,10 @@
  * AI layer for the paid tier: Anthropic Messages API via fetch (no SDK dep).
  *
  * Design constraints (see docs/ai-workflow.md):
- * - Runs ONLY for verified paid Stripe sessions → cost is coupled to revenue.
+ * - Originally ran ONLY for verified paid Stripe sessions, coupling cost to revenue. Two free,
+ *   rate-limited entry points were added since (api/ocr-extract.ts, api/vision-extract.ts) for
+ *   the pre-paywall AI fallback — cost is now bounded by RATE_LIMITS (api/_lib/rateLimit.ts),
+ *   not by payment. api/ai-extract.ts and api/ai-report.ts remain paid-session-only.
  * - The rule engine stays the single source of legal verdicts (RDG safety).
  *   The model (a) extracts structured data from statement text and
  *   (b) reformulates ALREADY-DECIDED findings in plain language. It is

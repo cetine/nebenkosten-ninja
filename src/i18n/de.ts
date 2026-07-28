@@ -42,7 +42,9 @@ export const de = {
     pdfUpload: 'PDF hochladen',
     pdfUploadOptional: 'Keine Datei zur Hand? Trag die Werte einfach unten selbst ein.',
     pdfUploadHint: 'Zieh deine Abrechnung (PDF, Excel, CSV oder Foto) hierher oder klicke – die Felder werden automatisch ausgefüllt. Ohne deine ausdrückliche Einwilligung zur KI-Erkennung verlässt die Datei dein Gerät nicht.',
-    pdfUploadProcessing: 'PDF wird gelesen …',
+    // Generisch statt "PDF wird gelesen …": dieser Zustand deckt auch Fotos und Tabellen ab
+    // (siehe PdfUpload.tsx), nicht nur PDFs.
+    pdfUploadProcessing: 'Datei wird gelesen …',
     pdfUploadSuccess: '{count} Positionen erkannt. Bitte prüfe die Werte und ergänze Fehlendes.',
   },
   validation: {
@@ -229,6 +231,7 @@ export const de = {
     heicNotSupported: 'Dieses Foto liegt im HEIC-Format vor, das dein Browser hier nicht öffnen kann. Schick es als JPG – am iPhone unter Einstellungen › Kamera › Formate › „Maximale Kompatibilität", oder indem du das Bild einmal an dich selbst sendest.',
     fromPhotoNotice: 'Aus deinem Foto gelesen – bitte kurz prüfen und bei Bedarf korrigieren.',
     imageError: 'Dieses Foto konnte nicht gelesen werden. Bitte gib die Positionen manuell ein.',
+    visionUnavailable: 'Für Fotos ist die KI-Erkennung gerade nicht verfügbar. Bitte lade die Abrechnung als PDF oder Tabelle hoch, oder gib die Positionen unten manuell ein.',
     visionOffer: 'Aus Fotos lassen sich Positionen nur per KI auslesen. Jetzt versuchen?',
     visionButton: 'Foto per KI auslesen',
     visionConsent: 'Dafür wird dein Foto einmalig an unseren KI-Dienstleister Anthropic PBC (USA) übertragen. Details in der Datenschutzerklärung. Freiwillig; du kannst die Positionen auch manuell eingeben.',
