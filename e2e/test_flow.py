@@ -60,11 +60,26 @@ with sync_playwright() as p:
     page.screenshot(path='/tmp/nn_04_free_results.png', full_page=True)
 
     # --- Demo checkout (no STRIPE_SECRET_KEY → redirect back with demo session) ---
-    # § 356 Abs. 5 BGB double-declaration checkbox: pay button stays disabled without it.
-    check('pay button disabled before consent checkbox', page.get_by_role('button', name='Report freischalten').is_disabled())
+    # § 356 Abs. 5 BGB double-declaration checkbox: pay button stays aria-disabled without
+    # it. It's aria-disabled rather than the native `disabled` attribute (so it stays
+    # keyboard/screen-reader focusable and the aria-describedby reason is reachable) —
+    # which means the real gate is in the click handler, not the DOM. Prove that
+    # behaviorally: click it while unchecked and confirm no navigation happens at all,
+    # not just that an attribute is set.
+    pay_button = page.get_by_role('button', name='Report freischalten')
+    check('pay button aria-disabled before consent checkbox', pay_button.get_attribute('aria-disabled') == 'true')
+    url_before_blocked_click = page.url
+    # force=True: Playwright's own actionability check treats aria-disabled="true" as
+    # "not enabled" and refuses a plain .click() — a real mouse click on a
+    # non-natively-disabled element isn't blocked by the browser itself, only by
+    # Playwright's convenience wrapper. force=True exercises the actual click-time
+    # guard in handlePay(), which is the real (and only) gate here.
+    pay_button.click(force=True)
+    page.wait_for_timeout(500)
+    check('clicking without consent does NOT start checkout', page.url == url_before_blocked_click)
     page.locator('#widerruf-consent').check()
-    check('pay button enabled after consent checkbox', page.get_by_role('button', name='Report freischalten').is_enabled())
-    page.get_by_role('button', name='Report freischalten').click()
+    check('pay button no longer aria-disabled after consent checkbox', pay_button.get_attribute('aria-disabled') == 'false')
+    pay_button.click()
     page.wait_for_url('**/?session_id=demo_*', timeout=10000)
     page.wait_for_load_state('networkidle')
     page.wait_for_timeout(1500)

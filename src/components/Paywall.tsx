@@ -38,10 +38,13 @@ export function Paywall({ reportKey, onBeforeRedirect }: Props) {
   }, []);
 
   const handlePay = async () => {
-    // Defense in depth: the button is `disabled` while unchecked, so this
-    // should be unreachable — but handlePay must never redirect to Stripe
-    // without the confirmation regardless of how it gets called.
-    if (!widerrufConsent) return;
+    // The button is `aria-disabled`, not `disabled` — so it stays focusable/tabbable
+    // for keyboard and screen-reader users (see the button's comment below for why),
+    // which means a click/Enter/Space still reaches this handler even while "locked".
+    // This guard is therefore the ACTUAL gate, not just defense in depth: it must
+    // never redirect to Stripe without the confirmation, or while a request is
+    // already in flight.
+    if (busy || !widerrufConsent) return;
     setBusy(true);
     setError(null);
     try {
@@ -97,9 +100,17 @@ export function Paywall({ reportKey, onBeforeRedirect }: Props) {
 
           <button
             onClick={() => void handlePay()}
-            disabled={busy || !widerrufConsent}
+            // aria-disabled (not the `disabled` attribute) on purpose: a natively
+            // `disabled` button is pulled out of the tab order, so a keyboard/
+            // screen-reader user tabbing through the form would skip it entirely
+            // and never hear the aria-describedby reason below — exactly the
+            // audience that connection was meant for. Staying focusable means the
+            // actual gate has to live in handlePay() (see its comment), not here.
+            aria-disabled={busy || !widerrufConsent}
             aria-describedby={widerrufConsent ? undefined : 'widerruf-consent-hint'}
-            className="inline-flex items-center justify-center gap-2.5 bg-green hover:bg-green-deep disabled:opacity-60 text-white px-7 py-4 rounded-btn font-body font-semibold text-base whitespace-nowrap active:translate-y-px transition-[background-color] duration-150 ease-out cursor-pointer w-full sm:w-auto"
+            className={`inline-flex items-center justify-center gap-2.5 bg-green hover:bg-green-deep text-white px-7 py-4 rounded-btn font-body font-semibold text-base whitespace-nowrap transition-[background-color] duration-150 ease-out w-full sm:w-auto ${
+              busy || !widerrufConsent ? 'opacity-60 cursor-not-allowed' : 'active:translate-y-px cursor-pointer'
+            }`}
           >
             {busy ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : null}
             {busy ? de.paywall.processing : `${de.paywall.cta} – ${applied ? PROMO_PRICE_LABEL : de.paywall.price}`}

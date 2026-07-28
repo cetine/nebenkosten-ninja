@@ -1,82 +1,82 @@
 {
   "heizkosten": {
-    "hash": "eed088d4a0c86964faf30e41e9f26e7c4e86bbbb1b9985376fada2b29f80531d",
-    "lastmod": "2026-07-22",
+    "hash": "55fb78fc0af698f5d84d6ab96657182f3f6a93ebf415588bd538260d3e4b15b7",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "warmwasserkosten": {
-    "hash": "6c6c59a100b21a3213f2236829711bd819b00a35de7a43cba1fbb2e1c7107be4",
-    "lastmod": "2026-07-22",
+    "hash": "652519c53c612a0a5f0dbbfa6a63d00ab15537d038643e1f4f57a5f6a2b78176",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "wasserkosten": {
-    "hash": "8be31a61a78a85bd51f991757b76666887e62154301da5e9f5d7e5208c1421da",
-    "lastmod": "2026-07-22",
+    "hash": "6bca6c5b1b8ab0ee5cdbb7e986b896f83e45df7413ef010139496fce9eea8273",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "grundsteuer": {
-    "hash": "4671cb82472e131487ee1aad1291780693acc79eb5eda1fa9f708a3f29db67e4",
-    "lastmod": "2026-07-22",
+    "hash": "395f51d3cbed766e1b79748ef0d37ae173a410d90a6580cc3aa3fa4b85cfcdd6",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "muellgebuehren": {
-    "hash": "7f8316ace30e1354c58ccadcf71d6ac8d6f0569d4992d57116a2dbbdc5db3b25",
-    "lastmod": "2026-07-22",
+    "hash": "bda74e3ca486fd105e896fd223be23b03ecdb0aec031f8480ec7717735beb907",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "gebaeudereinigung": {
-    "hash": "45fae8f2712075b890c552af0ca2ea2687e8b9bb60229f1ffc01234ed3808db1",
-    "lastmod": "2026-07-22",
+    "hash": "6ec6d136028522ff5cbed669141eae6cc39a6a8377fa5204c39a0af0a8c2f47e",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "gartenpflege": {
-    "hash": "b7b45893bbd244a099161e577a05fe5ea0aeede69adaa650bc47fa69b824cd89",
-    "lastmod": "2026-07-22",
+    "hash": "50055680f8942b0f02ffc6260876029d939138ccf2bac011252698c69216ab20",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "aufzugskosten": {
-    "hash": "65c9c9268adedc3954954347ee512ad8e55af93d53f986462279c3f42ccb4c21",
-    "lastmod": "2026-07-22",
+    "hash": "16cb73b9d44b21b35cd42acb41c159b6877939eb754db79be6a87d89495f1638",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "strassenreinigung": {
-    "hash": "345e9bf5fe4826102901eb6908612119fae6c250d8205c41e4c7c96cae6c2c77",
-    "lastmod": "2026-07-22",
+    "hash": "5b3b004ce0b965f86e5b23c807927fb15a185b8e5bf4d55b57eddca4c0fa349d",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "allgemeinstrom": {
-    "hash": "13c9991d234c0e86c9bbb3aab5ce2d33b266543c81340754d86622c95cf99249",
-    "lastmod": "2026-07-22",
+    "hash": "ba317a9d887799e9c47ff9d07f53230be3ddb1f59b51eef261dc4312bdde4612",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "schornsteinfegerkosten": {
-    "hash": "da46fdb7ac103c19542008912bfca4421482a88233efca3aa4b287c9df6d72a2",
-    "lastmod": "2026-07-22",
+    "hash": "ecf7485ca2fbcffcc5befd56e0ec10fe3ee7d7171cffef75b34af43925e5fb5f",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "versicherungskosten": {
-    "hash": "6ec3db635d2374d4324aa12962d81675c3b8832bc64492a765cc01b24ca8028f",
-    "lastmod": "2026-07-22",
+    "hash": "8c56480d8996f3043f54f8016cc1d6f1a23e10427edef12efc880d9ab47497e0",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "hausmeisterkosten": {
-    "hash": "6ac7232868cddda2557ad611eb782450d7c7e5c0b5f48eb200e9c2a211152220",
-    "lastmod": "2026-07-22",
+    "hash": "1458c76de9d39df3da367097a77d0494c5eb68bebac6c96d2e84de307cc381d7",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "kabelgebuehren": {
-    "hash": "76fb91de97bcc7b72ae96048cdfd712a71316622f58139a2ee47cde8910b8631",
-    "lastmod": "2026-07-22",
+    "hash": "e4b26bf8591445d3538deccc3d0dda963f707e12d5983597f68653bf04d04800",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "sonstige-betriebskosten": {
-    "hash": "fd7f361b74a550b6c33e4e514428891241034c6024c87016879992fd7127669b",
-    "lastmod": "2026-07-22",
+    "hash": "742a3c41dc036e7abe387b7fa52ddb567beb8dc71cc23436b4f73e4cc45396c5",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "ratgeber-index": {
-    "hash": "61c67830864fea477c53da4abf97c4aa979d6af85b8652c7daccc9f205971ca0",
-    "lastmod": "2026-07-22",
+    "hash": "a5367d549e1444e393d8e4117191d40821885eae6af620a31a9c4a9848518438",
+    "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "impressum": {
@@ -100,32 +100,32 @@
     "datePublished": "2026-07-28"
   },
   "nebenkostenabrechnung-pruefen": {
-    "hash": "ef13023c894d2efee590aaec89b8fc274fc580dc89f38d4c7e61043336c2978b",
+    "hash": "932aaf77087a3fa3489fa9ade9a7d9f2c0b20241856eed25edb7abc8c25672f4",
     "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "nebenkostenabrechnung-frist": {
-    "hash": "f5645c1523d706d756d171fb44bddce72d91b37dc7ff8db92568e300b80474da",
+    "hash": "6d13840bfaf774ea8a40f5b06b70ad5e54866de2377eb2fe85f5502ce7a5ef45",
     "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "nicht-umlagefaehige-nebenkosten": {
-    "hash": "063eba694b0fdfa1ee53cfcd6f79fa0304861e2e5dc286cae13c5e342543374e",
+    "hash": "4f070ab82a0e970e9278201230f2daaeec97f0b3e4a4ccb94bd87e2814f93c7f",
     "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "nebenkosten-pro-qm": {
-    "hash": "8cb6224e89537c2ace02742fd40cfe0ca1423ffc0c65b34dfd49b56793c72ab5",
+    "hash": "bf2909433378ca362cc1d2ccf3b273f6cda4eddace90e692af477091037ea079",
     "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "widerspruch-nebenkostenabrechnung": {
-    "hash": "aebd5bc0e30a1b096228340f84306de6b24b4d13f4082b3131de8f04fa4adabc",
+    "hash": "49261bf19925b0e64599ce8ed41167f1d3a0202ef7eb8b8e8d559a95b4bbd72c",
     "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   },
   "root": {
-    "hash": "b566e5f0b27ec67ba32572b56766d5b2cbe9afe8ac6df7d9884526a3f2b4ce8b",
+    "hash": "5cc68fb5e101dc0a8add7de4dcae54ee540c5f88e959803fbd90e3f445e879c8",
     "lastmod": "2026-07-28",
     "datePublished": "2026-07-08"
   }

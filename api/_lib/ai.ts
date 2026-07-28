@@ -155,10 +155,33 @@ type ToolCall = {
 
 type Provider = 'anthropic' | 'openai-compatible';
 
+/** Logged at most once per process (cold start): the three consent texts
+ *  (de.ts: ai.consent, pdf.ocrAiConsent, pdf.visionConsent) and the
+ *  Datenschutzerklärung name Anthropic PBC (USA) as the specific sub-processor —
+ *  see .env.example's AI_PROVIDER comment for the full reasoning. A comment
+ *  nobody reads doesn't stop a misconfigured Production env; this at least
+ *  makes it observable in the function logs (same pattern as rateLimit.ts's
+ *  warnUnconfiguredOnce). */
+let warnedOpenAiCompatible = false;
+function warnOpenAiCompatibleOnce(): void {
+  if (warnedOpenAiCompatible) return;
+  warnedOpenAiCompatible = true;
+  console.warn(
+    'ai: AI_PROVIDER=openai-compatible is set — the consent texts (de.ts: ai.consent, '
+    + 'pdf.ocrAiConsent, pdf.visionConsent) and the Datenschutzerklärung explicitly name '
+    + 'Anthropic PBC (USA) as the sub-processor. If this is Production, that claim is now '
+    + 'false unless those texts and the DPA have been updated for the new provider first.',
+  );
+}
+
 /** 'openai-compatible' routes to OpenRouter or a self-hosted LiteLLM proxy
  *  (set AI_PROVIDER=openai-compatible + AI_API_KEY). Defaults to Anthropic. */
 function getProvider(): Provider {
-  return process.env.AI_PROVIDER === 'openai-compatible' ? 'openai-compatible' : 'anthropic';
+  if (process.env.AI_PROVIDER === 'openai-compatible') {
+    warnOpenAiCompatibleOnce();
+    return 'openai-compatible';
+  }
+  return 'anthropic';
 }
 
 /** Provider-aware model default; AI_MODEL overrides either backend. */

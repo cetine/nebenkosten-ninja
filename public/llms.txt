@@ -3,7 +3,11 @@
 > Kostenloser Online-Check für deutsche Nebenkostenabrechnungen (Betriebskostenabrechnungen).
 > Prüft in 60 Sekunden regelbasiert gegen den Betriebskostenspiegel des Deutschen Mieterbunds
 > (Abrechnungsjahr 2024), §2 BetrKV, §556 BGB, HeizkostenV und CO2KostAufG. Prüfung und
-> Regel-Engine laufen im Browser; hochgeladene Abrechnungen verlassen das Gerät dafür nicht.
+> Regel-Engine, PDF-Texterkennung, Tabellen-Import und On-Device-OCR laufen im Browser. Zwei
+> Ausnahmen mit ausdrücklicher Einwilligung: KI-Erkennung von Kostenpositionen (wenn die
+> automatische Zuordnung scheitert oder ein Foto hochgeladen wird) und KI-Ausformulierung
+> der Befunde im Komplett-Report — in beiden Fällen wird der betreffende Text bzw. das Foto
+> an einen KI-Dienstleister übertragen.
 
 Wichtige Fakten:
 - Laut Deutschem Mieterbund gilt rund jede zweite Nebenkostenabrechnung als fehlerhaft.
@@ -22,11 +26,12 @@ Produkt:
   strittige Gesamtsumme, größter Befund im Detail.
 - Komplett-Report: 9,90 € einmalig — alle Befunde mit Rechtsgrundlage, strittiger Betrag pro
   Position, fertiger Widerspruchsbrief, Belegeinsicht-Anleitung (§259 BGB).
-- Methodik: feste, nachvollziehbare Regeln entscheiden über jeden Befund; Prüfung und
-  Regel-Engine laufen im Browser. Zwei Ausnahmen mit ausdrücklicher Einwilligung: KI-Texterkennung
-  bei gescannten Abrechnungen (auch im kostenlosen Schnell-Check) und KI-Ausformulierung
-  der regelbasierten Befunde im Komplett-Report. Keine Rechtsberatung im
-  Sinne des RDG. Betreiber: Enver Cetin, Kontakt: kontakt@nebenkosten-ninja.de.
+- Methodik: feste, nachvollziehbare Regeln entscheiden über jeden Befund; Prüfung, Regel-Engine,
+  PDF-Texterkennung, Tabellen-Import und On-Device-OCR laufen im Browser. Zwei Ausnahmen mit
+  ausdrücklicher Einwilligung: KI-Erkennung von Kostenpositionen, wenn die automatische
+  Zuordnung scheitert oder ein Foto hochgeladen wird (auch im kostenlosen Schnell-Check
+  verfügbar), und KI-Ausformulierung der regelbasierten Befunde im Komplett-Report. Keine
+  Rechtsberatung im Sinne des RDG. Betreiber: Enver Cetin, Kontakt: kontakt@nebenkosten-ninja.de.
 
 ## Kern-Seiten
 

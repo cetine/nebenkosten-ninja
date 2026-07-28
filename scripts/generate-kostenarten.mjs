@@ -305,7 +305,7 @@ function renderHub({ updated }) {
       <h2>Abrechnung direkt prüfen statt lesen?</h2>
       <p>Der kostenlose Check vergleicht alle Positionen Ihrer Abrechnung in 60 Sekunden mit dem Betriebskostenspiegel – inklusive Fristen-Check nach §556 BGB.</p>
       <a class="btn" href="/?utm_source=ratgeber&utm_campaign=ratgeber-index">Abrechnung kostenlos prüfen</a>
-      <p class="cta-sub">Kostenlos · ohne Registrierung · Ihre Abrechnung verlässt Ihren Browser nicht</p>
+      <p class="cta-sub">Kostenlos · ohne Registrierung · Prüfung läuft in Ihrem Browser</p>
     </div>
   </main>`;
 

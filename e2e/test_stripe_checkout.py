@@ -111,9 +111,26 @@ def main() -> None:
         check("Ergebnis sichtbar", page.locator("text=Ninja-Score").first.is_visible())
 
         # Paywall -> real Stripe Checkout (test mode)
-        # § 356 Abs. 5 BGB double-declaration checkbox: pay button stays disabled without it.
+        # § 356 Abs. 5 BGB double-declaration checkbox: the pay button is aria-disabled
+        # (not natively disabled, so it stays keyboard/screen-reader focusable) without
+        # it — the real gate is in the click handler. Prove behaviorally that clicking
+        # it unchecked does NOT start a checkout (no navigation at all), before checking
+        # the box and proceeding for real.
+        pay_button = page.get_by_role("button", name="Report freischalten")
+        check("pay button aria-disabled before consent checkbox", pay_button.get_attribute("aria-disabled") == "true")
+        url_before_blocked_click = page.url
+        # force=True: Playwright's own actionability check treats aria-disabled="true"
+        # as "not enabled" and refuses a plain .click() — a real mouse click on a
+        # non-natively-disabled element isn't blocked by the browser itself, only by
+        # Playwright's convenience wrapper. force=True exercises the actual click-time
+        # guard in handlePay(), which is the real (and only) gate here.
+        pay_button.click(force=True)
+        page.wait_for_timeout(500)
+        check("clicking without consent does NOT start checkout", page.url == url_before_blocked_click)
+
         page.locator("#widerruf-consent").check()
-        page.get_by_role("button", name="Report freischalten").click()
+        check("pay button no longer aria-disabled after consent checkbox", pay_button.get_attribute("aria-disabled") == "false")
+        pay_button.click()
         fill_stripe_checkout(page)
 
         # Redirect back with session_id -> verify -> unlocked
