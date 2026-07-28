@@ -36,6 +36,16 @@ Zeichenrechnung: Stripe deckelt Prefix + Suffix bei 22 Zeichen, der eigene Sanit
 (`api/_lib/core.ts:56-61`) kürzt das Suffix zusätzlich auf 10. `KLARTEXT` (8) + `* `
 + `NKNINJA` (7) = 17 Zeichen. Ein längeres Suffix wird **still** abgeschnitten.
 
+### ⚠️ Deploy-Gate: Rechtsseiten erst nach Schritt 1
+
+Impressum und Datenschutzerklärung sagen dem Kunden bereits jetzt, dass auf Kontoauszug
+und Zahlungsbestätigung „Klartext" als Absender stehen kann. Das stimmt erst, sobald der
+Dashboard-Anzeigename umgestellt ist (Schritt 1 unten) — bis dahin heißt der Account
+weiterhin **„Vertragsklar"**, und die Angabe im Impressum ist nachweislich unzutreffend.
+**Die Rechtsseiten (`/impressum`, `/datenschutz`) dürfen daher erst live gehen, nachdem
+Schritt 1 der Reihenfolge ausgeführt wurde** — nicht vorher, und nicht "provisorisch mit
+Vorbehalt".
+
 ### Reihenfolge (nicht vertauschen)
 
 1. Dashboard → Einstellungen → Geschäftsdaten → öffentlichen Namen auf `Klartext` setzen.
@@ -117,6 +127,9 @@ dann per Kulanz erstatten (Stripe → Payment → Refund). Es gibt **keine** bew
 Geld-zurück-Garantie — die Zusage wurde mit Commit `42ddc26` aus der Oberfläche
 entfernt. Kulanz bleibt Einzelfallentscheidung und wird nirgends als Anspruch
 dargestellt.
+
+### Weitere Design-Entscheidungen
+
 - **Unlock ist Geräte-lokal** (localStorage): Gerätewechsel = kein Zugriff auf den
   gekauften Report. Bewusster MVP-Trade-off (keine Accounts, keine Datenbank).
 - **Preisänderung** (z. B. 5 € → 9,90 €): EINE Zeile in `api/_lib/pricing.ts`
