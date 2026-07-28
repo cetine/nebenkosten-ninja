@@ -49,12 +49,34 @@ export class AiInputTooLargeError extends Error {
  *  supported — the client (src/pdf/renderPages.ts) always encodes to image/jpeg. */
 export type ToolCallImage = { mediaType: 'image/jpeg'; base64: string };
 
-/** Mirrors MAX_TOTAL_IMAGE_BYTES in src/pdf/renderPages.ts (the client's page-image budget).
- *  Duplicated rather than imported: that module is browser-only (pdfjs-dist + canvas/DOM APIs
- *  used inside its functions), while this file is imported by every server AI endpoint — the
- *  same reasoning that put MAX_STATEMENT_CHARS in its own dependency-free file. Keep the two
- *  values in sync if either changes. */
-export const MAX_IMAGE_BYTES = 3_500_000;
+/**
+ * Mirrors MAX_TOTAL_IMAGE_BASE64_BYTES in src/pdf/renderPages.ts (the client's page-image
+ * budget). Duplicated rather than imported: that module is browser-only (pdfjs-dist +
+ * canvas/DOM APIs used inside its functions), while this file is imported by every server AI
+ * endpoint — the same reasoning that put MAX_STATEMENT_CHARS in its own dependency-free file.
+ *
+ * The unit is the length, in bytes, of the base64-encoded string — the SAME unit the client
+ * measures (see PageImage's doc comment in renderPages.ts), which is also exactly what crosses
+ * the wire for the `images[].base64` JSON field. This constant previously measured `.length` of
+ * that same base64 string too, but the two sides still disagreed: renderPages.ts's `fitsBudget`
+ * compared against *decoded* image bytes (`base64Length * 3/4`, ~25% smaller), so a client
+ * result sitting right at its own limit could be ~4.67 MB of base64 — over this cap and
+ * rejected here with a false-seeming 413, while a payload this endpoint actually accepted
+ * could be as small as ~2.625 MB of real image data (75% of what this constant's name implied).
+ * Both sides now measure base64 bytes; api/_lib/__tests__/imageByteBudget.test.ts cross-checks
+ * this endpoint's fitsImageByteBudget() against the client's fitsBudget() on the same payload
+ * sizes, not just the literal constant value, so the two can't silently drift apart again. Keep
+ * the two values in sync if either changes. */
+export const MAX_IMAGE_BASE64_BYTES = 3_500_000;
+
+/** True if the combined base64 length of `images` fits MAX_IMAGE_BASE64_BYTES — the server-side
+ *  mirror of the client's fitsBudget() byte check (src/pdf/renderPages.ts), against the same
+ *  unit. Page-count is validated separately by the caller (api/vision-extract.ts), so this only
+ *  covers size, matching what fitsBudget's byte comparison alone does. */
+export function fitsImageByteBudget(images: ToolCallImage[]): boolean {
+  const totalBase64Bytes = images.reduce((sum, image) => sum + image.base64.length, 0);
+  return totalBase64Bytes <= MAX_IMAGE_BASE64_BYTES;
+}
 
 export function isAiConfigured(): boolean {
   return getProvider() === 'openai-compatible'

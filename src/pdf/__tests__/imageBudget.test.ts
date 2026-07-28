@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { fitsBudget, JPEG_QUALITY_STEPS, MAX_IMAGE_PAGES, MAX_TOTAL_IMAGE_BYTES } from '../renderPages';
+import { fitsBudget, JPEG_QUALITY_STEPS, MAX_IMAGE_PAGES, MAX_TOTAL_IMAGE_BASE64_BYTES } from '../renderPages';
 
-const page = (bytes: number) => ({ dataUrl: 'data:image/jpeg;base64,AAAA', bytes });
+const page = (base64Bytes: number) => ({ dataUrl: 'data:image/jpeg;base64,AAAA', base64Bytes });
 
 describe('Bildbudget', () => {
   it('erlaubt höchstens sechs Seiten', () => {
@@ -9,7 +9,7 @@ describe('Bildbudget', () => {
   });
 
   it('bleibt konservativ unter der Body-Grenze', () => {
-    expect(MAX_TOTAL_IMAGE_BYTES).toBeLessThanOrEqual(3_500_000);
+    expect(MAX_TOTAL_IMAGE_BASE64_BYTES).toBeLessThanOrEqual(3_500_000);
   });
 
   it('akzeptiert, was ins Budget passt', () => {

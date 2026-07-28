@@ -44,15 +44,23 @@ export type RateLimitRule = { bucket: string; limit: number; windowSeconds: numb
 export type BumpFn = (rule: RateLimitRule, identifier: string) => Promise<number>;
 
 /** Tageslimits für die KI-Pfade (Kostenbremse), Stundenlimits für Zahlungs- und
- *  Telemetrie-Endpunkte. `vision` ist für einen noch nicht angebundenen,
- *  geplanten Foto-Pfad reserviert (siehe .superpowers/sdd/2026-07-28-handyfoto-delta). */
+ *  Telemetrie-Endpunkte. `visionGlobal` ist keine Pro-IP-Bremse, sondern eine über alle
+ *  Aufrufer geteilte Notbremse für den Extremfall (siehe api/vision-extract.ts und
+ *  GLOBAL_RATE_LIMIT_IDENTIFIER unten) — ein Pro-IP-Limit allein deckelt nur die Kosten je
+ *  IP-Identität, nicht die Gesamtkosten gegen einen Angreifer mit rotierenden IPs. */
 export const RATE_LIMITS = {
   vision: { bucket: 'vision', limit: 5, windowSeconds: 86_400 },
+  visionGlobal: { bucket: 'vision_global', limit: 250, windowSeconds: 86_400 },
   ocr: { bucket: 'ocr', limit: 15, windowSeconds: 86_400 },
   checkout: { bucket: 'checkout', limit: 20, windowSeconds: 3_600 },
   verify: { bucket: 'verify', limit: 60, windowSeconds: 3_600 },
   track: { bucket: 'track', limit: 300, windowSeconds: 3_600 },
 } as const satisfies Record<string, RateLimitRule>;
+
+/** Fixed identifier for a rule that should be shared across every caller regardless of IP —
+ *  used with `RATE_LIMITS.visionGlobal`. Deliberately not IP-shaped, so it can never collide
+ *  with a real value `clientIp()` would produce. */
+export const GLOBAL_RATE_LIMIT_IDENTIFIER = 'global';
 
 const IP_MAX = 64;
 
@@ -144,13 +152,30 @@ const defaultBump: BumpFn = async (rule, identifier) => {
   return count;
 };
 
+export type EnforceRateLimitOptions = {
+  /** Overrides the per-request identifier (default: `clientIp(req)`). Pass
+   *  `GLOBAL_RATE_LIMIT_IDENTIFIER` for a rule meant to be shared across every caller
+   *  regardless of IP, e.g. a global emergency brake. */
+  identifier?: string;
+  /** Called with the freshly-bumped count whenever `bump` succeeds (never on a store
+   *  failure). Lets a caller raise its own early warning — over the existing error
+   *  telemetry — before the hard limit is actually hit, without changing this function's
+   *  allow/deny contract or its callers' existing signatures. */
+  onCount?: (count: number) => void;
+  /** Error code returned in the 429 body's `error` field when this rule is exceeded.
+   *  Defaults to `'rate_limited'` — the contract every existing caller (ocr/checkout/verify/
+   *  track) already expects. Override only when the client needs to tell this rule's 429
+   *  apart from a regular per-IP one, e.g. to show an honest, distinct message for a global
+   *  capacity cap instead of the per-user "you already did this several times today" text. */
+  errorCode?: string;
+};
+
 /**
- * Enforces `rule` for the caller identified by `clientIp(req)`. Returns
- * `true` when the request may proceed; returns `false` after already writing
- * the response (429 over the limit, or `onStoreFailure === 'deny'` -> 503 on
- * a genuine counter failure). `onStoreFailure` only applies when `bump`
- * throws (the counter itself is broken) — a legitimate over-limit count
- * always yields 429 regardless of `onStoreFailure`.
+ * Enforces `rule` for the caller identified by `clientIp(req)` (or `options.identifier`, when
+ * given). Returns `true` when the request may proceed; returns `false` after already writing
+ * the response (429 over the limit, or `onStoreFailure === 'deny'` -> 503 on a genuine counter
+ * failure). `onStoreFailure` only applies when `bump` throws (the counter itself is broken) —
+ * a legitimate over-limit count always yields 429 regardless of `onStoreFailure`.
  */
 export async function enforceRateLimit(
   req: ApiRequest,
@@ -158,8 +183,9 @@ export async function enforceRateLimit(
   rule: RateLimitRule,
   onStoreFailure: 'allow' | 'deny',
   bump: BumpFn = defaultBump,
+  options: EnforceRateLimitOptions = {},
 ): Promise<boolean> {
-  const identifier = clientIp(req);
+  const identifier = options.identifier ?? clientIp(req);
   let count: number;
   try {
     count = await bump(rule, identifier);
@@ -177,9 +203,11 @@ export async function enforceRateLimit(
     return true;
   }
 
+  options.onCount?.(count);
+
   if (count > rule.limit) {
     res.setHeader('Retry-After', String(rule.windowSeconds));
-    res.status(429).json({ error: 'rate_limited' });
+    res.status(429).json({ error: options.errorCode ?? 'rate_limited' });
     return false;
   }
   return true;

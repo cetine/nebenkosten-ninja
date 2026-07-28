@@ -234,6 +234,7 @@ export const de = {
     visionNoPositions: 'Auf dem Foto ließen sich keine Kostenpositionen erkennen. Bitte gib sie manuell ein.',
     visionFailed: 'Die KI konnte dein Foto gerade nicht auslesen. Bitte gib die Positionen manuell ein.',
     imagesTooLarge: 'Das Foto ist auch komprimiert noch zu groß zum Übertragen. Bitte gib die Positionen manuell ein.',
+    visionCapacityExhausted: 'Der Foto-Dienst ist heute außergewöhnlich stark ausgelastet und pausiert bis morgen. Das hat nichts mit deiner Abrechnung zu tun — bitte gib die Positionen unten einmal manuell ein, das funktioniert sofort.',
   },
   rules: {
     billingPeriodTooLong: 'Der Abrechnungszeitraum beträgt {months} Monate – mehr als die erlaubten 12 Monate.',

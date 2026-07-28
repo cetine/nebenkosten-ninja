@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { clientIp, enforceRateLimit, isRateLimitConfigured, RATE_LIMITS } from '../rateLimit.js';
+import { clientIp, enforceRateLimit, isRateLimitConfigured, RATE_LIMITS, GLOBAL_RATE_LIMIT_IDENTIFIER } from '../rateLimit.js';
 
 const req = (headers: Record<string, string>) => ({ headers, method: 'POST' }) as never;
 
@@ -33,11 +33,15 @@ describe('clientIp', () => {
 
 describe('RATE_LIMITS', () => {
   it('deckt alle kostenrelevanten Endpunkte ab', () => {
-    expect(Object.keys(RATE_LIMITS).sort()).toEqual(['checkout', 'ocr', 'track', 'verify', 'vision']);
+    expect(Object.keys(RATE_LIMITS).sort()).toEqual(['checkout', 'ocr', 'track', 'verify', 'vision', 'visionGlobal']);
   });
 
   it('hält den Bildpfad am kürzesten Zügel', () => {
     expect(RATE_LIMITS.vision.limit).toBeLessThanOrEqual(RATE_LIMITS.ocr.limit);
+  });
+
+  it('visionGlobal hat einen eigenen Bucket, getrennt von der Pro-IP-Regel', () => {
+    expect(RATE_LIMITS.visionGlobal.bucket).not.toBe(RATE_LIMITS.vision.bucket);
   });
 });
 
@@ -79,6 +83,60 @@ describe('enforceRateLimit', () => {
     const bump = vi.fn().mockRejectedValue(new Error('supabase down'));
     await expect(enforceRateLimit(request, res, RATE_LIMITS.track, 'allow', bump)).resolves.toBe(true);
     expect(sent.status).toBeUndefined();
+  });
+});
+
+/** Für RATE_LIMITS.visionGlobal: ein Bucket, den ALLE Aufrufer teilen, unabhängig von ihrer IP. */
+describe('enforceRateLimit mit options.identifier (globale Notbremse, z. B. RATE_LIMITS.visionGlobal)', () => {
+  const request = req({ 'x-forwarded-for': '5.5.5.5' });
+
+  it('bumpt mit dem festen Bezeichner statt clientIp(req)', async () => {
+    const { res } = fakeRes();
+    const bump = vi.fn().mockResolvedValue(1);
+    await enforceRateLimit(request, res, RATE_LIMITS.visionGlobal, 'deny', bump, { identifier: GLOBAL_RATE_LIMIT_IDENTIFIER });
+    expect(bump).toHaveBeenCalledWith(RATE_LIMITS.visionGlobal, GLOBAL_RATE_LIMIT_IDENTIFIER);
+  });
+
+  it('zwei Aufrufe von unterschiedlichen IPs landen im selben Zähler', async () => {
+    const bump = vi.fn().mockResolvedValue(1);
+    const requestA = req({ 'x-forwarded-for': '1.1.1.1' });
+    const requestB = req({ 'x-forwarded-for': '2.2.2.2' });
+    await enforceRateLimit(requestA, fakeRes().res, RATE_LIMITS.visionGlobal, 'deny', bump, { identifier: GLOBAL_RATE_LIMIT_IDENTIFIER });
+    await enforceRateLimit(requestB, fakeRes().res, RATE_LIMITS.visionGlobal, 'deny', bump, { identifier: GLOBAL_RATE_LIMIT_IDENTIFIER });
+    expect(bump.mock.calls[0][1]).toBe(bump.mock.calls[1][1]);
+  });
+
+  it('options.onCount meldet den frischen Zählerstand bei Erfolg', async () => {
+    const { res } = fakeRes();
+    const bump = vi.fn().mockResolvedValue(42);
+    const onCount = vi.fn();
+    await enforceRateLimit(request, res, RATE_LIMITS.visionGlobal, 'deny', bump, { onCount });
+    expect(onCount).toHaveBeenCalledWith(42);
+  });
+
+  it('options.onCount feuert NICHT, wenn der Zähler ausfällt', async () => {
+    const { res } = fakeRes();
+    const bump = vi.fn().mockRejectedValue(new Error('down'));
+    const onCount = vi.fn();
+    await enforceRateLimit(request, res, RATE_LIMITS.visionGlobal, 'allow', bump, { onCount });
+    expect(onCount).not.toHaveBeenCalled();
+  });
+
+  it('options.errorCode ersetzt den error-Code im 429-Body', async () => {
+    const { res, sent } = fakeRes();
+    const bump = vi.fn().mockResolvedValue(RATE_LIMITS.visionGlobal.limit + 1);
+    await expect(
+      enforceRateLimit(request, res, RATE_LIMITS.visionGlobal, 'deny', bump, { errorCode: 'capacity_exhausted' }),
+    ).resolves.toBe(false);
+    expect(sent.status).toBe(429);
+    expect(sent.body).toEqual({ error: 'capacity_exhausted' });
+  });
+
+  it('ohne errorCode bleibt der bisherige Vertrag (rate_limited) unverändert', async () => {
+    const { res, sent } = fakeRes();
+    const bump = vi.fn().mockResolvedValue(RATE_LIMITS.visionGlobal.limit + 1);
+    await enforceRateLimit(request, res, RATE_LIMITS.visionGlobal, 'deny', bump);
+    expect(sent.body).toEqual({ error: 'rate_limited' });
   });
 });
 

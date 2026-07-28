@@ -22,39 +22,54 @@ import type { PDFPageProxy } from 'pdfjs-dist';
 export const MAX_CANVAS_DIM = 2200;
 
 /** A single rendered page or photo, JPEG-encoded and ready to leave the
- *  device (once a later step wires up the actual upload). */
-export type PageImage = { dataUrl: string; bytes: number };
+ *  device. `base64Bytes` is the length, in bytes, of the base64-encoded
+ *  string alone (the part after the data-URL's comma) — every character in
+ *  the base64 alphabet (A–Z a–z 0–9 + / =) is a single ASCII byte, so this
+ *  is also exactly what goes over the wire for that image's `base64` field
+ *  once it's sent as JSON (see runVisionExtract in src/payment/client.ts,
+ *  which slices the same substring off the data URL and sends it as-is).
+ *  Deliberately NOT the decoded/raw image byte count — that number is ~25%
+ *  smaller and was the source of a client/server budget mismatch (see
+ *  api/_lib/ai.ts's MAX_IMAGE_BASE64_BYTES doc comment). */
+export type PageImage = { dataUrl: string; base64Bytes: number };
 
 /** Scanned statements and photographed pages rarely exceed this many;
  *  caps render time, memory, and (for the upload path) request size.
  *  Same value the OCR path has always capped at. */
 export const MAX_IMAGE_PAGES = 6;
 
-/** Conservative ceiling for the combined size of all page images in a
- *  single request — comfortably under common serverless body-size limits
- *  (e.g. Vercel's ~4.5 MB) to leave room for JSON overhead and other
- *  fields. */
-export const MAX_TOTAL_IMAGE_BYTES = 3_500_000;
+/** Conservative ceiling for the combined *base64* byte length of all page
+ *  images in a single request (see PageImage's doc comment for why base64
+ *  bytes, not decoded image bytes, is the right unit — it's what actually
+ *  crosses the wire). Mirrored server-side by MAX_IMAGE_BASE64_BYTES in
+ *  api/_lib/ai.ts, verified equal by api/_lib/__tests__/imageByteBudget.test.ts.
+ *  With this cap and up to MAX_IMAGE_PAGES images, the JSON body
+ *  (`{"images":[{"mediaType":"image/jpeg","base64":"…"},…]}`) stays at
+ *  MAX_TOTAL_IMAGE_BASE64_BYTES + a few hundred bytes of structural JSON
+ *  overhead — comfortably under common serverless body-size limits (e.g.
+ *  Vercel's ~4.5 MB), with roughly 1 MB of margin. See the exact figures in
+ *  .superpowers/sdd/2026-07-28-handyfoto-delta/task-4-report.md. */
+export const MAX_TOTAL_IMAGE_BASE64_BYTES = 3_500_000;
 
 /** Descending JPEG quality steps tried in order until the page set fits
- *  MAX_TOTAL_IMAGE_BYTES. */
+ *  MAX_TOTAL_IMAGE_BASE64_BYTES. */
 export const JPEG_QUALITY_STEPS = [0.82, 0.7, 0.6] as const;
 
 /** True if the given page images together fit the page-count and byte
  *  budget for a single upload request. */
 export function fitsBudget(images: PageImage[]): boolean {
   if (images.length > MAX_IMAGE_PAGES) return false;
-  const totalBytes = images.reduce((sum, image) => sum + image.bytes, 0);
-  return totalBytes <= MAX_TOTAL_IMAGE_BYTES;
+  const totalBase64Bytes = images.reduce((sum, image) => sum + image.base64Bytes, 0);
+  return totalBase64Bytes <= MAX_TOTAL_IMAGE_BASE64_BYTES;
 }
 
-/** Encodes a canvas as a JPEG data URL and reports its (base64-decoded)
- *  byte size so callers can check it against the budget. */
+/** Encodes a canvas as a JPEG data URL and reports the base64 byte length
+ *  (see PageImage's doc comment) so callers can check it against the
+ *  budget. */
 export function encodeCanvas(canvas: HTMLCanvasElement, quality: number): PageImage {
   const dataUrl = canvas.toDataURL('image/jpeg', quality);
-  const base64Length = dataUrl.length - (dataUrl.indexOf(',') + 1);
-  const bytes = Math.ceil(base64Length * 3 / 4);
-  return { dataUrl, bytes };
+  const base64Bytes = dataUrl.length - (dataUrl.indexOf(',') + 1);
+  return { dataUrl, base64Bytes };
 }
 
 /**
@@ -81,7 +96,7 @@ export async function renderPageToCanvas(page: PDFPageProxy): Promise<HTMLCanvas
 /**
  * Renders up to MAX_IMAGE_PAGES pages of a PDF into budget-fitting JPEGs,
  * trying each quality step in turn until the whole set fits
- * MAX_TOTAL_IMAGE_BYTES. If even the lowest quality step doesn't fit, the
+ * MAX_TOTAL_IMAGE_BASE64_BYTES. If even the lowest quality step doesn't fit, the
  * lowest-quality attempt is returned anyway — the caller checks
  * `fitsBudget` before using the result.
  */

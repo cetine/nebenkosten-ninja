@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   isUnlocked, rememberUnlock, getUnlockedSessionId, getSessionIdFor, forgetUnlock, confirmUnlock,
-  reconcileUnlock, migrateLegacyUnlock, runVisionExtract, RateLimitedError, ImagesTooLargeError,
+  reconcileUnlock, migrateLegacyUnlock, runVisionExtract, RateLimitedError, ImagesTooLargeError, CapacityExhaustedError,
 } from '../client';
 import type { PageImage } from '../../pdf/renderPages';
 
@@ -228,7 +228,7 @@ describe('per-document unlock store', () => {
   });
 
   describe('runVisionExtract (free photo fallback, no paid session)', () => {
-    const page = (dataUrl: string): PageImage => ({ dataUrl, bytes: 4 });
+    const page = (dataUrl: string): PageImage => ({ dataUrl, base64Bytes: 4 });
 
     it('strips the data-URL prefix and sends the raw base64 with mediaType image/jpeg', async () => {
       const fetchMock = vi.fn(async (_url: string, _init: { body: string }) => ({
@@ -258,9 +258,19 @@ describe('per-document unlock store', () => {
       ]);
     });
 
-    it('throws RateLimitedError on 429', async () => {
+    it('throws RateLimitedError on a plain 429 (no distinguishing body)', async () => {
       vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 429 })));
       await expect(runVisionExtract([page('data:image/jpeg;base64,AAAA')])).rejects.toBeInstanceOf(RateLimitedError);
+    });
+
+    it("throws RateLimitedError on 429 with error: 'rate_limited' (the per-IP bucket)", async () => {
+      vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 429, json: async () => ({ error: 'rate_limited' }) })));
+      await expect(runVisionExtract([page('data:image/jpeg;base64,AAAA')])).rejects.toBeInstanceOf(RateLimitedError);
+    });
+
+    it("throws CapacityExhaustedError on 429 with error: 'capacity_exhausted' (the shared global bucket)", async () => {
+      vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 429, json: async () => ({ error: 'capacity_exhausted' }) })));
+      await expect(runVisionExtract([page('data:image/jpeg;base64,AAAA')])).rejects.toBeInstanceOf(CapacityExhaustedError);
     });
 
     it('throws ImagesTooLargeError on 413', async () => {

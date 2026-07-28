@@ -20,6 +20,18 @@ export class RateLimitedError extends Error {
   }
 }
 
+/** Raised when the shared daily emergency-brake bucket (RATE_LIMITS.visionGlobal — across every
+ *  caller, not just this one) is exhausted (HTTP 429 with `error: 'capacity_exhausted'`).
+ *  Deliberately distinct from RateLimitedError: that one is honest for "you personally already
+ *  did this several times today", which would be a dishonest thing to tell someone hitting this
+ *  case on their very first attempt of the day. */
+export class CapacityExhaustedError extends Error {
+  constructor() {
+    super('capacity_exhausted');
+    this.name = 'CapacityExhaustedError';
+  }
+}
+
 /** Raised when the server rejected the request because the combined image payload exceeded
  *  its byte budget (HTTP 413) — should be rare, since the client already compresses page
  *  images to fit the same budget before sending, but a distinct error lets the caller show a
@@ -336,7 +348,20 @@ export async function runVisionExtract(images: PageImage[]): Promise<AiExtractRe
       })),
     }),
   });
-  if (res.status === 429) throw new RateLimitedError();
+  if (res.status === 429) {
+    // Distinguish the shared global emergency brake from the regular per-IP limit — they need
+    // different, honest messages (see CapacityExhaustedError's doc comment). try/catch, not
+    // .catch() chaining: a malformed/absent body must fall through to the per-IP default
+    // without throwing, and .json() itself (not just the promise it returns) is what can fail.
+    let data: { error?: string } = {};
+    try {
+      data = await res.json();
+    } catch {
+      // no/invalid body — fall through to the per-IP default below
+    }
+    if (data.error === 'capacity_exhausted') throw new CapacityExhaustedError();
+    throw new RateLimitedError();
+  }
   if (res.status === 413) throw new ImagesTooLargeError();
   if (!res.ok) throw new Error(`vision_extract_failed_${res.status}`);
   return res.json() as Promise<AiExtractResult>;

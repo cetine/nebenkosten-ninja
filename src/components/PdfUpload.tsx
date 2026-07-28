@@ -2,7 +2,9 @@ import { useRef, useState } from 'react';
 import { de } from '../i18n/de';
 import type { ExtractedStatement } from '../pdf/parseStatementText';
 import type { PageImage } from '../pdf/renderPages';
-import { checkAiAvailable, runOcrExtract, runVisionExtract, RateLimitedError, ImagesTooLargeError } from '../payment/client';
+import {
+  checkAiAvailable, runOcrExtract, runVisionExtract, RateLimitedError, ImagesTooLargeError, CapacityExhaustedError,
+} from '../payment/client';
 import { track, trackError } from '../analytics/track';
 import { looksLikeStatement } from '../../api/_lib/looksLikeStatement';
 import { isSpreadsheetFile, parseSpreadsheetFile } from '../spreadsheet/parseSpreadsheet';
@@ -195,6 +197,14 @@ export function PdfUpload({ onExtracted }: Props) {
       onExtracted(statement);
       setState({ kind: 'success', count: statement.positions.length, note: de.pdf.fromPhotoNotice });
     } catch (error: unknown) {
+      // Checked before the per-IP RateLimitedError: a shared, IP-independent daily cap being
+      // exhausted needs its own honest message ("the service paused for today"), not the
+      // per-user "you already did this several times today" text, which would be misleading on
+      // someone's very first attempt.
+      if (error instanceof CapacityExhaustedError) {
+        setState({ kind: 'error', message: de.pdf.visionCapacityExhausted });
+        return;
+      }
       if (error instanceof RateLimitedError) {
         setState({ kind: 'error', message: de.pdf.rateLimited });
         return;

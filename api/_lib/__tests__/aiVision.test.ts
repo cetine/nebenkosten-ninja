@@ -1,9 +1,12 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { buildAnthropicContent, MAX_IMAGE_BYTES, aiExtractPositionsFromImages, AiUnavailableError } from '../ai';
+import { buildAnthropicContent, MAX_IMAGE_BASE64_BYTES, aiExtractPositionsFromImages, AiUnavailableError } from '../ai';
+import { RATE_LIMITS } from '../rateLimit';
 import visionExtractHandler from '../../vision-extract';
 import type { ApiRequest, ApiResponse } from '../http';
 
-const image = { mediaType: 'image/jpeg' as const, base64: 'AAAA' };
+// Starts with the JPEG magic-byte base64 prefix ("/9j/", the base64 encoding of the 0xFF 0xD8 0xFF
+// SOI marker every real JPEG begins with) so it passes vision-extract's format check.
+const image = { mediaType: 'image/jpeg' as const, base64: '/9j/AAAA' };
 const ORIGINAL_ENV = { ...process.env };
 
 function mockRes() {
@@ -35,12 +38,12 @@ describe('buildAnthropicContent', () => {
     const blocks = buildAnthropicContent('x', [image]) as Array<Record<string, unknown>>;
     expect(blocks[0]).toEqual({
       type: 'image',
-      source: { type: 'base64', media_type: 'image/jpeg', data: 'AAAA' },
+      source: { type: 'base64', media_type: 'image/jpeg', data: '/9j/AAAA' },
     });
   });
 
   it('kennt dieselbe Byte-Grenze wie der Client', () => {
-    expect(MAX_IMAGE_BYTES).toBe(3_500_000);
+    expect(MAX_IMAGE_BASE64_BYTES).toBe(3_500_000);
   });
 });
 
@@ -110,7 +113,7 @@ describe('aiExtractPositionsFromImages', () => {
     const body = JSON.parse((fetchMock.mock.calls[0][1] as { body: string }).body);
     expect(body.messages[1].content[0]).toEqual({
       type: 'image_url',
-      image_url: { url: 'data:image/jpeg;base64,AAAA' },
+      image_url: { url: 'data:image/jpeg;base64,/9j/AAAA' },
     });
   });
 });
@@ -159,13 +162,21 @@ describe('vision-extract handler (free photo fallback, no paid session)', () => 
 
   it('rejects an image with the wrong media type with 400', async () => {
     const res = mockRes();
-    await visionExtractHandler(fromSite({ images: [{ mediaType: 'image/png', base64: 'AAAA' }] }), res);
+    await visionExtractHandler(fromSite({ images: [{ mediaType: 'image/png', base64: '/9j/AAAA' }] }), res);
     expect(res.statusCode).toBe(400);
   });
 
-  it('rejects a request whose combined base64 length exceeds MAX_IMAGE_BYTES with 413', async () => {
+  it('rejects an image whose base64 does not start with the JPEG magic bytes with 400 (Befund 2)', async () => {
     const res = mockRes();
-    const huge = { mediaType: 'image/jpeg' as const, base64: 'A'.repeat(MAX_IMAGE_BYTES + 1) };
+    // Correct mediaType, non-empty base64 — but random content, not an actual JPEG.
+    await visionExtractHandler(fromSite({ images: [{ mediaType: 'image/jpeg', base64: 'not-a-real-jpeg' }] }), res);
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toEqual({ error: 'invalid_images' });
+  });
+
+  it('rejects a request whose combined base64 length exceeds MAX_IMAGE_BASE64_BYTES with 413', async () => {
+    const res = mockRes();
+    const huge = { mediaType: 'image/jpeg' as const, base64: '/9j/' + 'A'.repeat(MAX_IMAGE_BASE64_BYTES + 1) };
     await visionExtractHandler(fromSite({ images: [huge] }), res);
     expect(res.statusCode).toBe(413);
     expect(res.body).toEqual({ error: 'images_too_large' });
@@ -210,5 +221,88 @@ describe('vision-extract handler (free photo fallback, no paid session)', () => 
     await visionExtractHandler(fromSite({ images: [image] }), res);
     expect(res.statusCode).toBe(500);
     expect(res.body).toEqual({ error: 'ai_failed' });
+  });
+});
+
+describe('vision-extract handler — globale Notbremse (RATE_LIMITS.visionGlobal)', () => {
+  beforeEach(() => {
+    delete process.env.ANTHROPIC_API_KEY;
+    delete process.env.AI_PROVIDER;
+    delete process.env.AI_API_KEY;
+    delete process.env.AI_MODEL;
+    process.env.SUPABASE_URL = 'https://example.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-role-key';
+  });
+  afterEach(() => {
+    process.env = { ...ORIGINAL_ENV };
+    vi.unstubAllGlobals();
+  });
+
+  it('antwortet 429 capacity_exhausted, wenn NUR der globale Bucket erschöpft ist (Pro-IP-Bucket ist noch im grünen Bereich)', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(1) }) // vision (pro IP): unauffällig
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(RATE_LIMITS.visionGlobal.limit + 1) }); // visionGlobal: über dem Deckel
+    vi.stubGlobal('fetch', fetchMock);
+    const res = mockRes();
+    await visionExtractHandler(fromSite({ images: [image] }), res);
+    expect(res.statusCode).toBe(429);
+    expect(res.body).toEqual({ error: 'capacity_exhausted' });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('bumpt den globalen Bucket mit einem festen Bezeichner, nicht der IP', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(1) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(1) });
+    vi.stubGlobal('fetch', fetchMock);
+    const res = mockRes();
+    await visionExtractHandler(fromSite({ images: [image] }), res);
+
+    const globalCallBody = JSON.parse((fetchMock.mock.calls[1][1] as { body: string }).body);
+    expect(globalCallBody.p_bucket).toBe(RATE_LIMITS.visionGlobal.bucket);
+    expect(globalCallBody.p_identifier).toBe('global');
+  });
+
+  it('meldet eine Warnung über insertError, sobald der globale Bucket ~2/3 seines Kontingents erreicht (noch unterhalb des Deckels)', async () => {
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+    const warningCount = Math.ceil(RATE_LIMITS.visionGlobal.limit * 2 / 3);
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(1) }) // vision (pro IP)
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(warningCount) }) // visionGlobal: an der Warnschwelle, noch <= limit
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(true) }) // insertError -> POST /rest/v1/errors
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({
+          content: [{ type: 'tool_use', name: 'record_statement', input: { positions: [] } }],
+        }),
+      }); // der eigentliche Modellaufruf, da alle Wächter grün sind
+    vi.stubGlobal('fetch', fetchMock);
+    const res = mockRes();
+    await visionExtractHandler(fromSite({ images: [image] }), res);
+
+    expect(res.statusCode).toBe(200);
+    const [warningUrl, warningInit] = fetchMock.mock.calls[2] as [string, { body: string }];
+    expect(warningUrl).toContain('/rest/v1/errors');
+    const payload = JSON.parse(warningInit.body);
+    expect(payload[0].kind).toBe('vision_quota_warning');
+  });
+
+  it('warnt NICHT, solange der globale Bucket klar unter der Warnschwelle liegt', async () => {
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(1) }) // vision (pro IP)
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(1) }) // visionGlobal: weit unter der Warnschwelle
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({
+          content: [{ type: 'tool_use', name: 'record_statement', input: { positions: [] } }],
+        }),
+      });
+    vi.stubGlobal('fetch', fetchMock);
+    const res = mockRes();
+    await visionExtractHandler(fromSite({ images: [image] }), res);
+
+    expect(res.statusCode).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(3); // kein zusätzlicher insertError-Aufruf
   });
 });
