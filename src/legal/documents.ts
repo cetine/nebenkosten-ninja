@@ -59,12 +59,14 @@ const DATENSCHUTZ = `
 <p>Enver Cetin, Lärchenstraße 20C, 84435 Lengdorf, kontakt@nebenkosten-ninja.de</p>
 <h3>Analyse Ihrer Abrechnung</h3>
 <p>
-  Die Prüfung Ihrer Nebenkostenabrechnung – Regel-Engine, Berechnung und die reguläre
-  PDF-Texterkennung – erfolgt vollständig in Ihrem Browser. Hochgeladene Dateien und
-  eingegebene Daten werden dafür nicht an unsere Server übertragen oder von uns gespeichert.
-  Eine Ausnahme bilden zwei ausdrücklich einwilligungspflichtige KI-Funktionen, die den
-  betreffenden Text an unseren KI-Dienstleister übertragen; siehe „Optionale KI-Auswertung“
-  unten. Rechtsgrundlage für die browserseitige Verarbeitung ist Ihr berechtigtes Interesse
+  Die Prüfung Ihrer Nebenkostenabrechnung – Regel-Engine, Berechnung, die reguläre
+  PDF-Texterkennung, der Tabellen-Import (Excel/CSV) und die On-Device-Texterkennung
+  (OCR) bei gescannten Abrechnungen – erfolgt vollständig in Ihrem Browser. Hochgeladene
+  Dateien und eingegebene Daten werden dafür nicht an unsere Server übertragen oder von
+  uns gespeichert. Eine Ausnahme bilden zwei ausdrücklich einwilligungspflichtige
+  KI-Funktionen, die den betreffenden Text bzw. ein von Ihnen hochgeladenes Foto an
+  unseren KI-Dienstleister übertragen; siehe „Optionale KI-Auswertung“ unten.
+  Rechtsgrundlage für die browserseitige Verarbeitung ist Ihr berechtigtes Interesse
   an der Nutzung des Tools bzw. die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b, f
   DSGVO).
 </p>
@@ -86,11 +88,12 @@ const DATENSCHUTZ = `
 <h3>Optionale KI-Auswertung</h3>
 <p>
   An zwei Stellen können Sie ausdrücklich eine KI-Auswertung starten (Einwilligung
-  per Klick, Art. 6 Abs. 1 lit. a DSGVO): (1) bei einer gescannten Abrechnung, deren
-  Positionen sich nicht automatisch zuordnen lassen, zur Erkennung der Positionen aus
-  dem erkannten Text, und (2) im Komplett-Report zur verständlichen Ausformulierung
-  Ihrer Befunde. In beiden Fällen übertragen wir den betreffenden Text einmalig
-  verschlüsselt an Anthropic PBC (USA). Anthropic verarbeitet die Daten als
+  per Klick, Art. 6 Abs. 1 lit. a DSGVO): (1) zur Erkennung der Kostenpositionen –
+  entweder aus dem Text einer gescannten Abrechnung, deren Positionen sich nicht
+  automatisch zuordnen lassen, oder aus einem von Ihnen hochgeladenen Foto Ihrer
+  Abrechnung –, und (2) im Komplett-Report zur verständlichen Ausformulierung
+  Ihrer Befunde. In allen Fällen übertragen wir den betreffenden Text bzw. das Foto
+  einmalig verschlüsselt an Anthropic PBC (USA). Anthropic verarbeitet die Daten als
   Auftragsverarbeiter und nutzt über die API übermittelte Inhalte nicht zum Training
   seiner Modelle; die Übermittlung ist durch EU-Standardvertragsklauseln abgesichert.
   Wir selbst speichern die übertragenen Inhalte nicht. Die Einwilligung ist freiwillig
@@ -179,12 +182,13 @@ const AGB = `
 </p>
 <h3>§ 6 Datenverarbeitung</h3>
 <p>
-  Die Analyse Ihrer Abrechnung – Regel-Engine, Berechnung und die reguläre PDF-Texterkennung –
-  findet lokal in Ihrem Browser statt; wir speichern oder übertragen Ihre Abrechnungsdaten
-  dafür nicht. Nur bei den zwei ausdrücklich einwilligungspflichtigen KI-Funktionen (optionale
-  Texterkennung bei gescannten Abrechnungen, optionale Ausformulierung im Komplett-Report)
-  wird der betreffende Text einmalig an unseren KI-Dienstleister übertragen. Details siehe
-  Datenschutzerklärung.
+  Die Analyse Ihrer Abrechnung – Regel-Engine, Berechnung, die reguläre PDF-Texterkennung,
+  der Tabellen-Import und die On-Device-OCR bei gescannten Abrechnungen – findet lokal in
+  Ihrem Browser statt; wir speichern oder übertragen Ihre Abrechnungsdaten dafür nicht. Nur
+  bei den zwei ausdrücklich einwilligungspflichtigen KI-Funktionen (optionale KI-Erkennung,
+  wenn die automatische Zuordnung scheitert oder Sie ein Foto hochladen, sowie optionale
+  Ausformulierung im Komplett-Report) wird der betreffende Text bzw. das Foto einmalig an
+  unseren KI-Dienstleister übertragen. Details siehe Datenschutzerklärung.
 </p>
 <h3>§ 7 Haftung</h3>
 <p>

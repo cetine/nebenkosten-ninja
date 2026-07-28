@@ -4,7 +4,7 @@ export const de = {
   app: {
     title: 'Nebenkosten-Ninja',
     subtitle: 'Nebenkostenabrechnung prüfen',
-    heroText: 'Prüfe deine Abrechnung in 60 Sekunden – gegen den Betriebskostenspiegel des Deutschen Mieterbunds, die Betriebskostenverordnung und die Fristen des BGB. Kostenlos, ohne Registrierung. Deine Abrechnung verlässt deinen Browser nicht.',
+    heroText: 'Prüfe deine Abrechnung in 60 Sekunden – gegen den Betriebskostenspiegel des Deutschen Mieterbunds, die Betriebskostenverordnung und die Fristen des BGB. Kostenlos, ohne Registrierung. Deine Abrechnung verlässt dein Gerät nur, wenn du ausdrücklich eine unserer optionalen KI-Funktionen nutzt.',
     disclaimer: 'Unverbindliche, automatisierte Ersteinschätzung – keine Rechtsberatung im Sinne des RDG. Ergebnisse sind heuristisch und ohne Gewähr. Bei konkreten Streitfällen wende dich an einen Mieterverein oder eine Anwältin.',
     ctaButton: 'Jetzt kostenlos prüfen',
   },
@@ -41,7 +41,7 @@ export const de = {
     resetButton: 'Neue Abrechnung prüfen',
     pdfUpload: 'PDF hochladen',
     pdfUploadOptional: 'Keine Datei zur Hand? Trag die Werte einfach unten selbst ein.',
-    pdfUploadHint: 'Zieh deine Abrechnung (PDF, Excel oder CSV) hierher oder klicke – die Felder werden automatisch ausgefüllt. Die Datei bleibt auf deinem Gerät.',
+    pdfUploadHint: 'Zieh deine Abrechnung (PDF, Excel, CSV oder Foto) hierher oder klicke – die Felder werden automatisch ausgefüllt. Ohne deine ausdrückliche Einwilligung zur KI-Erkennung verlässt die Datei dein Gerät nicht.',
     pdfUploadProcessing: 'PDF wird gelesen …',
     pdfUploadSuccess: '{count} Positionen erkannt. Bitte prüfe die Werte und ergänze Fehlendes.',
   },
@@ -166,7 +166,7 @@ export const de = {
     ],
     howTitle: 'So funktioniert es',
     steps: [
-      { title: 'Hochladen oder eingeben', text: 'Lade die Abrechnung als PDF hoch oder trage die Positionen ein. Die Analyse läuft vollständig in deinem Browser – nichts wird an Server übertragen.' },
+      { title: 'Hochladen oder eingeben', text: 'Lade die Abrechnung als PDF, Tabelle oder Foto hoch oder trage die Positionen ein. Prüfung, Regel-Engine, PDF-Textextraktion, Tabellen-Import und die On-Device-OCR laufen vollständig in deinem Browser. Zwei Ausnahmen erfordern deine ausdrückliche Einwilligung: die KI-Erkennung, wenn die automatische Zuordnung scheitert oder ein Foto hochgeladen wird, und die KI-Ausformulierung im Komplett-Report.' },
       { title: 'Sofort-Ergebnis lesen', text: 'Du siehst kostenlos deinen Ninja-Score, die Zahl der Auffälligkeiten, die strittige Gesamtsumme – und deinen größten Befund komplett im Detail.' },
       { title: 'Widerspruch einlegen', text: `Der Komplett-Report (${PRICE_LABEL} einmalig) enthält alle Befunde mit Rechtsgrundlage und einen fertigen Widerspruchsbrief für deinen Vermieter.` },
     ],
@@ -186,7 +186,7 @@ export const de = {
     faq: [
       {
         q: 'Werden meine Daten hochgeladen?',
-        a: 'Der Check – Prüfung, Regel-Engine und PDF-Texterkennung – läuft komplett in deinem Browser; deine Abrechnung verlässt dein Gerät dafür nicht. Zwei Ausnahmen erfordern deine ausdrückliche Einwilligung per Klick: die optionale KI-Texterkennung bei gescannten Abrechnungen (auch im kostenlosen Schnell-Check verfügbar) und die optionale KI-Ausformulierung im Komplett-Report. In beiden Fällen wird der betreffende Text einmalig verschlüsselt an unseren KI-Dienstleister übertragen. Die Zahlung läuft über Stripe.',
+        a: 'Der Check – Prüfung, Regel-Engine, PDF-Texterkennung, Tabellen-Import und die On-Device-OCR – läuft komplett in deinem Browser; deine Abrechnung verlässt dein Gerät dafür nicht. Zwei Ausnahmen erfordern deine ausdrückliche Einwilligung per Klick: die KI-Erkennung, wenn die automatische Zuordnung scheitert oder du ein Foto hochlädst (beides auch im kostenlosen Schnell-Check verfügbar), und die optionale KI-Ausformulierung im Komplett-Report. In beiden Fällen wird der betreffende Text bzw. das Foto einmalig verschlüsselt an unseren KI-Dienstleister übertragen. Die Zahlung läuft über Stripe.',
       },
       {
         q: 'Was genau wird geprüft?',
