@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CheckResult, ResultSummary, UserInput } from '../engine/types';
 import type { ExtractedStatement } from '../pdf/parseStatementText';
 import type { Einwendungsfrist } from '../engine/dates';
+import { isEinwendungsfristAbgelaufen } from '../engine/dates';
 import { buildEinwendungsfristIcs } from '../calendar/buildIcs';
 import { downloadIcs } from '../calendar/downloadIcs';
 import { ResultCard } from './ResultCard';
@@ -22,6 +23,12 @@ type Props = {
   unlocked: boolean;
   /** True while an existing unlock is being re-verified with the server */
   verifying?: boolean;
+  /** True if a local unlock claim exists but the server could not confirm or
+   *  deny it (network/server error) — the claim was NOT deleted; show that
+   *  instead of the Paywall so it doesn't look like the purchase is gone. */
+  unlockUnverifiable?: boolean;
+  /** Retries a re-verification that came back unlockUnverifiable */
+  onRetryVerification?: () => void;
   /** Fingerprint of the report on screen: binds the checkout to this exact bill */
   reportKey: string;
   letterText: string;
@@ -89,7 +96,8 @@ function LockedFindingRow({ result }: { result: CheckResult }) {
 }
 
 export function ResultsDashboard({
-  results, summary, billingPeriodMonths, einwendungsfrist, unlocked, verifying, reportKey, letterText,
+  results, summary, billingPeriodMonths, einwendungsfrist, unlocked, verifying, unlockUnverifiable,
+  onRetryVerification, reportKey, letterText,
   input, statementText, onAiApply, onBeforeRedirect, onReset, onEditInput,
 }: Props) {
   const [aiLetter, setAiLetter] = useState<string | null>(null);
@@ -120,30 +128,44 @@ export function ResultsDashboard({
       )}
 
       {einwendungsfrist ? (
-        <div className="mb-4 max-w-2xl">
-          <p className="text-sm text-ink-soft font-body">
-            {de.results.einwendungsfrist.replace('{date}', einwendungsfrist.label)}
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              track('ics_downloaded');
-              downloadIcs(
-                buildEinwendungsfristIcs({
-                  deadline: einwendungsfrist.date,
-                  disputedTotalEur: summary.totalSavingPotentialEur,
-                  now: new Date(),
-                }),
-                'einwendungsfrist-nebenkostenabrechnung.ics'
-              );
-            }}
-            className="mt-2 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint hover:text-ink transition-colors duration-150"
-          >
-            <CalendarPlus size={14} aria-hidden="true" />
-            {de.results.calendarButton}
-          </button>
-          <p className="mt-1 text-xs text-ink-faint font-body">{de.results.calendarHint}</p>
-        </div>
+        isEinwendungsfristAbgelaufen(einwendungsfrist, new Date()) ? (
+          // Abgelaufene Frist: kein Download-Knopf, denn die erzeugten
+          // Termine lägen in der Vergangenheit und Kalender importieren sie
+          // klaglos ohne Wirkung (BEFUND 3) — der Text nennt die Ausnahme aus
+          // §556 Abs. 3 S. 6 BGB, statt die Nutzerin fälschlich für rechtlos
+          // zu erklären.
+          <div className="mb-4 max-w-2xl">
+            <p className="text-sm text-ink-soft font-body">
+              {de.results.einwendungsfristAbgelaufen.replace('{date}', einwendungsfrist.label)}
+            </p>
+          </div>
+        ) : (
+          <div className="mb-4 max-w-2xl">
+            <p className="text-sm text-ink-soft font-body">
+              {de.results.einwendungsfrist.replace('{date}', einwendungsfrist.label)}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                track('ics_downloaded');
+                downloadIcs(
+                  buildEinwendungsfristIcs({
+                    deadline: einwendungsfrist.date,
+                    disputedTotalEur: summary.totalSavingPotentialEur,
+                    now: new Date(),
+                    reportKey,
+                  }),
+                  'einwendungsfrist-nebenkostenabrechnung.ics'
+                );
+              }}
+              className="mt-2 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint hover:text-ink transition-colors duration-150"
+            >
+              <CalendarPlus size={14} aria-hidden="true" />
+              {de.results.calendarButton}
+            </button>
+            <p className="mt-1 text-xs text-ink-faint font-body">{de.results.calendarHint}</p>
+          </div>
+        )
       ) : (
         <div className="mb-4 max-w-2xl">
           <p className="text-sm text-ink-soft font-body">{de.results.calendarMissingDate}</p>
@@ -268,7 +290,28 @@ export function ResultsDashboard({
             </section>
           )}
 
-          {!verifying && <Paywall reportKey={reportKey} onBeforeRedirect={onBeforeRedirect} />}
+          {!verifying && (
+            unlockUnverifiable ? (
+              // BEFUND 1: a network/server hiccup during re-verification must
+              // never look like "you haven't paid" — showing the Paywall here
+              // would invite a second payment for a report the user already
+              // unlocked.
+              <div className="rounded-card bg-surface border border-line p-6 sm:p-7">
+                <p className="text-sm text-ink font-body leading-relaxed">{de.paywall.unverifiable}</p>
+                {onRetryVerification && (
+                  <button
+                    type="button"
+                    onClick={onRetryVerification}
+                    className="mt-4 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint hover:text-ink transition-colors duration-150"
+                  >
+                    {de.paywall.retryVerification}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <Paywall reportKey={reportKey} onBeforeRedirect={onBeforeRedirect} />
+            )
+          )}
         </>
       )}
 

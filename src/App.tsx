@@ -12,9 +12,13 @@ import { einwendungsfrist } from './engine/dates';
 import { summarize } from './engine/summarize';
 import { BENCHMARKS } from './engine/benchmarks';
 import { generateLetter } from './letter/generateLetter';
-import { isUnlocked, rememberUnlock, getUnlockedSessionId, confirmUnlock, forgetUnlock, verifyPayment } from './payment/client';
-import { reportKey } from './payment/reportKey';
+import {
+  isUnlocked, rememberUnlock, getUnlockedSessionId, reconcileUnlock, migrateLegacyUnlock, verifyPayment,
+  type UnlockStatus,
+} from './payment/client';
+import { reportKey, legacyReportKey } from './payment/reportKey';
 import { savePendingCheck, loadPendingCheck, clearPendingCheck, type FormSnapshot } from './state/persist';
+import { preferExisting } from './state/preferExisting';
 import type { ExtractedStatement } from './pdf/parseStatementText';
 import { de } from './i18n/de';
 import { track, scoreBucket } from './analytics/track';
@@ -118,10 +122,19 @@ function App() {
   // derives it from the paid-report store for each analysed bill.
   const [unlocked, setUnlockedState] = useState(false);
   const [verifying, setVerifying] = useState(false);
+  // True when a local unlock claim exists but the server could NOT confirm or
+  // deny it (network/server error) — the claim is left in storage, and the UI
+  // must say so instead of showing the Paywall as if nothing was ever paid
+  // (BEFUND 1: a failed re-verification must never look like "you haven't paid").
+  const [unlockUnverifiable, setUnlockUnverifiable] = useState(false);
   const [payError, setPayError] = useState(false);
   // Set only in the rare case a payment is confirmed but the form snapshot was
   // lost across the redirect: grants the next analysed report a one-time unlock.
   const pendingSessionRef = useRef<string | null>(null);
+  // Set by the calendar empty-state's "Zugangsdatum nachtragen" action: after
+  // switching to the form view, focus + scroll to the Zugangsdatum field
+  // instead of leaving the user to find it in a long Prüfbogen (BEFUND 5).
+  const [jumpToReceivedDate, setJumpToReceivedDate] = useState(false);
 
   const handleToggle = useCallback((id: string) => {
     setPositions(prev => prev.map(p => p.id === id ? { ...p, enabled: !p.enabled } : p));
@@ -178,6 +191,29 @@ function App() {
     };
   }, []);
 
+  /** Reflects a resolved unlock status in state: 'unknown' is locked but NOT
+   *  the same as "not purchased" (BEFUND 1) — see unlockUnverifiable above. */
+  const applyUnlockStatus = useCallback((status: UnlockStatus) => {
+    setUnlockedState(status === 'confirmed');
+    setUnlockUnverifiable(status === 'unknown');
+  }, []);
+
+  /**
+   * Re-verifies a local unlock claim for `input`'s report against the server.
+   * Checks the current fingerprint first, then falls back to the pre-migration
+   * fingerprint (BEFUND 2) so unlocks purchased before receivedDate was
+   * dropped from reportKey keep working after this deploy.
+   */
+  const verifyExistingUnlock = useCallback((input: UserInput) => {
+    const key = reportKey(input);
+    const legacyKey = legacyReportKey(input);
+    setUnlockedState(false);
+    setUnlockUnverifiable(false);
+    setVerifying(true);
+    const task = isUnlocked(key) ? reconcileUnlock(key) : migrateLegacyUnlock(key, legacyKey);
+    task.then(applyUnlockStatus).finally(() => setVerifying(false));
+  }, [applyUnlockStatus]);
+
   const runAnalysis = useCallback((input: UserInput, options?: { track?: boolean; keepUnlock?: boolean }): boolean => {
     const validationErrors = validateInput(input);
     setErrors(validationErrors);
@@ -204,22 +240,17 @@ function App() {
       rememberUnlock(key, pendingSessionRef.current);
       pendingSessionRef.current = null;
       setUnlockedState(true);
-    } else if (isUnlocked(key)) {
-      // A local unlock claim exists for this bill. Re-verify it with the server
-      // (a paid Stripe session bound to THIS report) before revealing anything —
-      // so a hand-edited localStorage claim or a payment for another bill can't
+    } else if (isUnlocked(key) || isUnlocked(legacyReportKey(input))) {
+      // A local unlock claim exists for this bill (current or pre-migration
+      // fingerprint, BEFUND 2). Re-verify it with the server (a paid Stripe
+      // session bound to THIS report) before revealing anything — so a
+      // hand-edited localStorage claim or a payment for another bill can't
       // unlock this one. Content stays hidden until the server confirms.
-      setUnlockedState(false);
-      setVerifying(true);
-      confirmUnlock(key)
-        .then(ok => {
-          setUnlockedState(ok);
-          if (!ok) forgetUnlock(key);
-        })
-        .finally(() => setVerifying(false));
+      verifyExistingUnlock(input);
     } else {
       // A freshly analysed, never-paid bill.
       setUnlockedState(false);
+      setUnlockUnverifiable(false);
     }
 
     // Skip the funnel event on the post-Stripe restore: the results were already
@@ -236,7 +267,7 @@ function App() {
       });
     }
     return true;
-  }, []);
+  }, [verifyExistingUnlock]);
 
   // Restore form + results after returning from the Stripe redirect
   useEffect(() => {
@@ -306,18 +337,25 @@ function App() {
     if (statement.periodStart) setBillingStart(isoFromDDMMYYYY(statement.periodStart));
     if (statement.periodEnd) setBillingEnd(isoFromDDMMYYYY(statement.periodEnd));
     if (statement.nachzahlungEur) setNachzahlung(String(statement.nachzahlungEur));
-    if (statement.receivedDate) setReceivedDate(isoFromDDMMYYYY(statement.receivedDate));
+    // Existing user input wins: this extraction runs asynchronously and can
+    // resolve after the user already typed the Zugangsdatum by hand (the
+    // "KI-Erkennung nachträglich" flow) — a model's guess must never silently
+    // replace a human-entered date that a legal deadline depends on (BEFUND 9).
+    if (statement.receivedDate) {
+      const extracted = isoFromDDMMYYYY(statement.receivedDate);
+      setReceivedDate(prev => preferExisting(prev, extracted));
+    }
     if (statement.rawText) setStatementText(statement.rawText);
   }, []);
 
   /** AI re-extraction (paid tier): merge the found positions and re-run the check. */
   const handleAiApply = useCallback((statement: ExtractedStatement) => {
     const nextPositions = mergeStatementIntoPositions(positions, statement);
-    const nextSize = sizeSqm || (statement.sizeSqm ? String(statement.sizeSqm) : '');
-    const nextStart = billingStart || (statement.periodStart ? isoFromDDMMYYYY(statement.periodStart) : '');
-    const nextEnd = billingEnd || (statement.periodEnd ? isoFromDDMMYYYY(statement.periodEnd) : '');
-    const nextNachzahlung = nachzahlung || (statement.nachzahlungEur ? String(statement.nachzahlungEur) : '');
-    const nextReceivedDate = receivedDate || (statement.receivedDate ? isoFromDDMMYYYY(statement.receivedDate) : '');
+    const nextSize = preferExisting(sizeSqm, statement.sizeSqm ? String(statement.sizeSqm) : '');
+    const nextStart = preferExisting(billingStart, statement.periodStart ? isoFromDDMMYYYY(statement.periodStart) : '');
+    const nextEnd = preferExisting(billingEnd, statement.periodEnd ? isoFromDDMMYYYY(statement.periodEnd) : '');
+    const nextNachzahlung = preferExisting(nachzahlung, statement.nachzahlungEur ? String(statement.nachzahlungEur) : '');
+    const nextReceivedDate = preferExisting(receivedDate, statement.receivedDate ? isoFromDDMMYYYY(statement.receivedDate) : '');
     setPositions(nextPositions);
     setSizeSqm(nextSize);
     setBillingStart(nextStart);
@@ -356,7 +394,15 @@ function App() {
     // Starting over means a new (possibly different) bill: lock until it is
     // either recognised as already paid for or purchased.
     setUnlockedState(false);
+    setUnlockUnverifiable(false);
   };
+
+  /** Retries a re-verification that previously came back 'unknown' (BEFUND 1) —
+   *  offered instead of the Paywall so a network hiccup never looks like a
+   *  reason to pay again. */
+  const handleRetryVerification = useCallback(() => {
+    if (lastInput) verifyExistingUnlock(lastInput);
+  }, [lastInput, verifyExistingUnlock]);
 
   // Keep the URL in sync with the current view (virtual routes for analytics + back button)
   useEffect(() => {
@@ -364,6 +410,18 @@ function App() {
       window.history.pushState({ view }, '', VIEW_PATHS[view]);
     }
   }, [view]);
+
+  // "Sprung ins Feld" (BEFUND 5): once the form view has actually rendered,
+  // move focus (and scroll) to the Zugangsdatum input. Focus is what
+  // screen readers announce, so it doubles as the accessible signal that the
+  // jump happened — scrollIntoView alone would be silent for AT users.
+  useEffect(() => {
+    if (view !== 'form' || !jumpToReceivedDate) return;
+    const field = document.getElementById('received-date');
+    field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    field?.focus({ preventScroll: true });
+    setJumpToReceivedDate(false);
+  }, [view, jumpToReceivedDate]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -460,6 +518,8 @@ function App() {
             einwendungsfrist={frist ?? undefined}
             unlocked={unlocked}
             verifying={verifying}
+            unlockUnverifiable={unlockUnverifiable}
+            onRetryVerification={handleRetryVerification}
             reportKey={currentReportKey}
             letterText={letterText}
             input={lastInput ?? undefined}
@@ -467,7 +527,7 @@ function App() {
             onAiApply={handleAiApply}
             onBeforeRedirect={() => savePendingCheck(makeSnapshot())}
             onReset={handleReset}
-            onEditInput={() => setView('form')}
+            onEditInput={() => { setJumpToReceivedDate(true); setView('form'); }}
           />
         </>
       )}
