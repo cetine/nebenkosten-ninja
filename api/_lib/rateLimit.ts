@@ -33,8 +33,34 @@
  *  - the default bump logs a `console.warn` the first time it runs
  *    unconfigured (once per process, not per request — this is a cold-start/
  *    misconfiguration signal, not per-call telemetry).
+ *
+ * IP handling (Abschluss-Review, Befund C2): the raw client IP returned by
+ * `clientIp()` is NEVER used as the stored identifier. `enforceRateLimit`
+ * hashes it first via `hashClientIp()` (sha256 of the IP plus a server-side
+ * secret, RATE_LIMIT_IP_SALT) before it is ever handed to `bump` — so
+ * `public.rate_limits.identifier` holds a one-way token, never the address
+ * itself (see the Datenschutzerklärung's "Missbrauchsschutz" section, which
+ * this implements). Rules that pass a fixed `options.identifier` instead of
+ * relying on `clientIp()` (RATE_LIMITS.visionGlobal's shared bucket,
+ * `firstInWindow`'s warned-gate) never touch a real IP in the first place, so
+ * they need no hashing and are unaffected by the salt below.
+ *
+ * Missing RATE_LIMIT_IP_SALT: without it, hashing would either (a) fall back
+ * to storing the raw IP — reopening exactly the problem this fix closes — or
+ * (b) hash with a fixed, source-visible pepper, which is not meaningfully
+ * non-reversible (an IPv4 address is a 32-bit space; brute-forcing
+ * sha256(ip + known-constant) over it is cheap). Neither is acceptable, so a
+ * missing salt is treated the same way a missing Supabase config already is:
+ * the per-IP identifier cannot be safely derived, so THAT rule resolves as
+ * "allow, don't bump" (never touches the store), exactly like the existing
+ * "not configured" path above — warned once via `console.warn`, and folded
+ * into `isRateLimitConfigured()` below so it's equally observable over
+ * `GET /api/track`. This only affects rules using the default `clientIp()`
+ * identifier; RATE_LIMITS.visionGlobal's fixed identifier keeps working even
+ * if the salt is unset, since it was never IP-derived.
  */
 
+import { createHash } from 'node:crypto';
 import { insertError } from './analytics.js';
 import type { ApiRequest, ApiResponse } from './http.js';
 
@@ -59,7 +85,7 @@ export const RATE_LIMITS = {
 
 /** Fixed identifier for a rule that should be shared across every caller regardless of IP —
  *  used with `RATE_LIMITS.visionGlobal`. Deliberately not IP-shaped, so it can never collide
- *  with a real value `clientIp()` would produce. */
+ *  with a real (hashed) per-IP identifier `hashClientIp()` would produce. */
 export const GLOBAL_RATE_LIMIT_IDENTIFIER = 'global';
 
 const IP_MAX = 64;
@@ -94,8 +120,46 @@ function supabaseCreds(): SupabaseCreds | null {
   return url && key ? { url, key } : null;
 }
 
+/** Server-side pepper for `hashClientIp()`. Required for any rule that resolves its identifier
+ *  from `clientIp(req)` (the default) — see the header comment's "IP handling" section. */
+function ipSalt(): string | null {
+  return process.env.RATE_LIMIT_IP_SALT || null;
+}
+
+/** True only when BOTH the counter store and the IP salt are configured. Folding the salt in
+ *  here (rather than tracking it separately) keeps a single, simple "is the cost brake actually
+ *  active" signal for `GET /api/track` — see the header comment's "Missing RATE_LIMIT_IP_SALT"
+ *  section for why a missing salt must degrade the same way a missing Supabase config does. */
 export function isRateLimitConfigured(): boolean {
-  return supabaseCreds() !== null;
+  return supabaseCreds() !== null && ipSalt() !== null;
+}
+
+/** Hashes a client IP with RATE_LIMIT_IP_SALT so the value that ever reaches
+ *  `public.rate_limits` (via `defaultBump`'s `p_identifier`) is a one-way token, never the
+ *  address itself. Returns `null` when the salt isn't set — callers must treat that as "this
+ *  identifier cannot be safely derived right now" (see `enforceRateLimit` and the header
+ *  comment's "Missing RATE_LIMIT_IP_SALT" section), NOT fall back to the raw IP. */
+export function hashClientIp(ip: string): string | null {
+  const salt = ipSalt();
+  if (!salt) return null;
+  return createHash('sha256').update(`${ip}:${salt}`).digest('hex');
+}
+
+/** Logged at most once per process: a missing salt is invisible otherwise (no error, no 503,
+ *  just a silently-inert per-IP limit) — see the header comment's "Missing RATE_LIMIT_IP_SALT"
+ *  section. */
+let warnedMissingSalt = false;
+function warnMissingSaltOnce(): void {
+  if (warnedMissingSalt) return;
+  warnedMissingSalt = true;
+  console.warn(
+    'rateLimit: RATE_LIMIT_IP_SALT not set — every rate-limit rule using the default per-IP '
+    + 'identifier (checkout/verify/track/ocr/vision) is INERT (none of them ever call the '
+    + 'counter store), so the raw IP is never hashed with a fixed fallback or stored in the '
+    + 'clear. Expected in local dev; in production, check GET /api/track\'s '
+    + '`rateLimitConfigured` field after a deploy to confirm this was intentional — see '
+    + 'docs/stripe-go-live.md.',
+  );
 }
 
 /** Logged at most once per process: a missing config is invisible otherwise
@@ -199,11 +263,17 @@ export type EnforceRateLimitOptions = {
 };
 
 /**
- * Enforces `rule` for the caller identified by `clientIp(req)` (or `options.identifier`, when
- * given). Returns `true` when the request may proceed; returns `false` after already writing
- * the response (429 over the limit, or `onStoreFailure === 'deny'` -> 503 on a genuine counter
- * failure). `onStoreFailure` only applies when `bump` throws (the counter itself is broken) —
- * a legitimate over-limit count always yields 429 regardless of `onStoreFailure`.
+ * Enforces `rule` for the caller identified by a hash of `clientIp(req)` (or `options.identifier`,
+ * when given — used verbatim, never hashed, since it's already not a real IP). Returns `true`
+ * when the request may proceed; returns `false` after already writing the response (429 over the
+ * limit, or `onStoreFailure === 'deny'` -> 503 on a genuine counter failure). `onStoreFailure`
+ * only applies when `bump` throws (the counter itself is broken) — a legitimate over-limit count
+ * always yields 429 regardless of `onStoreFailure`.
+ *
+ * When resolving the default identifier and RATE_LIMIT_IP_SALT is unset, `hashClientIp` returns
+ * `null` (see its doc comment) — this resolves the same way an unconfigured Supabase store does:
+ * allow, without ever calling `bump` (see the module header comment's "Missing
+ * RATE_LIMIT_IP_SALT" section).
  */
 export async function enforceRateLimit(
   req: ApiRequest,
@@ -213,7 +283,17 @@ export async function enforceRateLimit(
   bump: BumpFn = defaultBump,
   options: EnforceRateLimitOptions = {},
 ): Promise<boolean> {
-  const identifier = options.identifier ?? clientIp(req);
+  let identifier: string;
+  if (options.identifier !== undefined) {
+    identifier = options.identifier;
+  } else {
+    const hashed = hashClientIp(clientIp(req));
+    if (hashed === null) {
+      warnMissingSaltOnce();
+      return true;
+    }
+    identifier = hashed;
+  }
   let count: number;
   try {
     count = await bump(rule, identifier);

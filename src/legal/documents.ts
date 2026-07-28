@@ -121,6 +121,18 @@ const DATENSCHUTZ = `
   unser berechtigtes Interesse an Reichweitenmessung, Betriebsstabilität und Fehleranalyse
   (Art. 6 Abs. 1 lit. f DSGVO).
 </p>
+<h3>Missbrauchsschutz (Rate Limiting)</h3>
+<p>
+  Um automatisierte Massenanfragen und Missbrauch unserer kostenlosen und kostenpflichtigen
+  Funktionen zu begrenzen, bilden wir aus Ihrer IP-Adresse und einem geheimen, serverseitigen
+  Zusatzwert (Salt) eine Prüfsumme (Hash) und speichern nur diese – nicht die IP-Adresse
+  selbst. Aus der Prüfsumme lässt sich Ihre IP-Adresse nicht zurückrechnen. Sie dient
+  ausschließlich dazu, ungewöhnlich viele Anfragen von derselben Quelle innerhalb kurzer Zeit
+  zu erkennen und zu begrenzen, und wird spätestens nach zwei Tagen automatisch gelöscht. Die
+  Speicherung erfolgt bei der Supabase Inc. unter denselben Bedingungen wie im Abschnitt
+  „Anonyme Nutzungs- und Fehlerstatistik" beschrieben. Rechtsgrundlage ist unser berechtigtes
+  Interesse an einem stabilen, missbrauchsfreien Betrieb (Art. 6 Abs. 1 lit. f DSGVO).
+</p>
 <h3>Hosting</h3>
 <p>
   Diese Website wird bei Vercel Inc. gehostet; beim Seitenaufruf verarbeitet Vercel technisch

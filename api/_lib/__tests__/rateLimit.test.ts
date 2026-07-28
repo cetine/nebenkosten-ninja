@@ -1,9 +1,21 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import {
   clientIp, enforceRateLimit, isRateLimitConfigured, RATE_LIMITS, GLOBAL_RATE_LIMIT_IDENTIFIER, firstInWindow,
+  hashClientIp,
 } from '../rateLimit.js';
 
 const req = (headers: Record<string, string>) => ({ headers, method: 'POST' }) as never;
+
+// A default salt for every test in this file — enforceRateLimit's default identifier resolution
+// now hashes clientIp(req) via RATE_LIMIT_IP_SALT (Befund C2), so tests exercising the real
+// per-IP path need it set to reach `bump` at all. Tests specifically about the MISSING-salt
+// behavior delete it locally in their own beforeEach (which runs after this one).
+beforeEach(() => {
+  process.env.RATE_LIMIT_IP_SALT = 'test-ip-salt';
+});
+afterEach(() => {
+  delete process.env.RATE_LIMIT_IP_SALT;
+});
 
 function fakeRes() {
   const sent: { status?: number; body?: unknown; headers: Record<string, string> } = { headers: {} };
@@ -55,7 +67,10 @@ describe('enforceRateLimit', () => {
     const bump = vi.fn().mockResolvedValue(1);
     await expect(enforceRateLimit(request, res, RATE_LIMITS.vision, 'deny', bump)).resolves.toBe(true);
     expect(sent.status).toBeUndefined();
-    expect(bump).toHaveBeenCalledWith(RATE_LIMITS.vision, '5.5.5.5');
+    // Befund C2: the identifier handed to `bump` is the SALTED HASH of the IP, never the IP
+    // itself — hashClientIp is the same function enforceRateLimit uses internally, so this stays
+    // in sync automatically if the hashing scheme ever changes.
+    expect(bump).toHaveBeenCalledWith(RATE_LIMITS.vision, hashClientIp('5.5.5.5'));
   });
 
   it('lässt den letzten erlaubten Aufruf durch', async () => {
@@ -197,11 +212,12 @@ describe('enforceRateLimit ohne konfiguriertes Supabase (Default-Zähler, kein b
     vi.unstubAllGlobals();
   });
 
-  it('isRateLimitConfigured ist false ohne BEIDE Env-Variablen', () => {
+  it('isRateLimitConfigured ist false, solange SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY oder RATE_LIMIT_IP_SALT fehlt (Befund C2: jetzt drei statt zwei Variablen)', () => {
     expect(isRateLimitConfigured()).toBe(false);
     process.env.SUPABASE_URL = 'https://proj.supabase.co';
     expect(isRateLimitConfigured()).toBe(false);
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    // RATE_LIMIT_IP_SALT ist über das globale beforeEach dieser Datei bereits gesetzt.
     expect(isRateLimitConfigured()).toBe(true);
   });
 
@@ -221,6 +237,84 @@ describe('enforceRateLimit ohne konfiguriertes Supabase (Default-Zähler, kein b
     await expect(enforceRateLimit(req({ 'x-forwarded-for': '5.5.5.5' }), res, RATE_LIMITS.track, 'allow')).resolves.toBe(true);
     expect(sent.status).toBeUndefined();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * Abschluss-Review, Befund C2: fehlt RATE_LIMIT_IP_SALT, darf `enforceRateLimit` NIEMALS auf die
+ * rohe IP zurückfallen — genau das wäre der Fehler, den dieser Fix behebt. Die betroffene Regel
+ * muss stattdessen genauso durchlassen wie eine "nicht konfigurierte" Regel, OHNE `bump` je
+ * aufzurufen (siehe Kopfkommentar in rateLimit.ts, Abschnitt "Missing RATE_LIMIT_IP_SALT").
+ */
+describe('enforceRateLimit ohne RATE_LIMIT_IP_SALT (Default-Identifier)', () => {
+  const ORIGINAL_ENV = { ...process.env };
+
+  beforeEach(() => {
+    delete process.env.RATE_LIMIT_IP_SALT;
+  });
+
+  afterEach(() => {
+    process.env = { ...ORIGINAL_ENV };
+    vi.unstubAllGlobals();
+  });
+
+  it('lässt durch, OHNE bump aufzurufen, wenn kein Salt gesetzt ist', async () => {
+    const { res, sent } = fakeRes();
+    const bump = vi.fn();
+    await expect(
+      enforceRateLimit(req({ 'x-forwarded-for': '5.5.5.5' }), res, RATE_LIMITS.vision, 'deny', bump),
+    ).resolves.toBe(true);
+    expect(sent.status).toBeUndefined();
+    expect(bump).not.toHaveBeenCalled();
+  });
+
+  it('betrifft NICHT Regeln mit festem options.identifier (z. B. RATE_LIMITS.visionGlobal — nie IP-abgeleitet)', async () => {
+    const { res } = fakeRes();
+    const bump = vi.fn().mockResolvedValue(1);
+    await expect(
+      enforceRateLimit(req({}), res, RATE_LIMITS.visionGlobal, 'deny', bump, { identifier: GLOBAL_RATE_LIMIT_IDENTIFIER }),
+    ).resolves.toBe(true);
+    expect(bump).toHaveBeenCalledWith(RATE_LIMITS.visionGlobal, GLOBAL_RATE_LIMIT_IDENTIFIER);
+  });
+
+  it('isRateLimitConfigured ist false, selbst wenn Supabase vollständig konfiguriert ist', () => {
+    process.env.SUPABASE_URL = 'https://proj.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+    expect(isRateLimitConfigured()).toBe(false);
+  });
+});
+
+/**
+ * Wie "Befund 1" unten, nur für das zweite, unabhängige Warn-Flag (fehlendes Salt statt
+ * fehlendem Supabase). Eigenes frisches Modul aus demselben Grund: das Einmal-pro-Prozess-Flag
+ * darf nicht schon durch einen früheren Test in dieser Datei verbraucht sein.
+ */
+describe('rateLimit: einmalige Warnung bei fehlendem RATE_LIMIT_IP_SALT', () => {
+  const ORIGINAL_ENV = { ...process.env };
+
+  beforeEach(() => {
+    delete process.env.RATE_LIMIT_IP_SALT;
+  });
+
+  afterEach(() => {
+    process.env = { ...ORIGINAL_ENV };
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it('warnt genau einmal pro Prozess, auch über mehrere Aufrufe hinweg', async () => {
+    vi.resetModules();
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const fresh = await import('../rateLimit.js');
+
+    const { res: res1 } = fakeRes();
+    const { res: res2 } = fakeRes();
+    await fresh.enforceRateLimit(req({ 'x-forwarded-for': '5.5.5.5' }), res1, fresh.RATE_LIMITS.ocr, 'deny');
+    await fresh.enforceRateLimit(req({ 'x-forwarded-for': '6.6.6.6' }), res2, fresh.RATE_LIMITS.ocr, 'deny');
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(String(warnSpy.mock.calls[0][0])).toContain('RATE_LIMIT_IP_SALT');
+    warnSpy.mockRestore();
   });
 });
 
@@ -290,7 +384,7 @@ describe('enforceRateLimit mit konfiguriertem Supabase (Default-Zähler)', () =>
     expect(init.headers.apikey).toBe('service-secret');
     expect(init.headers.authorization).toBe('Bearer service-secret');
     expect(JSON.parse(init.body)).toEqual({
-      p_bucket: 'ocr', p_identifier: '5.5.5.5', p_window_seconds: RATE_LIMITS.ocr.windowSeconds,
+      p_bucket: 'ocr', p_identifier: hashClientIp('5.5.5.5'), p_window_seconds: RATE_LIMITS.ocr.windowSeconds,
     });
   });
 

@@ -27,6 +27,10 @@ function okResponse() {
 function configure() {
   process.env.SUPABASE_URL = 'https://proj.supabase.co';
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-secret';
+  // Befund C2: isRateLimitConfigured() now also requires RATE_LIMIT_IP_SALT (see
+  // api/_lib/rateLimit.ts) — harmless for the analytics-only tests below, and needed for the
+  // 'track handler' describe's rateLimitConfigured assertion further down.
+  process.env.RATE_LIMIT_IP_SALT = 'test-ip-salt';
 }
 
 beforeEach(() => {
@@ -140,8 +144,10 @@ describe('track handler', () => {
     configure();
     const res2 = mockRes();
     await trackHandler({ method: 'GET', headers: {} } as ApiRequest, res2);
-    // Same two env vars back both flags (one Supabase project, see rateLimit.ts) —
-    // rateLimitConfigured is the deploy-time observability check for Befund 1.
+    // `configured` reads the same two Supabase env vars as `rateLimitConfigured` (one Supabase
+    // project, see analytics.ts / rateLimit.ts) — rateLimitConfigured additionally requires
+    // RATE_LIMIT_IP_SALT (Befund C2) — both are the deploy-time observability checks for
+    // Befund 1 / Befund C2 respectively.
     expect(res2.body).toEqual({ configured: true, rateLimitConfigured: true });
   });
 
