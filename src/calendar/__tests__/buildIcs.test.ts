@@ -49,12 +49,19 @@ describe('buildEinwendungsfristIcs', () => {
     expect(buildEinwendungsfristIcs({ deadline: DEADLINE, now: new Date(2026, 8, 1) })).toContain(uids[0]);
   });
 
-  it('setzt DTSTAMP aus dem übergebenen Zeitpunkt', () => {
-    expect(ics()).toContain('DTSTAMP:20260728T103000Z');
+  it('setzt DTSTAMP als echtes UTC aus dem übergebenen Zeitpunkt', () => {
+    // Erwartung unabhängig von der Implementierung hergeleitet (toISOString
+    // ist per Definition UTC), nicht als hartcodierter String — sonst prüft
+    // der Test nur Selbstkonsistenz, nicht Korrektheit.
+    const expectedStamp = NOW.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    expect(ics()).toContain(`DTSTAMP:${expectedStamp}`);
   });
 
-  it('nennt die strittige Summe im Termintext', () => {
-    expect(ics()).toContain('248,50');
+  it('nennt die strittige Summe maskiert im Termintext', () => {
+    // RFC 5545 verlangt maskierte Kommas in JEDER TEXT-Property, auch in
+    // SUMMARY — "248,50" darf im Rohtext also nicht unmaskiert auftauchen.
+    expect(ics()).toContain('248\\,50');
+    expect(ics()).not.toContain('248,50');
   });
 
   it('lässt die Summe weg, wenn keine übergeben wurde', () => {
@@ -63,11 +70,19 @@ describe('buildEinwendungsfristIcs', () => {
     expect(out).not.toContain('NaN');
   });
 
-  it('maskiert Sonderzeichen nach RFC 5545', () => {
+  it('maskiert Sonderzeichen nach RFC 5545 in jeder SUMMARY/DESCRIPTION', () => {
     const out = ics();
-    const description = out.match(/^DESCRIPTION:(.+(?:\r\n .+)*)\r$/m)?.[1] ?? '';
-    expect(description).not.toMatch(/(?<!\\)[,;]/);
-    expect(description).not.toContain('\n');
+    // RFC 5545 §3.1: Eine CRLF gefolgt von genau einem Leerzeichen/Tab ist
+    // reine Zeilenfaltung, kein Teil des Werts — vor der Prüfung entfalten,
+    // sonst reißt eine gefaltete Property den Test auseinander.
+    const unfolded = out.replace(/\r\n[ \t]/g, '');
+    const values = [...unfolded.matchAll(/^(?:SUMMARY|DESCRIPTION):(.*)\r$/gm)].map((m) => m[1]);
+    // 2 Termine × (SUMMARY + VEVENT-DESCRIPTION + VALARM-DESCRIPTION) = 6.
+    expect(values).toHaveLength(6);
+    for (const value of values) {
+      expect(value).not.toMatch(/(?<!\\)[,;]/);
+      expect(value).not.toContain('\n');
+    }
   });
 
   it('faltet Zeilen auf höchstens 75 Oktett', () => {

@@ -40,11 +40,16 @@ function dateStamp(date: Date): string {
   return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
 }
 
-/** Zeitstempel für DTSTAMP im geforderten Z-Format, aus dem übergebenen Zeitpunkt. */
+/**
+ * Echter UTC-Zeitstempel für DTSTAMP — die einzige Stelle, an der eine
+ * UTC-Umrechnung korrekt UND gefordert ist (RFC 5545 verlangt DTSTAMP
+ * immer als UTC mit Z-Suffix). Nutzt bewusst getUTC*-Getter, nicht die
+ * lokalen Getter wie dateStamp() für die Tagestermine.
+ */
 function utcStamp(date: Date): string {
   return (
-    `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}` +
-    `T${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}Z`
+    `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}` +
+    `T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`
   );
 }
 
@@ -85,20 +90,20 @@ function foldLine(line: string): string {
 const eur = (value: number) => `${value.toFixed(2).replace('.', ',')} EUR`;
 
 /**
- * Hängt die strittige Summe lesbar an einen (bereits maskierten) Titel an.
+ * Hängt die strittige Summe lesbar an einen Titel an und maskiert das
+ * Ergebnis als Ganzes.
  *
- * Bewusst NICHT durch escapeText geführt: eur() erzeugt ausschließlich
- * Ziffern, ein Komma und " EUR" — nie Backslash, Semikolon oder
- * Zeilenumbruch, also nichts, das RFC 5545 maskieren müsste. Eine
- * Maskierung würde aus "248,50" ein "248\,50" machen, das Kalender-Apps
- * zwar korrekt zurückübersetzen, das im Rohtext aber unnötig verunstaltet.
+ * RFC 5545 §3.3.11 schließt "," aus jedem TEXT-Wert aus — auch aus SUMMARY,
+ * nicht nur aus DESCRIPTION. Das deutsche Dezimalkomma in eur() (z.B.
+ * "248,50 EUR") ist also selbst maskierungspflichtig; escapeText() läuft
+ * deshalb über den fertig zusammengesetzten String, nicht nur über den
+ * Basistitel.
  */
 function summaryWithAmount(baseSummary: string, disputedTotalEur: number | undefined): string {
-  const label = escapeText(baseSummary);
   if (typeof disputedTotalEur !== 'number' || !Number.isFinite(disputedTotalEur) || disputedTotalEur <= 0) {
-    return label;
+    return escapeText(baseSummary);
   }
-  return `${label} (${eur(disputedTotalEur)} strittig)`;
+  return escapeText(`${baseSummary} (${eur(disputedTotalEur)} strittig)`);
 }
 
 type EventInput = {
