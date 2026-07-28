@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addMonths, parseDate } from '../dates';
+import { addMonths, einwendungsfrist } from '../dates';
 
 const d = (iso: string) => {
   const [y, m, day] = iso.split('-').map(Number);
@@ -28,5 +28,27 @@ describe('addMonths', () => {
     const original = d('2025-01-31');
     addMonths(original, 1);
     expect(original).toEqual(d('2025-01-31'));
+  });
+});
+
+describe('einwendungsfrist', () => {
+  it('endet zwölf Monate nach Zugang', () => {
+    const frist = einwendungsfrist('15.01.2026');
+    expect(frist?.date).toEqual(d('2027-01-15'));
+    expect(frist?.label).toBe('15.01.2027');
+  });
+
+  it('erbt die Monatsende-Klemmung', () => {
+    expect(einwendungsfrist('29.02.2024')?.label).toBe('28.02.2025');
+  });
+
+  it('liefert null ohne Zugangsdatum', () => {
+    expect(einwendungsfrist(undefined)).toBeNull();
+    expect(einwendungsfrist('')).toBeNull();
+  });
+
+  it('liefert null bei unlesbarem Datum', () => {
+    expect(einwendungsfrist('31.02.2026')).toBeNull();
+    expect(einwendungsfrist('2026-01-15')).toBeNull();
   });
 });

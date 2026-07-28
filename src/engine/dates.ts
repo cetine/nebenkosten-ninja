@@ -22,3 +22,22 @@ export function addMonths(date: Date, months: number): Date {
   result.setDate(Math.min(day, lastDayOfTargetMonth));
   return result;
 }
+
+/** Ende der 12-Monats-Einwendungsfrist des Mieters (§556 Abs. 3 S. 5–6 BGB). */
+export type Einwendungsfrist = { date: Date; label: string };
+
+/**
+ * Einzige Quelle des Fristdatums. Liefert Datum UND Anzeigeform, damit
+ * Konsumenten den deutschen String nie zurückparsen müssen.
+ * @param receivedDate Zugang der Abrechnung im Format TT.MM.JJJJ
+ */
+export function einwendungsfrist(receivedDate: string | undefined): Einwendungsfrist | null {
+  if (!receivedDate) return null;
+  const received = parseDate(receivedDate);
+  if (!received) return null;
+  const date = addMonths(received, 12);
+  return {
+    date,
+    label: date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+  };
+}
