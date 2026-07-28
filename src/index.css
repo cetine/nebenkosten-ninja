@@ -34,10 +34,15 @@
   /* Fliesstext auf night: gemessen 8.2:1 gegen --color-night (WCAG AA) */
   --color-night-ink: oklch(74% 0.01 170);
 
-  /* Status, einheitliche Helligkeit, immer mit Text/Form gepaart */
-  --color-ok: oklch(55% 0.13 152);
-  --color-warn: oklch(55% 0.11 70);
-  --color-alert: oklch(55% 0.155 22);
+  /* Status, einheitliche Helligkeit, immer mit Text/Form gepaart.
+     L=53 % statt 55 %: bei 55 % kam --color-ok als 11px-Mono-Label nur auf
+     4.45:1 (surface) bzw. 4.16:1 (paper) und lag damit unter der 4.5:1-Grenze.
+     53 % ist die hellste Stufe, auf der ALLE drei Toene beide Gruende bestehen
+     (ok 4.83/4.52 · warn 5.21/4.88 · alert 5.55/5.20) — die drei bleiben damit
+     gleich hell, wie es die Status-Sprache verlangt. */
+  --color-ok: oklch(53% 0.13 152);
+  --color-warn: oklch(53% 0.11 70);
+  --color-alert: oklch(53% 0.155 22);
   --color-focus: oklch(50% 0.125 155);
 
   /* Dokument, nicht Blase */
@@ -104,6 +109,13 @@ h1, h2, h3, h4, h5, h6 {
 @keyframes barGrow {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
+}
+
+/* Soft breathing ring behind the upload icon: signals "drop or click here"
+   without the jitter of a moving icon. Disabled under reduced-motion below. */
+@keyframes uploadPulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.45; }
+  50% { transform: scale(1.18); opacity: 0.9; }
 }
 
 @media (prefers-reduced-motion: reduce) {

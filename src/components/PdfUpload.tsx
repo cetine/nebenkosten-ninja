@@ -173,9 +173,15 @@ export function PdfUpload({ onExtracted }: Props) {
       >
         <div className="flex flex-col items-center gap-3">
           {busy ? (
-            <Loader2 size={32} className="text-green animate-spin" aria-hidden="true" />
+            <Loader2 size={34} className="text-green animate-spin" aria-hidden="true" />
           ) : (
-            <FileUp size={32} strokeWidth={1.6} className="text-ink-faint" aria-hidden="true" />
+            <span className="relative grid h-12 w-12 place-items-center">
+              <span
+                aria-hidden="true"
+                className={`absolute inset-0 rounded-full bg-green/15 ${dragOver ? '' : 'animate-[uploadPulse_2.4s_ease-in-out_infinite]'}`}
+              />
+              <FileUp size={30} strokeWidth={1.8} className="relative text-green" aria-hidden="true" />
+            </span>
           )}
           <p className="font-heading font-bold text-ink text-lg sm:text-xl">
             {busy ? de.form.pdfUploadProcessing : de.form.pdfUpload}

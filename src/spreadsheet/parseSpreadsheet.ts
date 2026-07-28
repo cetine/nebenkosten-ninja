@@ -195,7 +195,7 @@ export async function parseSpreadsheetFile(file: File): Promise<ExtractedStateme
   if (/\.csv$/i.test(file.name) || file.type === 'text/csv') {
     return rowsToStatement(parseCsv(await file.text()));
   }
-  const { default: readXlsxFile } = await import('read-excel-file/browser');
+  const { default: readXlsxFile } = await import('read-excel-file');
   const rows = await readXlsxFile(file);
   return rowsToStatement(rows as unknown as Cell[][]);
 }

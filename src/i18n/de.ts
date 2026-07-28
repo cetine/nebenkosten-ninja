@@ -40,7 +40,7 @@ export const de = {
     submitButton: 'Abrechnung prüfen',
     resetButton: 'Neue Abrechnung prüfen',
     pdfUpload: 'PDF hochladen',
-    pdfUploadOptional: 'Kein PDF? Trag die Werte einfach unten selbst ein.',
+    pdfUploadOptional: 'Keine Datei zur Hand? Trag die Werte einfach unten selbst ein.',
     pdfUploadHint: 'Zieh deine Abrechnung (PDF, Excel oder CSV) hierher oder klicke – die Felder werden automatisch ausgefüllt. Die Datei bleibt auf deinem Gerät.',
     pdfUploadProcessing: 'PDF wird gelesen …',
     pdfUploadSuccess: '{count} Positionen erkannt. Bitte prüfe die Werte und ergänze Fehlendes.',
