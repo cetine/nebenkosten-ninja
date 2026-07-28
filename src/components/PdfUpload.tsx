@@ -55,7 +55,19 @@ export function PdfUpload({ onExtracted }: Props) {
       const { extractStatementFromPdf } = await import('../pdf/extractPdf');
       const statement = await extractStatementFromPdf(file);
       if (statement.positions.length === 0) {
-        setState({ kind: 'error', message: de.pdf.noPositionsFound });
+        // Deterministic parsing found nothing (unusual layout). If the text
+        // plausibly is a statement and AI is available, offer a FREE AI
+        // extraction (pre-paywall) instead of dead-ending at manual entry.
+        const rawText = (statement.rawText ?? '').trim();
+        const aiAvailable = rawText ? await checkAiAvailable() : false;
+        if (rawText && aiAvailable && looksLikeStatement(rawText).plausible) {
+          setState({ kind: 'ocrAiOffer', rawText });
+        } else if (rawText && aiAvailable) {
+          track('ocr_failed', { reason: 'not_a_statement', chars: rawText.length });
+          setState({ kind: 'error', message: de.pdf.notAStatement });
+        } else {
+          setState({ kind: 'error', message: de.pdf.noPositionsFound });
+        }
         return;
       }
       onExtracted(statement);
