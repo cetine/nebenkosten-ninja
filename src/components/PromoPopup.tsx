@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { de } from '../i18n/de';
 import { PROMO, isPromoActive } from '../../api/_lib/pricing';
 import { Gift, X, Copy, Check } from 'lucide-react';
@@ -14,6 +14,7 @@ const SCROLL_TRIGGER_PX = 500;
 export function PromoPopup() {
   const [visible, setVisible] = useState(false);
   const [copied, setCopied] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!isPromoActive(new Date())) return;
@@ -30,6 +31,30 @@ export function PromoPopup() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  /**
+   * Die Karte liegt fix ueber dem unteren Seitenrand. Am Seitenende steht dort die
+   * Footer-Zeile mit Impressum, Datenschutz und AGB — sie sitzt rund 40–58 px ueber
+   * dem Viewport-Unterrand und faellt damit immer in das Band, das die Karte belegt
+   * (16–196 px). Horizontal ueberlappt es, solange die Karte bis in die linke
+   * Spalte reicht, also etwa bis 640 px Viewportbreite: auf Telefonen und kleinen
+   * Tablets waeren die Pflichtangaben sonst dauerhaft unerreichbar.
+   * Deshalb reserviert die Karte, solange sie sichtbar ist, exakt ihre eigene Hoehe
+   * als Innenabstand am Seitenende. Aussehen und Position der Karte bleiben davon
+   * unberuehrt; beobachtet wird die Hoehe, weil sie je nach Breite umbricht.
+   */
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!visible || !card) return;
+    const reserve = () => { document.body.style.paddingBottom = `${card.offsetHeight}px`; };
+    reserve();
+    const observer = new ResizeObserver(reserve);
+    observer.observe(card);
+    return () => {
+      observer.disconnect();
+      document.body.style.paddingBottom = '';
+    };
+  }, [visible]);
 
   if (!visible) return null;
 
@@ -48,6 +73,7 @@ export function PromoPopup() {
 
   return (
     <div
+      ref={cardRef}
       role="dialog"
       aria-label={de.paywall.promoPopupTitle}
       className="fixed bottom-4 right-4 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-card border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(20,24,26,0.04),0_24px_48px_-24px_rgba(20,24,26,0.30)] animate-[fadeSlideIn_0.25s_ease-out]"

@@ -42,9 +42,12 @@ Achsen: light paper / grotesk-sans display / chromatic-green accent.
 - `--color-night`      oklch(18% 0.014 170)    — Signature-Sektion
 - `--color-night-line` oklch(30% 0.018 165)
 - `--color-night-ink`  oklch(74% 0.01 170)     — Fließtext auf night, 8.2:1
-- `--color-ok`         oklch(55% 0.13 152)
-- `--color-warn`       oklch(55% 0.11 70)
-- `--color-alert`      oklch(55% 0.155 22)
+- `--color-ok`         oklch(53% 0.13 152)
+- `--color-warn`       oklch(53% 0.11 70)
+- `--color-alert`      oklch(53% 0.155 22)
+  Die drei sind bewusst gleich hell — wer einen ändert, ändert alle. 53 % ist die
+  hellste gemeinsame Stufe, auf der alle als 11px-Mono-Label auf surface UND paper
+  ≥4.5:1 halten; bei den früheren 55 % fiel ok auf 4.45:1 (surface) / 4.16:1 (paper).
 - `--color-focus`      = green
 
 ## Typography

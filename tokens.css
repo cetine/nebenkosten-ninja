@@ -22,9 +22,10 @@
   --color-night-line: oklch(30% 0.018 165);
   --color-night-ink: oklch(74% 0.01 170);
 
-  --color-ok: oklch(55% 0.13 152);
-  --color-warn: oklch(55% 0.11 70);
-  --color-alert: oklch(55% 0.155 22);
+  /* L=53 %: hellste gemeinsame Stufe, die als 11px-Label auf surface und paper ≥4.5:1 haelt */
+  --color-ok: oklch(53% 0.13 152);
+  --color-warn: oklch(53% 0.11 70);
+  --color-alert: oklch(53% 0.155 22);
   --color-focus: oklch(50% 0.125 155);
 
   --radius-card: 0.5rem;
