@@ -79,7 +79,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
               {cta()}
               <span className="font-mono text-[12px] text-ink-faint">
-                ohne Registrierung · 100 % im Browser
+                ohne Registrierung · KI nur mit deiner Einwilligung
               </span>
             </div>
           </div>

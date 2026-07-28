@@ -54,4 +54,18 @@ describe('Footer-Pflichtlinks', () => {
       expect(html).toContain('href="/impressum"');
     }
   });
+
+  /** Abschluss-Review, Befund C1: dreimal fanden sich absolute, unqualifizierte Aussagen über
+   *  Datenverarbeitung ("läuft vollständig/100 % im Browser", "(lokal im Browser)"), obwohl es
+   *  drei Übertragungsfälle gibt (kostenlose KI-Texterkennung, kostenlose Bilderkennung,
+   *  bezahlte Ausformulierung). Diese Zusicherung ist der einzige Regressionsschutz dagegen. */
+  it('verwendet nirgends die abgelehnten absoluten Formulierungen zur Datenverarbeitung (Befund C1)', () => {
+    const forbidden = ['100 % im browser', 'vollständig im browser', '(lokal im browser)'];
+    for (const page of pages) {
+      const html = readFileSync(join(ratgeberDir, page), 'utf8').toLowerCase();
+      for (const phrase of forbidden) {
+        expect(html, `${page} enthält die verbotene Formulierung „${phrase}"`).not.toContain(phrase);
+      }
+    }
+  });
 });
