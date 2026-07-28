@@ -59,11 +59,14 @@ const DATENSCHUTZ = `
 <p>Enver Cetin, Lärchenstraße 20C, 84435 Lengdorf, kontakt@nebenkosten-ninja.de</p>
 <h3>Analyse Ihrer Abrechnung</h3>
 <p>
-  Die Prüfung Ihrer Nebenkostenabrechnung erfolgt vollständig in Ihrem Browser – auch die
-  PDF-Texterkennung. Hochgeladene Dateien und eingegebene Daten werden zu keinem Zeitpunkt
-  an unsere Server übertragen oder von uns gespeichert; wir können technisch nicht auf sie
-  zugreifen. Rechtsgrundlage für diese Verarbeitung ist Ihr berechtigtes Interesse an der
-  Nutzung des Tools bzw. die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b, f DSGVO).
+  Die Prüfung Ihrer Nebenkostenabrechnung – Regel-Engine, Berechnung und die reguläre
+  PDF-Texterkennung – erfolgt vollständig in Ihrem Browser. Hochgeladene Dateien und
+  eingegebene Daten werden dafür nicht an unsere Server übertragen oder von uns gespeichert.
+  Eine Ausnahme bilden zwei ausdrücklich einwilligungspflichtige KI-Funktionen, die den
+  betreffenden Text an unseren KI-Dienstleister übertragen; siehe „Optionale KI-Auswertung“
+  unten. Rechtsgrundlage für die browserseitige Verarbeitung ist Ihr berechtigtes Interesse
+  an der Nutzung des Tools bzw. die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b, f
+  DSGVO).
 </p>
 <h3>Zahlungsabwicklung</h3>
 <p>
@@ -176,8 +179,12 @@ const AGB = `
 </p>
 <h3>§ 6 Datenverarbeitung</h3>
 <p>
-  Die Analyse Ihrer Abrechnung findet ausschließlich lokal in Ihrem Browser statt; wir
-  speichern oder übertragen Ihre Abrechnungsdaten nicht. Details siehe Datenschutzerklärung.
+  Die Analyse Ihrer Abrechnung – Regel-Engine, Berechnung und die reguläre PDF-Texterkennung –
+  findet lokal in Ihrem Browser statt; wir speichern oder übertragen Ihre Abrechnungsdaten
+  dafür nicht. Nur bei den zwei ausdrücklich einwilligungspflichtigen KI-Funktionen (optionale
+  Texterkennung bei gescannten Abrechnungen, optionale Ausformulierung im Komplett-Report)
+  wird der betreffende Text einmalig an unseren KI-Dienstleister übertragen. Details siehe
+  Datenschutzerklärung.
 </p>
 <h3>§ 7 Haftung</h3>
 <p>

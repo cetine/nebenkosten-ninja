@@ -2,8 +2,8 @@
 
 > Kostenloser Online-Check für deutsche Nebenkostenabrechnungen (Betriebskostenabrechnungen).
 > Prüft in 60 Sekunden regelbasiert gegen den Betriebskostenspiegel des Deutschen Mieterbunds
-> (Abrechnungsjahr 2024), §2 BetrKV, §556 BGB, HeizkostenV und CO2KostAufG. Die Analyse läuft
-> vollständig im Browser — hochgeladene Abrechnungen verlassen das Gerät nicht.
+> (Abrechnungsjahr 2024), §2 BetrKV, §556 BGB, HeizkostenV und CO2KostAufG. Prüfung und
+> Regel-Engine laufen im Browser; hochgeladene Abrechnungen verlassen das Gerät dafür nicht.
 
 Wichtige Fakten:
 - Laut Deutschem Mieterbund gilt rund jede zweite Nebenkostenabrechnung als fehlerhaft.
@@ -22,15 +22,20 @@ Produkt:
   strittige Gesamtsumme, größter Befund im Detail.
 - Komplett-Report: 9,90 € einmalig — alle Befunde mit Rechtsgrundlage, strittiger Betrag pro
   Position, fertiger Widerspruchsbrief, Belegeinsicht-Anleitung (§259 BGB).
-- Methodik: feste, nachvollziehbare Regeln entscheiden über jeden Befund; der kostenlose
-  Check läuft vollständig im Browser. Im Komplett-Report optional: KI-Ausformulierung der
-  regelbasierten Befunde (nur mit ausdrücklicher Einwilligung). Keine Rechtsberatung im
+- Methodik: feste, nachvollziehbare Regeln entscheiden über jeden Befund; Prüfung und
+  Regel-Engine laufen im Browser. Zwei Ausnahmen mit ausdrücklicher Einwilligung: KI-Texterkennung
+  bei gescannten Abrechnungen (auch im kostenlosen Schnell-Check) und KI-Ausformulierung
+  der regelbasierten Befunde im Komplett-Report. Keine Rechtsberatung im
   Sinne des RDG. Betreiber: Enver Cetin, Kontakt: kontakt@nebenkosten-ninja.de.
 
 ## Kern-Seiten
 
 - [Nebenkostenabrechnung prüfen (kostenloses Tool)](https://nebenkosten-ninja.de/): Der Sofort-Check im Browser
 - [Ratgeber-Übersicht](https://nebenkosten-ninja.de/ratgeber/): Alle Anleitungen und Kostenarten-Vergleichswerte
+- [Impressum](https://nebenkosten-ninja.de/impressum): Anbieterkennzeichnung nach § 5 DDG
+- [Datenschutzerklärung](https://nebenkosten-ninja.de/datenschutz): Welche Daten verarbeitet werden und welche Rechte Sie haben
+- [AGB](https://nebenkosten-ninja.de/agb): Leistungsbeschreibung, Preise, Widerrufsrecht, Haftung
+- [Widerrufsbelehrung](https://nebenkosten-ninja.de/widerruf): Widerrufsrecht und Muster-Widerrufsformular für den Komplett-Report
 
 ## Ratgeber — Grundlagen
 

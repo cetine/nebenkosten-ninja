@@ -180,7 +180,7 @@ export const de = {
     faq: [
       {
         q: 'Werden meine Daten hochgeladen?',
-        a: 'Der kostenlose Check läuft komplett in deinem Browser – deine Abrechnung verlässt dein Gerät nicht, auch nicht beim PDF-Upload. Nur wenn du im Komplett-Report die optionale KI-Analyse ausdrücklich startest, wird der Abrechnungstext einmalig verschlüsselt an unseren KI-Dienstleister übertragen. Die Zahlung läuft über Stripe.',
+        a: 'Der Check – Prüfung, Regel-Engine und PDF-Texterkennung – läuft komplett in deinem Browser; deine Abrechnung verlässt dein Gerät dafür nicht. Zwei Ausnahmen erfordern deine ausdrückliche Einwilligung per Klick: die optionale KI-Texterkennung bei gescannten Abrechnungen (auch im kostenlosen Schnell-Check verfügbar) und die optionale KI-Ausformulierung im Komplett-Report. In beiden Fällen wird der betreffende Text einmalig verschlüsselt an unseren KI-Dienstleister übertragen. Die Zahlung läuft über Stripe.',
       },
       {
         q: 'Was genau wird geprüft?',
