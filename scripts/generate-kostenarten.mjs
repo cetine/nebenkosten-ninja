@@ -33,6 +33,9 @@ const OUT_DIR = join(PUBLIC_DIR, 'ratgeber');
 const HASHES_PATH = join(ROOT, 'scripts', '.content-hashes.json');
 const TODAY = new Date().toISOString().slice(0, 10);
 const DATE_PUBLISHED = '2026-07-08';
+/** Rechtsseiten sind kein Ratgeber-Content und haben ein eigenes, späteres
+ *  Erstveröffentlichungsdatum — DATE_PUBLISHED (Ratgeber) ist als Fallback falsch. */
+const LEGAL_DATE_PUBLISHED = '2026-07-28';
 const WORDS_PER_MINUTE = 200;
 const MIN_READ_MINUTES = 2;
 
@@ -90,15 +93,18 @@ const readMinutes = (text) =>
  * datePublished must never change: carry it over from the existing file if
  * present. `dir` is the directory the slug's HTML file actually lives in —
  * public/ratgeber for Kostenarten/pillar/hub pages, public/ directly for the
- * legal pages (see LEGAL_DOCUMENTS loop below).
+ * legal pages (see LEGAL_DOCUMENTS loop below). `fallback` is the date used
+ * only the very first time a slug is seen (no file, no hash-store entry) —
+ * callers outside the Ratgeber content pass their own instead of defaulting
+ * to the Ratgeber's DATE_PUBLISHED.
  */
-function carriedDatePublished(slug, prevEntry, dir = OUT_DIR) {
+function carriedDatePublished(slug, prevEntry, dir = OUT_DIR, fallback = DATE_PUBLISHED) {
   const file = join(dir, `${slug}.html`);
   if (existsSync(file)) {
     const m = readFileSync(file, 'utf8').match(/"datePublished":\s*"(\d{4}-\d{2}-\d{2})"/);
     if (m) return m[1];
   }
-  return prevEntry?.datePublished ?? DATE_PUBLISHED;
+  return prevEntry?.datePublished ?? fallback;
 }
 
 /**
@@ -441,7 +447,7 @@ for (const k of KOSTENARTEN) {
 // Datei zurückgelesen (hier: public/, nicht public/ratgeber/) und landet im
 // WebPage-JSON-LD, damit der Selbstheilungspfad tatsächlich greift.
 for (const doc of LEGAL_DOCUMENTS) {
-  const datePublished = carriedDatePublished(doc.slug, prevStore[doc.slug], PUBLIC_DIR);
+  const datePublished = carriedDatePublished(doc.slug, prevStore[doc.slug], PUBLIC_DIR, LEGAL_DATE_PUBLISHED);
   const page = { ...doc, datePublished };
 
   const draft = renderLegalPage(page, { updated: 'SENTINEL' });
