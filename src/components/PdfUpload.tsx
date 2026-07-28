@@ -5,6 +5,7 @@ import { checkAiAvailable, runOcrExtract } from '../payment/client';
 import { track, trackError } from '../analytics/track';
 import { looksLikeStatement } from '../../api/_lib/looksLikeStatement';
 import { isSpreadsheetFile, parseSpreadsheetFile } from '../spreadsheet/parseSpreadsheet';
+import { ACCEPT_ATTRIBUTE, classifyFile } from '../upload/acceptedFiles';
 import { FileUp, Loader2, ScanText } from 'lucide-react';
 
 type Props = {
@@ -48,7 +49,16 @@ export function PdfUpload({ onExtracted }: Props) {
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
     if (isSpreadsheetFile(file)) { void handleSpreadsheet(file); return; }
-    if (file.type !== 'application/pdf') return;
+    // Anything that isn't a PDF, a spreadsheet, or a recognised image gets a
+    // visible rejection instead of the previous silent no-op. Image
+    // handling itself (the realistic "photo of the bill" case) lands in a
+    // later step; classifyFile already recognises it so the file picker and
+    // drop zone stop blocking it at the gate.
+    const kind = classifyFile(file);
+    if (kind === 'unsupported') {
+      setState({ kind: 'error', message: de.pdf.unsupportedFile });
+      return;
+    }
     track('pdf_uploaded');
     setState({ kind: 'processing' });
     try {
@@ -195,7 +205,7 @@ export function PdfUpload({ onExtracted }: Props) {
         type="file"
         id="pdf-upload"
         name="pdf-upload"
-        accept="application/pdf,.pdf,.xlsx,.xls,.csv"
+        accept={ACCEPT_ATTRIBUTE}
         aria-label={de.form.pdfUpload}
         className="hidden"
         onChange={e => void handleFile(e.target.files?.[0] ?? undefined)}

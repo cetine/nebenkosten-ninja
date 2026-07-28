@@ -223,6 +223,9 @@ export const de = {
     rateLimited: 'Du hast heute schon mehrere Abrechnungen automatisch auslesen lassen. Morgen geht es weiter — oder trag die Positionen unten von Hand ein, das funktioniert sofort.',
     spreadsheetNoPositions: 'In der Tabelle konnten keine Kostenpositionen erkannt werden. Erwartet werden Spalten mit Bezeichnung und Betrag. Du kannst die Positionen auch manuell unten eintragen.',
     spreadsheetError: 'Die Tabelle konnte nicht gelesen werden. Unterstützt werden .xlsx, .xls und .csv – oder gib die Positionen manuell ein.',
+    unsupportedFile: 'Dieses Dateiformat kann ich nicht lesen. Lade die Abrechnung als PDF, Foto (JPG/PNG) oder Tabelle (Excel/CSV) hoch – oder trag die Positionen unten von Hand ein.',
+    heicNotSupported: 'Dieses Foto liegt im HEIC-Format vor, das dein Browser hier nicht öffnen kann. Schick es als JPG – am iPhone unter Einstellungen › Kamera › Formate › „Maximale Kompatibilität", oder indem du das Bild einmal an dich selbst sendest.',
+    fromPhotoNotice: 'Aus deinem Foto gelesen – bitte kurz prüfen und bei Bedarf korrigieren.',
   },
   rules: {
     billingPeriodTooLong: 'Der Abrechnungszeitraum beträgt {months} Monate – mehr als die erlaubten 12 Monate.',
