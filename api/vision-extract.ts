@@ -42,11 +42,22 @@ function looksLikeJpeg(base64: string): boolean {
   return base64.startsWith('/9j/');
 }
 
+/** Abschluss-Review, Befund I1: the magic-byte check above only verifies a FOUR-character
+ *  prefix, so an 8-byte payload like "/9j/AAAA" passes it while costing an attacker nothing.
+ *  That payload would still clear every other structural check (right mediaType, non-empty,
+ *  under MAX_IMAGE_BASE64_BYTES) and reach the model call, bumping RATE_LIMITS.visionGlobal on
+ *  the way — around 250 such requests over ~50 rotating IPs exhausts the shared daily budget and
+ *  locks the photo feature for everyone, at near-zero cost to the attacker (the same
+ *  availability attack the global brake exists to prevent, just moved one step earlier). A real
+ *  phone photo of a statement page, even heavily compressed, is comfortably above this floor —
+ *  it is a minimum-plausibility check, not a quality one. */
+export const MIN_IMAGE_BASE64_BYTES = 5_000;
+
 function isValidImage(image: RawImage): image is ToolCallImage {
   return (
     image.mediaType === 'image/jpeg'
     && typeof image.base64 === 'string'
-    && image.base64.length > 0
+    && image.base64.length >= MIN_IMAGE_BASE64_BYTES
     && looksLikeJpeg(image.base64)
   );
 }

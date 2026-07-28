@@ -3,12 +3,14 @@ import {
   buildAnthropicContent, MAX_IMAGE_BASE64_BYTES, aiExtractPositionsFromImages, AiUnavailableError, isVisionConfigured,
 } from '../ai';
 import { RATE_LIMITS } from '../rateLimit';
-import visionExtractHandler, { VISION_GLOBAL_WARNING_THRESHOLD } from '../../vision-extract';
+import visionExtractHandler, { VISION_GLOBAL_WARNING_THRESHOLD, MIN_IMAGE_BASE64_BYTES } from '../../vision-extract';
 import type { ApiRequest, ApiResponse } from '../http';
 
 // Starts with the JPEG magic-byte base64 prefix ("/9j/", the base64 encoding of the 0xFF 0xD8 0xFF
-// SOI marker every real JPEG begins with) so it passes vision-extract's format check.
-const image = { mediaType: 'image/jpeg' as const, base64: '/9j/AAAA' };
+// SOI marker every real JPEG begins with) AND stays comfortably above MIN_IMAGE_BASE64_BYTES
+// (Review Runde 3, Befund I1) — a real phone photo of a statement page is far larger than this,
+// so this fixture models a plausible upload, not the ~8-byte junk the size floor exists to reject.
+const image = { mediaType: 'image/jpeg' as const, base64: '/9j/' + 'A'.repeat(MIN_IMAGE_BASE64_BYTES + 3_000) };
 const ORIGINAL_ENV = { ...process.env };
 
 function mockRes() {
@@ -75,7 +77,7 @@ describe('buildAnthropicContent', () => {
     const blocks = buildAnthropicContent('x', [image]) as Array<Record<string, unknown>>;
     expect(blocks[0]).toEqual({
       type: 'image',
-      source: { type: 'base64', media_type: 'image/jpeg', data: '/9j/AAAA' },
+      source: { type: 'base64', media_type: 'image/jpeg', data: image.base64 },
     });
   });
 
@@ -150,7 +152,7 @@ describe('aiExtractPositionsFromImages', () => {
     const body = JSON.parse((fetchMock.mock.calls[0][1] as { body: string }).body);
     expect(body.messages[1].content[0]).toEqual({
       type: 'image_url',
-      image_url: { url: 'data:image/jpeg;base64,/9j/AAAA' },
+      image_url: { url: `data:image/jpeg;base64,${image.base64}` },
     });
   });
 });
@@ -240,10 +242,42 @@ describe('vision-extract handler (free photo fallback, no paid session)', () => 
 
   it('rejects an image whose base64 does not start with the JPEG magic bytes with 400 (Review Runde 1, Befund 2)', async () => {
     const res = mockRes();
-    // Correct mediaType, non-empty base64 — but random content, not an actual JPEG.
-    await visionExtractHandler(fromSite({ images: [{ mediaType: 'image/jpeg', base64: 'not-a-real-jpeg' }] }), res);
+    // Correct mediaType, well above MIN_IMAGE_BASE64_BYTES — but random content, not an actual
+    // JPEG. Padded long on purpose so this test isolates the magic-byte check specifically,
+    // independent of the separate size floor added for Befund I1 below.
+    const longButNotJpeg = 'not-a-real-jpeg'.repeat(Math.ceil(MIN_IMAGE_BASE64_BYTES / 16) + 1);
+    await visionExtractHandler(fromSite({ images: [{ mediaType: 'image/jpeg', base64: longButNotJpeg }] }), res);
     expect(res.statusCode).toBe(400);
     expect(res.body).toEqual({ error: 'invalid_images' });
+  });
+
+  it(
+    'rejects a base64 payload below MIN_IMAGE_BASE64_BYTES even with valid JPEG magic bytes and mediaType ' +
+    '(Review Runde 3, Befund I1: an 8-byte "/9j/AAAA" payload must not reach the model call or bump ' +
+    'RATE_LIMITS.visionGlobal — the exact free availability attack described in the finding)',
+    async () => {
+      const res = mockRes();
+      const fetchSpy = vi.fn();
+      vi.stubGlobal('fetch', fetchSpy);
+      await visionExtractHandler(fromSite({ images: [{ mediaType: 'image/jpeg', base64: '/9j/AAAA' }] }), res);
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toEqual({ error: 'invalid_images' });
+      expect(fetchSpy).not.toHaveBeenCalled();
+    },
+  );
+
+  it('accepts a base64 payload exactly AT MIN_IMAGE_BASE64_BYTES (the floor is inclusive)', async () => {
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({
+        content: [{ type: 'tool_use', name: 'record_statement', input: { positions: [] } }],
+      }),
+    }));
+    const res = mockRes();
+    const atFloor = { mediaType: 'image/jpeg' as const, base64: '/9j/' + 'A'.repeat(MIN_IMAGE_BASE64_BYTES - 4) };
+    await visionExtractHandler(fromSite({ images: [atFloor] }), res);
+    expect(res.statusCode).toBe(200);
   });
 
   it('rejects a request whose combined base64 length exceeds MAX_IMAGE_BASE64_BYTES with 413', async () => {
@@ -307,6 +341,11 @@ describe('vision-extract handler — globale Notbremse (RATE_LIMITS.visionGlobal
     delete process.env.AI_MODEL;
     process.env.SUPABASE_URL = 'https://example.supabase.co';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-role-key';
+    // Befund C2: the per-IP bump (RATE_LIMITS.vision) now hashes clientIp(req) via
+    // RATE_LIMIT_IP_SALT before calling bump — needed here so the tests below (which assert the
+    // per-IP bucket actually gets bumped) reach the counter store at all. RATE_LIMITS.visionGlobal
+    // itself uses a fixed identifier and never needed the salt either way.
+    process.env.RATE_LIMIT_IP_SALT = 'test-ip-salt';
   });
   afterEach(() => {
     process.env = { ...ORIGINAL_ENV };
