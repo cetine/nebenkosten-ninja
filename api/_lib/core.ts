@@ -147,6 +147,35 @@ export async function createCheckout(origin: string, promoCode?: string, reportK
 }
 
 /**
+ * Retrieves a checkout session, distinguishing "this session id does not
+ * exist" (Stripe's `resource_missing` error) from every other failure.
+ *
+ * Three-state contract (bestätigt / abgelehnt / unbekannt): a made-up,
+ * expired, or already-expired-and-purged session id must resolve to a clean
+ * *rejection* (null → the caller returns `{ paid: false }`), not to a thrown
+ * error that api/verify.ts turns into a 500 ("unbekannt"). Confusing the two
+ * matters: a forged or orphaned unlock claim would otherwise never be
+ * deleted, and the customer would read "temporary connection issue, your
+ * purchase isn't lost" indefinitely for a session that never existed.
+ *
+ * Only Stripe's specific `resource_missing` error code counts as "no such
+ * session" — checked via the machine-readable code, never the human-readable
+ * message. Every other error (wrong/expired API key, network failure, rate
+ * limit, Stripe outage, ...) is rethrown unchanged and still surfaces as the
+ * 500 that "unbekannt" is meant for.
+ */
+async function retrieveSession(stripe: Stripe, sessionId: string): Promise<Stripe.Checkout.Session | null> {
+  try {
+    return await stripe.checkout.sessions.retrieve(sessionId);
+  } catch (error: unknown) {
+    if (error instanceof Stripe.errors.StripeInvalidRequestError && error.code === 'resource_missing') {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/**
  * Verifies that a checkout session was actually paid AND belongs to this
  * product. The product-tag check matters because the Stripe account is shared
  * with Vertragsklar: a genuinely-paid session from another product must not
@@ -163,7 +192,9 @@ export async function verifySession(sessionId: string): Promise<VerifyResult> {
     return { paid: false, demo: false };
   }
 
-  const session = await stripe.checkout.sessions.retrieve(sessionId);
+  const session = await retrieveSession(stripe, sessionId);
+  if (!session) return { paid: false, demo: false };
+
   // 'no_payment_required' covers a 0 € total from a 100 % promotion code. It is
   // only reachable via a valid code because the line-item amount is fixed
   // server-side — the customer cannot set the price to zero themselves.

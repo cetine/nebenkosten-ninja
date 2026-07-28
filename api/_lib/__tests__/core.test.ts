@@ -1,17 +1,37 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import type Stripe from 'stripe';
+import Stripe from 'stripe';
 import { createCheckout, verifySession } from '../core';
 
 const ORIGIN = 'https://nebenkosten.ninja';
 
-// Stand-in for the real Stripe client used by the 'checkout branding' suite below.
-// `checkout.sessions.create` is reassigned per test via captureSessionParams(); this
-// stays a no-op mock the demo-mode suite above never touches (it short-circuits
-// before `new Stripe(...)` is ever called).
+// Stand-ins for the real Stripe client used by the 'checkout branding' and
+// 'verifySession error handling' suites below. Both are reassigned per test
+// (captureSessionParams() / mockRejectedValueOnce()); they stay no-op mocks
+// the demo-mode suite above never touches (it short-circuits before
+// `new Stripe(...)` is ever called).
 const stripeSessionsCreate = vi.fn();
+const stripeSessionsRetrieve = vi.fn();
 vi.mock('stripe', () => {
+  // Minimal stand-ins for the real Stripe SDK error hierarchy (Stripe.errors.*),
+  // just enough for `error instanceof Stripe.errors.StripeInvalidRequestError`
+  // and `.code` to behave like the real thing.
+  class StripeErrorMock extends Error {
+    code?: string;
+    constructor(raw: { message: string; code?: string }) {
+      super(raw.message);
+      this.code = raw.code;
+    }
+  }
+  class StripeInvalidRequestErrorMock extends StripeErrorMock {}
+  class StripeConnectionErrorMock extends StripeErrorMock {}
+
   class StripeMock {
-    checkout = { sessions: { create: stripeSessionsCreate } };
+    static errors = {
+      StripeError: StripeErrorMock,
+      StripeInvalidRequestError: StripeInvalidRequestErrorMock,
+      StripeConnectionError: StripeConnectionErrorMock,
+    };
+    checkout = { sessions: { create: stripeSessionsCreate, retrieve: stripeSessionsRetrieve } };
     promotionCodes = { list: vi.fn().mockResolvedValue({ data: [] }) };
   }
   return { default: StripeMock };
@@ -89,5 +109,46 @@ describe('checkout branding', () => {
     const create = vi.fn().mockResolvedValue({ id: 'cs_test_1', url: 'https://checkout.stripe.com/x' });
     const params = await captureSessionParams(create);
     expect(params.metadata?.product).toBe('nebenkosten-ninja');
+  });
+});
+
+/**
+ * Three-state contract (bestätigt / abgelehnt / unbekannt): a made-up or
+ * expired session id must resolve to 'abgelehnt' ({ paid: false }), NOT to a
+ * thrown error that api/verify.ts would turn into a 500 ("unbekannt") — that
+ * distinction is what lets the client delete an orphaned/forged unlock claim
+ * instead of telling the user "temporary connection issue, your purchase
+ * isn't lost" forever. A genuine Stripe infrastructure error must still throw.
+ */
+describe('verifySession error handling (live mode)', () => {
+  const original = process.env.STRIPE_SECRET_KEY;
+  beforeEach(() => { process.env.STRIPE_SECRET_KEY = 'sk_test_dummy'; });
+  afterEach(() => { if (original !== undefined) process.env.STRIPE_SECRET_KEY = original; else delete process.env.STRIPE_SECRET_KEY; });
+
+  it('treats an unknown/non-existent session id as a clean rejection, not a thrown error', async () => {
+    stripeSessionsRetrieve.mockRejectedValueOnce(
+      new Stripe.errors.StripeInvalidRequestError({
+        message: 'No such checkout session: \'cs_test_doesnotexist\'',
+        code: 'resource_missing',
+      }),
+    );
+    await expect(verifySession('cs_test_doesnotexist')).resolves.toEqual({ paid: false, demo: false });
+  });
+
+  it('does NOT swallow a genuine Stripe infrastructure error', async () => {
+    const connectionError = new Stripe.errors.StripeConnectionError({ message: 'network unreachable' });
+    stripeSessionsRetrieve.mockRejectedValueOnce(connectionError);
+    await expect(verifySession('cs_test_whatever')).rejects.toThrow(connectionError);
+  });
+
+  it('does NOT treat an invalid-request error with a different code as a rejection', async () => {
+    // Guards against a too-broad catch: only resource_missing means "no such
+    // session", not just "any StripeInvalidRequestError".
+    const otherError = new Stripe.errors.StripeInvalidRequestError({
+      message: 'Invalid API Key provided',
+      code: 'api_key_expired',
+    });
+    stripeSessionsRetrieve.mockRejectedValueOnce(otherError);
+    await expect(verifySession('cs_test_whatever')).rejects.toThrow(otherError);
   });
 });
