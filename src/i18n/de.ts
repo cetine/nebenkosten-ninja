@@ -102,6 +102,8 @@ export const de = {
     ],
     anchorSelf: { name: 'Nebenkosten-Ninja Komplett-Report', price: `${PRICE_LABEL} einmalig` },
     cta: 'Report freischalten',
+    widerrufConsent: 'Ich verlange ausdrücklich, dass ihr vor Ablauf der Widerrufsfrist mit der Bereitstellung des Komplett-Reports beginnt. Mir ist bekannt, dass ich mit Beginn der Bereitstellung mein Widerrufsrecht verliere (§ 356 Abs. 5 BGB).',
+    widerrufConsentRequired: 'Bitte bestätige das, damit wir den Report sofort freischalten dürfen.',
     processing: 'Weiterleitung zu Stripe …',
     securePayment: 'Sichere Zahlung über Stripe',
     unlocked: 'Komplett-Report freigeschaltet',

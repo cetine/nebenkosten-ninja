@@ -118,6 +118,41 @@ mehr vom Rate Limiter) — Checkout/Verify/OCR-KI funktionieren sofort wieder,
 nur ohne Kostenbremse, bis die Migration nachgeholt und die Variablen erneut
 gesetzt werden.
 
+## Widerrufsverzicht — dauerhafter Datenträger (Deploy-Gate)
+
+§ 356 Abs. 5 BGB verlangt für das vorzeitige Erlöschen des Widerrufsrechts bei digitalen
+Inhalten drei Dinge: (1) eine ausdrückliche Zustimmung zum vorzeitigen Beginn, (2) eine
+davon **getrennte** Bestätigung, dass die Kundin dadurch ihr Widerrufsrecht verliert, und
+(3) beides zusätzlich auf einem **dauerhaften Datenträger** (z. B. per E-Mail).
+
+(1) und (2) werden seit diesem Commit über eine Pflicht-Checkbox auf der Paywall
+eingeholt (`src/components/Paywall.tsx`, Texte `de.paywall.widerrufConsent` /
+`widerrufConsentRequired`) — vor dem Redirect zu Stripe, nicht erst dort.
+
+**(3) ist heute ungelöst — dokumentiert, keine stille Lücke.** Die Stripe-Standard-
+Beleg-E-Mail (aktivierbar unter Einstellungen → E-Mails → „Belege an Kunden senden",
+siehe Phase 3 oben) bestätigt nur Betrag und Kaufzeitpunkt; sie trägt nicht den
+Wortlaut der beiden Erklärungen. Ohne (3) ist die vorzeitige Erlöschung des
+Widerrufsrechts rechtlich nicht vollständig abgesichert — eine Kundin könnte den Vertrag
+nach Erhalt des Reports formal weiterhin widerrufen, obwohl sie auf der Paywall
+zugestimmt hat.
+
+Zwei Wege, das zu schließen (keiner ist heute umgesetzt):
+- **Beleg-Fußzeile:** individuellen Text in der Stripe-Beleg-E-Mail hinterlegen. Das
+  `custom_text.submit.message`-Feld (bereits genutzt, `api/_lib/core.ts:134-139`) landet
+  nur auf der Checkout-Seite selbst, nicht in der Beleg-Mail — dafür bräuchte es eine
+  Dashboard-Einstellung bzw. ein Stripe-Support-Ticket für individuellen Beleg-Text
+  (nicht per API steuerbar, Stand heute).
+- **Eigene Bestätigungs-Mail:** nach erfolgreicher Verifizierung (`api/verify.ts`) eine
+  eigene E-Mail mit dem vollständigen Wortlaut beider Erklärungen und dem Kaufzeitpunkt
+  an die Kundin senden. Braucht (a) einen E-Mail-Versand, den es heute nicht gibt (Resend,
+  Postmark o. ä.) und (b) die Kunden-E-Mail-Adresse, die aktuell nirgends erfasst wird
+  (Stripe Checkout erfasst sie zwar, der Server liest sie aber nicht aus).
+
+**Vor einem echten Produktivstart mit echten Zahlungen ist das zu klären** — wie die
+anderen Deploy-Gates in diesem Dokument. Bis dahin bleibt es ein bewusstes,
+dokumentiertes Risiko.
+
 ## Phase 1 — Test-Modus lokal (5 Minuten, gefahrlos)
 
 1. Stripe-Dashboard → Testmodus → Entwickler → API-Schlüssel → **Geheimschlüssel (sk_test_…)** kopieren.

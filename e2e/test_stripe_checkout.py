@@ -111,6 +111,8 @@ def main() -> None:
         check("Ergebnis sichtbar", page.locator("text=Ninja-Score").first.is_visible())
 
         # Paywall -> real Stripe Checkout (test mode)
+        # § 356 Abs. 5 BGB double-declaration checkbox: pay button stays disabled without it.
+        page.locator("#widerruf-consent").check()
         page.get_by_role("button", name="Report freischalten").click()
         fill_stripe_checkout(page)
 

@@ -89,6 +89,8 @@ def main() -> None:
         page.get_by_text(de_promo_toggle(), exact=False).first.click()
         page.wait_for_timeout(300)
         page.get_by_placeholder("Code eingeben").fill(PROMO)
+        # § 356 Abs. 5 BGB double-declaration checkbox: pay button stays disabled without it.
+        page.locator("#widerruf-consent").check()
         page.get_by_role("button", name="Report freischalten").click()
 
         complete_stripe_zero_order(page)

@@ -60,6 +60,10 @@ with sync_playwright() as p:
     page.screenshot(path='/tmp/nn_04_free_results.png', full_page=True)
 
     # --- Demo checkout (no STRIPE_SECRET_KEY → redirect back with demo session) ---
+    # § 356 Abs. 5 BGB double-declaration checkbox: pay button stays disabled without it.
+    check('pay button disabled before consent checkbox', page.get_by_role('button', name='Report freischalten').is_disabled())
+    page.locator('#widerruf-consent').check()
+    check('pay button enabled after consent checkbox', page.get_by_role('button', name='Report freischalten').is_enabled())
     page.get_by_role('button', name='Report freischalten').click()
     page.wait_for_url('**/?session_id=demo_*', timeout=10000)
     page.wait_for_load_state('networkidle')

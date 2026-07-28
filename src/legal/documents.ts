@@ -175,9 +175,11 @@ const AGB = `
   Komplett-Report um einen digitalen Inhalt handelt, der nicht auf einem körperlichen
   Datenträger geliefert wird, <strong>erlischt das Widerrufsrecht</strong>, wenn Sie
   ausdrücklich zustimmen, dass mit der Ausführung vor Ablauf der Widerrufsfrist begonnen
-  wird, und Sie bestätigen, dass Sie dadurch Ihr Widerrufsrecht verlieren (§ 356 Abs. 5 BGB).
-  Diese Zustimmung holen wir vor jedem Kauf im Stripe-Checkout ausdrücklich ein. Die
-  vollständige Widerrufsbelehrung samt Muster-Widerrufsformular finden Sie unter
+  wird, und Sie gesondert bestätigen, dass Sie dadurch Ihr Widerrufsrecht verlieren
+  (§ 356 Abs. 5 BGB). Beide Erklärungen holen wir vor jeder Zahlung über eine
+  Pflicht-Checkbox auf unserer eigenen Bezahlseite ein – bevor Sie zur Zahlung bei Stripe
+  weitergeleitet werden; ohne diese Bestätigung ist kein Kauf möglich. Die vollständige
+  Widerrufsbelehrung samt Muster-Widerrufsformular finden Sie unter
   <a href="/widerruf">Widerrufsbelehrung</a>.
 </p>
 <h3>§ 6 Datenverarbeitung</h3>
@@ -250,11 +252,12 @@ const WIDERRUF = `
   Der Komplett-Report ist ein digitaler Inhalt, der nicht auf einem körperlichen
   Datenträger geliefert wird. Ihr Widerrufsrecht erlischt vorzeitig, wenn wir mit der
   Ausführung des Vertrags begonnen haben, nachdem Sie ausdrücklich zugestimmt haben, dass
-  wir vor Ablauf der Widerrufsfrist mit der Ausführung beginnen, und Sie Ihre Kenntnis
-  davon bestätigt haben, dass Sie durch Ihre Zustimmung mit Beginn der Ausführung Ihr
-  Widerrufsrecht verlieren (§ 356 Abs. 5 BGB). Diese Zustimmung holen wir vor jedem Kauf
-  im Stripe-Checkout ausdrücklich ein; der Komplett-Report wird unmittelbar nach der
-  Zahlungsbestätigung freigeschaltet.
+  wir vor Ablauf der Widerrufsfrist mit der Ausführung beginnen, und Sie gesondert
+  bestätigt haben, dass Sie durch diese Zustimmung mit Beginn der Ausführung Ihr
+  Widerrufsrecht verlieren (§ 356 Abs. 5 BGB). Beide Erklärungen holen wir über eine
+  Pflicht-Checkbox auf unserer eigenen Bezahlseite ein, bevor Sie zur Zahlung bei Stripe
+  weitergeleitet werden; der Komplett-Report wird unmittelbar nach der Zahlungsbestätigung
+  freigeschaltet.
 </p>
 <h3>Muster-Widerrufsformular</h3>
 <p>

@@ -17,6 +17,11 @@ export function Paywall({ reportKey, onBeforeRedirect }: Props) {
   const [showPromo, setShowPromo] = useState(false);
   const [promoCode, setPromoCode] = useState('');
   const [applied, setApplied] = useState(false);
+  // § 356 Abs. 5 BGB double-declaration (Nr. 1 + 2), required before every
+  // purchase — deliberately plain component state, NOT persisted to
+  // localStorage/sessionStorage: a confirmation that survives a page reload
+  // or a later purchase would no longer be a confirmation, just a setting.
+  const [widerrufConsent, setWiderrufConsent] = useState(false);
 
   const handleApply = () => {
     if (matchesPromoCode(promoCode) && isPromoActive(new Date())) {
@@ -33,6 +38,10 @@ export function Paywall({ reportKey, onBeforeRedirect }: Props) {
   }, []);
 
   const handlePay = async () => {
+    // Defense in depth: the button is `disabled` while unchecked, so this
+    // should be unreachable — but handlePay must never redirect to Stripe
+    // without the confirmation regardless of how it gets called.
+    if (!widerrufConsent) return;
     setBusy(true);
     setError(null);
     try {
@@ -67,9 +76,29 @@ export function Paywall({ reportKey, onBeforeRedirect }: Props) {
             ))}
           </ul>
 
+          <div className="mb-4">
+            <label htmlFor="widerruf-consent" className="flex items-start gap-2.5 text-sm font-body text-ink cursor-pointer">
+              <input
+                type="checkbox"
+                id="widerruf-consent"
+                name="widerruf-consent"
+                checked={widerrufConsent}
+                onChange={e => setWiderrufConsent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 flex-shrink-0 accent-green cursor-pointer"
+              />
+              <span>{de.paywall.widerrufConsent}</span>
+            </label>
+            {!widerrufConsent && (
+              <p id="widerruf-consent-hint" className="mt-1.5 ml-6 text-xs text-ink-faint font-body">
+                {de.paywall.widerrufConsentRequired}
+              </p>
+            )}
+          </div>
+
           <button
             onClick={() => void handlePay()}
-            disabled={busy}
+            disabled={busy || !widerrufConsent}
+            aria-describedby={widerrufConsent ? undefined : 'widerruf-consent-hint'}
             className="inline-flex items-center justify-center gap-2.5 bg-green hover:bg-green-deep disabled:opacity-60 text-white px-7 py-4 rounded-btn font-body font-semibold text-base whitespace-nowrap active:translate-y-px transition-[background-color] duration-150 ease-out cursor-pointer w-full sm:w-auto"
           >
             {busy ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : null}
