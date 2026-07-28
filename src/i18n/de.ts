@@ -216,6 +216,7 @@ export const de = {
     ocrAiButton: 'Positionen per KI erkennen',
     ocrAiConsent: 'Dafür wird der erkannte Abrechnungstext einmalig an unseren KI-Dienstleister Anthropic PBC (USA) übertragen. Freiwillig; du kannst die Positionen auch manuell eingeben.',
     ocrAiRunning: 'KI erkennt die Positionen …',
+    notAStatement: 'Das sieht nicht nach einer Nebenkostenabrechnung aus. Bitte lade deine Betriebs-/Nebenkostenabrechnung hoch – oder gib die Positionen unten manuell ein.',
   },
   rules: {
     billingPeriodTooLong: 'Der Abrechnungszeitraum beträgt {months} Monate – mehr als die erlaubten 12 Monate.',

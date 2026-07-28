@@ -352,9 +352,25 @@ describe('ocr-extract handler (free scan fallback, no paid session)', () => {
       positions: [{ category: 'Grundsteuer', amount: 420 }],
     })));
     const res = mockRes();
-    await ocrExtractHandler(fromSite({ statementText: 'Grundsteuer 420,00 …' }), res);
+    await ocrExtractHandler(fromSite({
+      statementText: 'Betriebskostenabrechnung Abrechnungszeitraum 2023 – Grundsteuer 420,00 €, Umlage nach Wohnfläche 72 m², Vorauszahlung 1200,00 €',
+    }), res);
     expect(res.statusCode).toBe(200);
     expect((res.body as { positions: unknown[] }).positions).toHaveLength(1);
+  });
+
+  it('rejects junk that is not a statement with 422 (no tokens spent)', async () => {
+    process.env.AI_PROVIDER = 'openai-compatible';
+    process.env.AI_API_KEY = 'sk-or-test';
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    const res = mockRes();
+    await ocrExtractHandler(fromSite({
+      statementText: 'Speisekarte: Pizza Margherita 8,50 €, Spaghetti Carbonara 11,00 €, Tiramisu 5,00 €',
+    }), res);
+    expect(res.statusCode).toBe(422);
+    expect((res.body as { error: string }).error).toBe('not_a_statement');
+    expect(fetchSpy).not.toHaveBeenCalled(); // model was never called
   });
 });
 

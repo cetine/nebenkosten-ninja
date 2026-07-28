@@ -3,6 +3,7 @@ import { de } from '../i18n/de';
 import type { ExtractedStatement } from '../pdf/parseStatementText';
 import { checkAiAvailable, runOcrExtract } from '../payment/client';
 import { track, trackError } from '../analytics/track';
+import { looksLikeStatement } from '../../api/_lib/looksLikeStatement';
 import { FileUp, Loader2, ScanText } from 'lucide-react';
 
 type Props = {
@@ -70,8 +71,14 @@ export function PdfUpload({ onExtracted }: Props) {
         // Privacy-safe telemetry: counts + engine/render diagnostics (page-render
         // error names such as the getOrInsertComputed crash), never OCR content.
         trackError('ocr_no_positions', ocrDebug, 'PdfUpload.runOcr', { chars: rawText.length, aiAvailable });
-        if (rawText && aiAvailable) {
+        const plausible = looksLikeStatement(rawText).plausible;
+        if (rawText && aiAvailable && plausible) {
           setState({ kind: 'ocrAiOffer', rawText });
+        } else if (rawText && aiAvailable && !plausible) {
+          // Recognisable text, but it doesn't look like a utility statement:
+          // don't burn AI tokens on it — steer to manual entry instead.
+          track('ocr_failed', { reason: 'not_a_statement', chars: rawText.length });
+          setState({ kind: 'error', message: de.pdf.notAStatement });
         } else {
           track('ocr_failed', { reason: 'no_positions', chars: rawText.length, aiAvailable });
           // Temporary, privacy-safe diagnostic (counts + render info, no content).
