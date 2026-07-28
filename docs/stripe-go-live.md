@@ -68,6 +68,56 @@ sofort wieder; der Kontoauszug zeigt dann nur den Dashboard-Prefix.
 Der Name „Klartext" steht bis zur DPMA-Recherche (Klassen 42 und 45) unter Vorbehalt.
 Im Code existiert er an genau einer Stelle: `UMBRELLA_BRAND` in `src/legal/documents.ts`.
 
+## Rate-Limit-Migration (Deploy-Gate)
+
+`api/_lib/rateLimit.ts` schließt bei einem Zähler-Fehler auf `'deny'`-Regeln
+(`/api/checkout`, `/api/verify`, `/api/ocr-extract`) mit 503 — gewolltes
+Fail-Closed-Verhalten (Kopfkommentar dort). Die Postgres-Funktion, die den Zähler
+stellt (`bump_rate_limit`, aus `supabase/migrations/0002_rate_limits.sql`), muss
+dafür aber bereits existieren, **bevor** `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`
+in Vercel (Production) gesetzt sind. Sind die Variablen bereits gesetzt (z. B. schon
+für Analytics, `0001_analytics_telemetry.sql`) und die Migration noch nicht
+angewendet, antwortet PostgREST mit 404 auf die fehlende Funktion,
+`enforceRateLimit` wertet das als Store-Fehler, und **jeder** Aufruf von
+`/api/checkout`, `/api/verify` und `/api/ocr-extract` bekommt 503 — der komplette
+Kaufpfad ist bis zur Migration tot. Das ist eine Voraussetzung, keine Empfehlung.
+
+### Reihenfolge (nicht vertauschen)
+
+1. Migration gegen das Production-Projekt anwenden — `supabase link` (falls noch
+   nicht verknüpft) + `supabase db push`, oder das
+   `mcp__supabase__apply_migration`-Tool — **bevor** Schritt 3.
+2. Prüfen, dass `bump_rate_limit` existiert: `supabase migration list` zeigt
+   `0002_rate_limits` als applied, oder ein Testaufruf gegen
+   `POST {SUPABASE_URL}/rest/v1/rpc/bump_rate_limit` (mit dem Service-Key, Body
+   `{"p_bucket":"track","p_identifier":"smoke-test","p_window_seconds":3600}`)
+   liefert eine Zahl statt eines 404.
+3. Erst danach `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` in Vercel (Production)
+   setzen, falls noch nicht geschehen — oder, falls sie es schon sind, jetzt neu
+   deployen.
+4. Nach dem Deploy: `GET /api/track` prüfen. `rateLimitConfigured: true`
+   bestätigt, dass die Kostenbremse aktiv ist (siehe `api/_lib/rateLimit.ts`).
+
+**Warum die Reihenfolge zählt:** Die Variablen ohne die Funktion legen den
+Kaufpfad lahm (503 auf jeden Request, siehe oben). Die Funktion ohne die
+Variablen ist dagegen harmlos: `enforceRateLimit` bleibt dann im "nicht
+konfiguriert"-Zustand (siehe `rateLimit.ts`-Kopfkommentar) und limitiert einfach
+noch nicht — die Migration kann also risikofrei vorgezogen werden, die
+Variablen nicht.
+
+### Rollback
+
+```
+vercel env rm SUPABASE_URL production
+vercel env rm SUPABASE_SERVICE_ROLE_KEY production
+vercel --prod
+```
+
+`enforceRateLimit` fällt zurück in den "nicht konfiguriert"-Zustand (kein 503
+mehr vom Rate Limiter) — Checkout/Verify/OCR-KI funktionieren sofort wieder,
+nur ohne Kostenbremse, bis die Migration nachgeholt und die Variablen erneut
+gesetzt werden.
+
 ## Phase 1 — Test-Modus lokal (5 Minuten, gefahrlos)
 
 1. Stripe-Dashboard → Testmodus → Entwickler → API-Schlüssel → **Geheimschlüssel (sk_test_…)** kopieren.

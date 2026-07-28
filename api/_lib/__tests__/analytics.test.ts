@@ -136,11 +136,13 @@ describe('track handler', () => {
   it('GET reports the configured state without writing', async () => {
     const res = mockRes();
     await trackHandler({ method: 'GET', headers: {} } as ApiRequest, res);
-    expect(res.body).toEqual({ configured: false });
+    expect(res.body).toEqual({ configured: false, rateLimitConfigured: false });
     configure();
     const res2 = mockRes();
     await trackHandler({ method: 'GET', headers: {} } as ApiRequest, res2);
-    expect(res2.body).toEqual({ configured: true });
+    // Same two env vars back both flags (one Supabase project, see rateLimit.ts) —
+    // rateLimitConfigured is the deploy-time observability check for Befund 1.
+    expect(res2.body).toEqual({ configured: true, rateLimitConfigured: true });
   });
 
   it('blocks a foreign origin with 403', async () => {

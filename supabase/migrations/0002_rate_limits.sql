@@ -21,8 +21,8 @@ create table if not exists public.rate_limits (
   primary key (bucket, identifier, window_start)
 );
 
--- Supports a future cleanup job (e.g. a pg_cron delete of rows older than a
--- couple of windows); not scheduled here, out of scope for this migration.
+-- Backs the cleanup delete inside bump_rate_limit() below, so old windows can
+-- be dropped with a cheap index scan instead of a full table scan.
 create index if not exists rate_limits_window_start_idx on public.rate_limits (window_start);
 
 alter table public.rate_limits enable row level security;
@@ -62,6 +62,18 @@ begin
   on conflict (bucket, identifier, window_start)
   do update set count = rl.count + 1, updated_at = now()
   returning rl.count into v_count;
+
+  -- Opportunistic cleanup: without this the table grows forever (see
+  -- rate_limits_window_start_idx above, which exists for exactly this delete).
+  -- No dependency on pg_cron or any other scheduler — piggybacking on every
+  -- bump call is enough at this table's size, and once the backlog is
+  -- drained the delete matches zero rows via a cheap index scan. Safe cutoff:
+  -- no RATE_LIMITS rule (see rateLimit.ts) currently uses a window longer than
+  -- 86400s (vision/ocr), so any row older than 1 day can only belong to an
+  -- already-expired window. If a longer window is ever added, widen this
+  -- interval to match, or an active window could be deleted mid-use.
+  delete from public.rate_limits
+  where window_start < now() - interval '1 day';
 
   return v_count;
 end;

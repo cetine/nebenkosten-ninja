@@ -21,6 +21,18 @@
  * unusable for day-to-day development. Only a REAL failure of an already
  * configured store denies. This only affects the exported default; a caller
  * that passes its own `bump` (e.g. tests) fully controls this behavior.
+ *
+ * That silence is exactly the failure mode to avoid in PRODUCTION though: a
+ * missing/mistyped Vercel env var would make the cost brake this task exists
+ * to build inert, with no error and no 503 — nothing that would ever surface
+ * on its own. Two things make it observable instead:
+ *  - `isRateLimitConfigured()` is surfaced over HTTP via `GET /api/track`'s
+ *    `rateLimitConfigured` field (see track.ts) — checkable right after a
+ *    deploy, the same way that endpoint already exposes analytics' config
+ *    state.
+ *  - the default bump logs a `console.warn` the first time it runs
+ *    unconfigured (once per process, not per request — this is a cold-start/
+ *    misconfiguration signal, not per-call telemetry).
  */
 
 import { insertError } from './analytics.js';
@@ -64,8 +76,32 @@ export function clientIp(req: ApiRequest): string {
   return first.length > IP_MAX ? first.slice(0, IP_MAX) : first;
 }
 
+type SupabaseCreds = { url: string; key: string };
+
+/** Single source of truth for "is Supabase configured", so `isRateLimitConfigured()`
+ *  and `defaultBump` can never drift apart (see Befund 3 in the task-1 fix report). */
+function supabaseCreds(): SupabaseCreds | null {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return url && key ? { url, key } : null;
+}
+
 export function isRateLimitConfigured(): boolean {
-  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  return supabaseCreds() !== null;
+}
+
+/** Logged at most once per process: a missing config is invisible otherwise
+ *  (no error, no 503) — see the header comment's "observable" section. */
+let warnedUnconfigured = false;
+function warnUnconfiguredOnce(): void {
+  if (warnedUnconfigured) return;
+  warnedUnconfigured = true;
+  console.warn(
+    'rateLimit: SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set — rate limiting is INERT '
+    + '(every rule resolves as "under limit", including the deny-on-failure AI/payment '
+    + 'endpoints). Expected in local dev; in production, check GET /api/track\'s '
+    + '`rateLimitConfigured` field after a deploy to confirm this was intentional.',
+  );
 }
 
 /**
@@ -77,9 +113,12 @@ export function isRateLimitConfigured(): boolean {
  * apply `onStoreFailure`.
  */
 const defaultBump: BumpFn = async (rule, identifier) => {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return 0;
+  const creds = supabaseCreds();
+  if (!creds) {
+    warnUnconfiguredOnce();
+    return 0;
+  }
+  const { url, key } = creds;
 
   const res = await fetch(`${url.replace(/\/+$/, '')}/rest/v1/rpc/bump_rate_limit`, {
     method: 'POST',

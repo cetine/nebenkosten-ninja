@@ -36,8 +36,10 @@ export function requestOrigin(req: ApiRequest): string {
 /**
  * Soft same-site guard for unauthenticated endpoints: block requests whose
  * Origin/Referer is a foreign site. Absent header -> allowed, because same-origin
- * browser requests often omit it; the real cost bound is the input cap on the
- * endpoint, and proper rate limiting must be added before public launch.
+ * browser requests often omit it — this check alone was never the real cost bound.
+ * The actual cost brake is the per-IP rate limit in rateLimit.ts (enforceRateLimit),
+ * which runs BEFORE this check on the AI/payment endpoints (e.g. ocr-extract.ts),
+ * so a foreign caller with no Origin header still can't bypass it.
  */
 export function isSameOrigin(req: ApiRequest): boolean {
   const raw = (req.headers['origin'] as string) ?? (req.headers['referer'] as string) ?? '';

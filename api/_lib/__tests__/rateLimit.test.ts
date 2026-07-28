@@ -130,6 +130,43 @@ describe('enforceRateLimit ohne konfiguriertes Supabase (Default-Zähler, kein b
   });
 });
 
+/**
+ * Befund 1 (Fix-Review): "nicht konfiguriert" darf nicht lautlos sein. Nutzt
+ * ein frisches Modul (vi.resetModules() + dynamischer Import), damit das
+ * Einmal-pro-Prozess-Flag unabhängig vom Test-Ausführungsverlauf sonst im
+ * Fail ist — sonst hätten die Tests in der vorigen describe() den Warnhinweis
+ * bereits ausgelöst.
+ */
+describe('rateLimit: einmalige Warnung bei fehlender Konfiguration (Befund 1)', () => {
+  const ORIGINAL_ENV = { ...process.env };
+
+  beforeEach(() => {
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  });
+
+  afterEach(() => {
+    process.env = { ...ORIGINAL_ENV };
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it('warnt genau einmal pro Prozess, auch über mehrere Aufrufe hinweg', async () => {
+    vi.resetModules();
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const fresh = await import('../rateLimit.js');
+
+    const { res: res1 } = fakeRes();
+    const { res: res2 } = fakeRes();
+    await fresh.enforceRateLimit(req({ 'x-forwarded-for': '5.5.5.5' }), res1, fresh.RATE_LIMITS.ocr, 'deny');
+    await fresh.enforceRateLimit(req({ 'x-forwarded-for': '6.6.6.6' }), res2, fresh.RATE_LIMITS.ocr, 'deny');
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(String(warnSpy.mock.calls[0][0])).toContain('rateLimitConfigured');
+    warnSpy.mockRestore();
+  });
+});
+
 /** Der echte Default-Zähler, sobald Supabase konfiguriert ist: REST-Aufruf der
  *  Postgres-Funktion aus supabase/migrations/0002_rate_limits.sql. */
 describe('enforceRateLimit mit konfiguriertem Supabase (Default-Zähler)', () => {
