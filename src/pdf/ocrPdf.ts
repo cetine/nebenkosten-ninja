@@ -4,6 +4,11 @@ import { parseStatementText } from './parseStatementText';
 // extractPdf.ts for why the client cap must match the server's rejection
 // threshold exactly.
 import { MAX_STATEMENT_CHARS } from '../../api/_lib/statementLimits';
+// Page-render loop (viewport scaling, canvas creation) now lives in
+// renderPages.ts, shared with the image-upload path — see that module for
+// the scaling rationale. Behaviour here is unchanged, only the rendering
+// step moved.
+import { MAX_IMAGE_PAGES, renderPageToCanvas } from './renderPages';
 
 /**
  * OCR fallback for scanned / photographed statements that have no text layer
@@ -20,12 +25,10 @@ import { MAX_STATEMENT_CHARS } from '../../api/_lib/statementLimits';
 /** Reports progress as a 0..1 fraction so the UI can show a determinate bar. */
 export type OcrProgress = (fraction: number) => void;
 
-/** Scanned statements are rarely longer than this; caps time and memory. */
-const MAX_OCR_PAGES = 6;
-/** Longest canvas side in px. Small pages upscale toward this for legible OCR;
- *  scanner PDFs whose page equals the full 300-dpi image downscale to it, so the
- *  canvas never exceeds mobile browser limits (Safari caps canvas area hard). */
-const MAX_CANVAS_DIM = 2200;
+/** Scanned statements are rarely longer than this; caps time and memory.
+ *  Same cap the shared render helper uses (MAX_IMAGE_PAGES) — aliased here
+ *  so this file's own references keep their OCR-specific name. */
+const MAX_OCR_PAGES = MAX_IMAGE_PAGES;
 /** Smaller "fast" German model (a few MB vs ~15-30 MB for the default): far more
  *  reliable to fetch on mobile connections, accuracy is fine for printed text. */
 const LANG_PATH = 'https://tessdata.projectnaptha.com/4.0.0_fast';
@@ -81,23 +84,10 @@ export async function ocrStatementFromPdf(
     for (let pageNum = 1; pageNum <= pageCount; pageNum++) {
       try {
         const page = await doc.getPage(pageNum);
-        const base = page.getViewport({ scale: 1 });
-        // Cap the long side so huge scanner pages stay within mobile canvas
-        // limits; small pages still upscale (up to 2x) for legibility.
-        const scale = Math.min(2, MAX_CANVAS_DIM / Math.max(base.width, base.height));
-        const viewport = page.getViewport({ scale });
-        const w = Math.floor(viewport.width);
-        const h = Math.floor(viewport.height);
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        // pdfjs v6: pass the canvas itself (it manages its own 2D context).
-        // Passing BOTH canvas and canvasContext is invalid and TypeErrors on
-        // some real PDFs.
-        await page.render({ canvas, viewport }).promise;
+        const canvas = await renderPageToCanvas(page);
         const { data: { text } } = await worker.recognize(canvas);
         pageTexts.push(text);
-        diag.push(`${pageNum}:${text.trim().length}c@${w}x${h}`);
+        diag.push(`${pageNum}:${text.trim().length}c@${canvas.width}x${canvas.height}`);
         // Release the page bitmap before the next one (mobile memory).
         canvas.width = 0;
         canvas.height = 0;
