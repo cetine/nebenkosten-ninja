@@ -22,14 +22,41 @@ folgen drei Dinge, die der Code bzw. dieses Runbook adressieren:
    nicht pro Produkt** — Vertragsklar- und Nebenkosten-Umsätze **addieren sich**. Im Blick behalten;
    bei Überschreitung wird USt-Pflicht ausgelöst und die AGB/Preis-Auszeichnung muss angepasst werden.
 
-**Statement Descriptor:** Der Account zeigt aktuell `VERTRAGSKLAR ANALYSE` auf dem Kontoauszug.
-Ein Nebenkosten-Kunde sähe also „Vertragsklar" → Verwirrung, Chargeback-Risiko. Zwei Optionen:
-- **A (empfohlen, geteilter Account):** Im Dashboard einen kurzen, neutralen *Prefix* setzen
-  (Einstellungen → Öffentliche Details, z. B. `CETIN`). Dann `STRIPE_STATEMENT_SUFFIX=NEBENKOSTEN`
-  als Vercel-Env setzen → Kunde sieht `CETIN* NEBENKOSTEN`. Ohne konfigurierten Prefix bleibt der
-  Suffix **absichtlich ungesetzt** (sonst lehnt Stripe die Session ab).
-- **B (sauberste Trennung):** Eigener Stripe-Account nur für Nebenkosten-Ninja — komplett getrennte
-  Buchhaltung, eigener Descriptor, eigene §19-Grenze. Kostet eine neue Kontoaktivierung/Verifizierung.
+## Absender-Identität (Dachmarke)
+
+Ziel: Checkout-Seite, Beleg-E-Mail und Kontoauszug nennen denselben Absender.
+
+| Sichtbar wo | Quelle | Wert |
+|---|---|---|
+| Kopfzeile Checkout | Code, `branding_settings.display_name` | Nebenkosten-Ninja |
+| Beleg- und Erstattungs-E-Mail | Dashboard → Einstellungen → Geschäftsdaten → öffentlicher Name | Klartext |
+| Kontoauszug | Dashboard-Prefix + `STRIPE_STATEMENT_SUFFIX` | `KLARTEXT* NKNINJA` |
+
+Zeichenrechnung: Stripe deckelt Prefix + Suffix bei 22 Zeichen, der eigene Sanitizer
+(`api/_lib/core.ts:56-61`) kürzt das Suffix zusätzlich auf 10. `KLARTEXT` (8) + `* `
++ `NKNINJA` (7) = 17 Zeichen. Ein längeres Suffix wird **still** abgeschnitten.
+
+### Reihenfolge (nicht vertauschen)
+
+1. Dashboard → Einstellungen → Geschäftsdaten → öffentlichen Namen auf `Klartext` setzen.
+2. Dashboard → Einstellungen → Zahlungen → Kontoauszug → Prefix `KLARTEXT` setzen und
+   speichern. Stripe verlangt hier eine Freigabe; erst wenn der Prefix aktiv ist, weiter.
+3. Erst danach: `vercel env add STRIPE_STATEMENT_SUFFIX` mit dem Wert `NKNINJA`
+   (Environment: Production) und neu deployen.
+4. Testkauf mit echter Karte über 9,90 €, dann Kontoauszug und Beleg-E-Mail prüfen.
+
+**Warum die Reihenfolge zählt:** Ein gesetztes Suffix ohne Dashboard-Prefix lässt Stripe
+die Checkout-Session ablehnen (`api/_lib/core.ts:50-55`) — also jeder Kauf schlägt fehl.
+
+### Rollback
+
+`vercel env rm STRIPE_STATEMENT_SUFFIX` und neu deployen. Der Checkout funktioniert
+sofort wieder; der Kontoauszug zeigt dann nur den Dashboard-Prefix.
+
+### Offen
+
+Der Name „Klartext" steht bis zur DPMA-Recherche (Klassen 42 und 45) unter Vorbehalt.
+Im Code existiert er an genau einer Stelle: `UMBRELLA_BRAND` in `src/legal/documents.ts`.
 
 ## Phase 1 — Test-Modus lokal (5 Minuten, gefahrlos)
 
@@ -62,9 +89,9 @@ Ein Nebenkosten-Kunde sähe also „Vertragsklar" → Verwirrung, Chargeback-Ris
 
 ## Phase 3 — Dashboard-Einstellungen (einmalig, ~10 Min)
 
-- **Öffentliche Angaben** (Einstellungen → Öffentliche Details):
-  - Statement Descriptor: `NEBENKOSTEN-NINJA` (erscheint auf Kontoauszügen; ohne
-    diesen Eintrag drohen Chargebacks durch „unbekannte Abbuchung")
+- **Öffentliche Angaben** (Einstellungen → Öffentliche Details): öffentlicher Name und
+  Statement-Descriptor-Prefix — siehe „Absender-Identität (Dachmarke)" oben für Werte und
+  die verbindliche Reihenfolge (falsch herum = 100 % Checkout-Ausfall).
   - Support-E-Mail = die im Impressum genannte Adresse
 - **Zahlungsmethoden** (Einstellungen → Zahlungsmethoden): Bereits aktiv auf dem Account sind
   Karte, Klarna, Link, Amazon Pay, Revolut u. a. — **PayPal fehlt** und ist in DE für
@@ -95,6 +122,10 @@ dargestellt.
 - **Preisänderung** (z. B. 5 € → 9,90 €): EINE Zeile in `api/_lib/pricing.ts`
   (`PRICE_EUR_CENTS`) — Frontend-Texte und Stripe-Betrag ziehen automatisch mit
   (`PRICE_LABEL` wird überall interpoliert). Danach `vercel --prod`.
+- **Bei Volumen später:** Webhook + Magic-Link per E-Mail — löst sowohl das
+  „bezahlt, aber nicht freigeschaltet"-Problem (Webhook statt reinem Client-Redirect)
+  als auch den Geräte-lokalen Unlock (Magic-Link macht den Report von jedem Gerät
+  abrufbar). Bewusst zurückgestellt, solange Volumen und Aufwand das nicht rechtfertigen.
 
 ## Was der Stripe-MCP (claude.ai-Connector) kann und was nicht
 
