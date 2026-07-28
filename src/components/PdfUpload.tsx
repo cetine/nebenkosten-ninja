@@ -4,6 +4,7 @@ import type { ExtractedStatement } from '../pdf/parseStatementText';
 import { checkAiAvailable, runOcrExtract } from '../payment/client';
 import { track, trackError } from '../analytics/track';
 import { looksLikeStatement } from '../../api/_lib/looksLikeStatement';
+import { isSpreadsheetFile, parseSpreadsheetFile } from '../spreadsheet/parseSpreadsheet';
 import { FileUp, Loader2, ScanText } from 'lucide-react';
 
 type Props = {
@@ -27,8 +28,27 @@ export function PdfUpload({ onExtracted }: Props) {
   const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const handleSpreadsheet = async (file: File) => {
+    track('spreadsheet_uploaded');
+    setState({ kind: 'processing' });
+    try {
+      const statement = await parseSpreadsheetFile(file);
+      if (statement.positions.length === 0) {
+        setState({ kind: 'error', message: de.pdf.spreadsheetNoPositions });
+        return;
+      }
+      onExtracted(statement);
+      setState({ kind: 'success', count: statement.positions.length });
+    } catch (error: unknown) {
+      trackError('spreadsheet_error', error instanceof Error ? error.message : String(error), 'PdfUpload.handleSpreadsheet');
+      setState({ kind: 'error', message: de.pdf.spreadsheetError });
+    }
+  };
+
   const handleFile = async (file: File | undefined) => {
-    if (!file || file.type !== 'application/pdf') return;
+    if (!file) return;
+    if (isSpreadsheetFile(file)) { void handleSpreadsheet(file); return; }
+    if (file.type !== 'application/pdf') return;
     track('pdf_uploaded');
     setState({ kind: 'processing' });
     try {
@@ -157,7 +177,7 @@ export function PdfUpload({ onExtracted }: Props) {
         type="file"
         id="pdf-upload"
         name="pdf-upload"
-        accept="application/pdf"
+        accept="application/pdf,.pdf,.xlsx,.xls,.csv"
         aria-label={de.form.pdfUpload}
         className="hidden"
         onChange={e => void handleFile(e.target.files?.[0] ?? undefined)}

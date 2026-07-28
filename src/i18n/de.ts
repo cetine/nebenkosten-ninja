@@ -41,7 +41,7 @@ export const de = {
     resetButton: 'Neue Abrechnung prüfen',
     pdfUpload: 'PDF hochladen',
     pdfUploadOptional: 'Kein PDF? Trag die Werte einfach unten selbst ein.',
-    pdfUploadHint: 'Zieh deine Abrechnung hierher oder klicke – die Felder werden automatisch ausgefüllt. Die Datei bleibt auf deinem Gerät.',
+    pdfUploadHint: 'Zieh deine Abrechnung (PDF, Excel oder CSV) hierher oder klicke – die Felder werden automatisch ausgefüllt. Die Datei bleibt auf deinem Gerät.',
     pdfUploadProcessing: 'PDF wird gelesen …',
     pdfUploadSuccess: '{count} Positionen erkannt. Bitte prüfe die Werte und ergänze Fehlendes.',
   },
@@ -217,6 +217,8 @@ export const de = {
     ocrAiConsent: 'Dafür wird der erkannte Abrechnungstext einmalig an unseren KI-Dienstleister Anthropic PBC (USA) übertragen. Freiwillig; du kannst die Positionen auch manuell eingeben.',
     ocrAiRunning: 'KI erkennt die Positionen …',
     notAStatement: 'Das sieht nicht nach einer Nebenkostenabrechnung aus. Bitte lade deine Betriebs-/Nebenkostenabrechnung hoch – oder gib die Positionen unten manuell ein.',
+    spreadsheetNoPositions: 'In der Tabelle konnten keine Kostenpositionen erkannt werden. Erwartet werden Spalten mit Bezeichnung und Betrag. Du kannst die Positionen auch manuell unten eintragen.',
+    spreadsheetError: 'Die Tabelle konnte nicht gelesen werden. Unterstützt werden .xlsx, .xls und .csv – oder gib die Positionen manuell ein.',
   },
   rules: {
     billingPeriodTooLong: 'Der Abrechnungszeitraum beträgt {months} Monate – mehr als die erlaubten 12 Monate.',

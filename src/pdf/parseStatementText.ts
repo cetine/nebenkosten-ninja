@@ -36,7 +36,7 @@ const CATEGORY_KEYWORDS: Array<{ category: string; keywords: string[] }> = [
   { category: 'Sonstige Betriebskosten', keywords: ['sonstige'] },
 ];
 
-const SKIP_KEYWORDS = ['summe', 'gesamtkosten', 'zwischensumme', 'vorauszahlung', 'guthaben', 'gesamtbetrag', 'mietanteil', 'ihr anteil gesamt'];
+export const SKIP_KEYWORDS = ['summe', 'gesamtkosten', 'zwischensumme', 'vorauszahlung', 'guthaben', 'gesamtbetrag', 'mietanteil', 'ihr anteil gesamt'];
 
 /** German amounts: 1.234,56 / 1234,56 / 1234.56 */
 const AMOUNT_RE = /(\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2}|\d+\.\d{2})(?!\d)/g;
@@ -53,7 +53,7 @@ function amountsInLine(line: string): number[] {
   return matches.map(parseGermanAmount).filter(n => !Number.isNaN(n));
 }
 
-function matchCategory(lower: string): string | undefined {
+export function matchCategory(lower: string): string | undefined {
   return CATEGORY_KEYWORDS.find(({ keywords }) => keywords.some(kw => lower.includes(kw)))?.category;
 }
 
