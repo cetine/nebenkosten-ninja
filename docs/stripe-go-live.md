@@ -22,51 +22,48 @@ folgen drei Dinge, die der Code bzw. dieses Runbook adressieren:
    nicht pro Produkt** — Vertragsklar- und Nebenkosten-Umsätze **addieren sich**. Im Blick behalten;
    bei Überschreitung wird USt-Pflicht ausgelöst und die AGB/Preis-Auszeichnung muss angepasst werden.
 
-## Absender-Identität (Dachmarke)
+## Absender-Identität (Stripe-Account bleibt „Vertragsklar")
 
-Ziel: Checkout-Seite, Beleg-E-Mail und Kontoauszug nennen denselben Absender.
+Ursprünglich war eine Umbenennung des Stripe-Accounts auf eine neue Dachmarke geplant,
+damit Checkout-Seite, Beleg-E-Mail und Kontoauszug denselben Absender nennen. Der
+Auftraggeber hat entschieden, den Account **nicht umzubenennen**: Er heißt weiterhin
+„Vertragsklar", und dabei bleibt es vorerst. Die Rechtstexte (`src/legal/documents.ts`,
+Konstante `PAYMENT_ACCOUNT_BRAND`) beschreiben genau diesen Ist-Zustand — kein Deploy-Gate,
+kein Widerspruch zwischen Code und Rechtstexten.
 
-| Sichtbar wo | Quelle | Wert |
+| Sichtbar wo | Quelle | Ist-Wert |
 |---|---|---|
 | Kopfzeile Checkout | Code, `branding_settings.display_name` | Nebenkosten-Ninja |
-| Beleg- und Erstattungs-E-Mail | Dashboard → Einstellungen → Geschäftsdaten → öffentlicher Name | Klartext |
-| Kontoauszug | Dashboard-Prefix + `STRIPE_STATEMENT_SUFFIX` | `KLARTEXT* NKNINJA` |
+| Beleg- und Erstattungs-E-Mail | Dashboard-Anzeigename (Einstellungen → Geschäftsdaten → öffentlicher Name) | Vertragsklar |
+| Kontoauszug | Account-Statement-Descriptor (Dashboard-Prefix; `STRIPE_STATEMENT_SUFFIX` ist nicht gesetzt) | `VERTRAGSKLAR ANALYSE` |
 
-Zeichenrechnung: Stripe deckelt Prefix + Suffix bei 22 Zeichen, der eigene Sanitizer
-(`api/_lib/core.ts:56-61`) kürzt das Suffix zusätzlich auf 10. `KLARTEXT` (8) + `* `
-+ `NKNINJA` (7) = 17 Zeichen. Ein längeres Suffix wird **still** abgeschnitten.
+### Optionaler, zurückgestellter Schritt: spätere Umbenennung
 
-### ⚠️ Deploy-Gate: Rechtsseiten erst nach Schritt 1
+Eine Umbenennung auf eine neue Marke bleibt technisch möglich, ist aber kein aktueller
+Plan — nur für den Fall festgehalten, dass sie später doch verfolgt wird:
 
-Impressum und Datenschutzerklärung sagen dem Kunden bereits jetzt, dass auf Kontoauszug
-und Zahlungsbestätigung „Klartext" als Absender stehen kann. Das stimmt erst, sobald der
-Dashboard-Anzeigename umgestellt ist (Schritt 1 unten) — bis dahin heißt der Account
-weiterhin **„Vertragsklar"**, und die Angabe im Impressum ist nachweislich unzutreffend.
-**Die Rechtsseiten (`/impressum`, `/datenschutz`) dürfen daher erst live gehen, nachdem
-Schritt 1 der Reihenfolge ausgeführt wurde** — nicht vorher, und nicht "provisorisch mit
-Vorbehalt".
+- **Markenrecherche zuerst:** Vor Verwendung eines neuen Namens auf Belegen (z. B. der
+  zuvor erwogene Arbeitsname „Klartext") ist eine DPMA-Recherche (Klassen 42 und 45)
+  nötig — ob der Name markenrechtlich frei ist, ist ungeklärt.
+- **Rechtstexte müssen mitziehen:** `PAYMENT_ACCOUNT_BRAND` in `src/legal/documents.ts`
+  müsste zusammen mit dem Dashboard-Namen geändert werden, sonst entsteht wieder eine
+  unzutreffende Angabe im Impressum — genau der Fehler, der mit diesem Commit behoben
+  wurde. Reihenfolge: erst den Dashboard-Namen umstellen, dann die Rechtstexte anpassen
+  und deployen — nie umgekehrt.
+- **Reihenfolge beim Umstellen selbst** (falls angegangen): 1) Dashboard → Geschäftsdaten
+  → öffentlichen Namen ändern; 2) Dashboard → Zahlungen → Kontoauszug → neuen Prefix
+  setzen und von Stripe freigeben lassen; 3) erst danach `STRIPE_STATEMENT_SUFFIX` in
+  Vercel setzen und neu deployen; 4) Testkauf mit echter Karte, Kontoauszug und
+  Beleg-E-Mail prüfen. Ein gesetztes Suffix ohne aktiven Dashboard-Prefix lässt Stripe
+  die Checkout-Session ablehnen (`api/_lib/core.ts:50-55`) — jeder Kauf schlägt dann fehl.
+- **Zeichenrechnung, falls ein Suffix gesetzt wird:** Stripe deckelt Prefix + Suffix bei
+  22 Zeichen, der eigene Sanitizer (`api/_lib/core.ts:56-61`) kürzt das Suffix zusätzlich
+  auf 10 Zeichen. Ein zu langes Suffix wird **still** abgeschnitten.
 
-### Reihenfolge (nicht vertauschen)
-
-1. Dashboard → Einstellungen → Geschäftsdaten → öffentlichen Namen auf `Klartext` setzen.
-2. Dashboard → Einstellungen → Zahlungen → Kontoauszug → Prefix `KLARTEXT` setzen und
-   speichern. Stripe verlangt hier eine Freigabe; erst wenn der Prefix aktiv ist, weiter.
-3. Erst danach: `vercel env add STRIPE_STATEMENT_SUFFIX` mit dem Wert `NKNINJA`
-   (Environment: Production) und neu deployen.
-4. Testkauf mit echter Karte über 9,90 €, dann Kontoauszug und Beleg-E-Mail prüfen.
-
-**Warum die Reihenfolge zählt:** Ein gesetztes Suffix ohne Dashboard-Prefix lässt Stripe
-die Checkout-Session ablehnen (`api/_lib/core.ts:50-55`) — also jeder Kauf schlägt fehl.
-
-### Rollback
+### Rollback (falls ein Suffix probeweise gesetzt wurde)
 
 `vercel env rm STRIPE_STATEMENT_SUFFIX` und neu deployen. Der Checkout funktioniert
 sofort wieder; der Kontoauszug zeigt dann nur den Dashboard-Prefix.
-
-### Offen
-
-Der Name „Klartext" steht bis zur DPMA-Recherche (Klassen 42 und 45) unter Vorbehalt.
-Im Code existiert er an genau einer Stelle: `UMBRELLA_BRAND` in `src/legal/documents.ts`.
 
 ## Rate-Limit-Migration (Deploy-Gate)
 

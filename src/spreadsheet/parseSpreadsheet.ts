@@ -51,7 +51,7 @@ function splitCsvLine(line: string, delimiter: string): string[] {
 
 /** Parse a CSV string into rows of cells; auto-detects ';', tab or ',' delimiter. */
 export function parseCsv(text: string): string[][] {
-  const clean = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+  const clean = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   const lines = clean.split('\n').filter(l => l.trim().length > 0);
   if (lines.length === 0) return [];
   const delimiter = pickDelimiter(lines[0]);

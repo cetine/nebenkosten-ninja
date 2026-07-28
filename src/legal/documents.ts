@@ -15,11 +15,11 @@ export type LegalDocument = {
 };
 
 /**
- * Gemeinsamer Absender für Nebenkosten-Ninja und Vertragsklar.
- * ARBEITSNAME — vor Verwendung auf Belegen ist eine DPMA-Recherche
- * (Klassen 42 und 45) nötig; siehe docs/superpowers/specs/2026-07-28-echtes-produkt-design.md.
+ * Name des Stripe-Accounts, den Nebenkosten-Ninja und Vertragsklar gemeinsam
+ * nutzen. Erscheint deshalb auf Kontoauszug und Zahlungsbestätigung als
+ * Absender — keine Dachmarke, sondern der tatsächliche Account-Name.
  */
-export const UMBRELLA_BRAND = 'Klartext';
+export const PAYMENT_ACCOUNT_BRAND = 'Vertragsklar';
 
 const IMPRESSUM = `
 <h2>Angaben gemäß § 5 DDG</h2>
@@ -30,10 +30,11 @@ const IMPRESSUM = `
   Deutschland
 </p>
 <p>
-  Nebenkosten-Ninja ist ein Produkt von ${UMBRELLA_BRAND}, dem Einzelunternehmen
-  von Enver Cetin. Unter derselben Firmierung erscheint auch das Schwesterprodukt
-  Vertragsklar — deshalb kann auf Ihrem Kontoauszug und in der Zahlungsbestätigung
-  ${UMBRELLA_BRAND} als Absender stehen.
+  Nebenkosten-Ninja wird von Enver Cetin betrieben, der unter derselben Firmierung
+  auch das Schwesterprodukt Vertragsklar anbietet. Beide nutzen dasselbe
+  Stripe-Konto — deshalb kann auf Ihrem Kontoauszug und in der Zahlungsbestätigung
+  ${PAYMENT_ACCOUNT_BRAND} als Absender stehen. Vertragspartner bleibt in jedem Fall
+  Enver Cetin.
 </p>
 <h3>Kontakt</h3>
 <p>E-Mail: <a href="mailto:kontakt@nebenkosten-ninja.de">kontakt@nebenkosten-ninja.de</a></p>
@@ -80,8 +81,8 @@ const DATENSCHUTZ = `
 <h3>Zahlungsdienstleister und Absender</h3>
 <p>
   Auf Ihrem Kontoauszug und in der Zahlungsbestätigung von Stripe kann als Absender
-  ${UMBRELLA_BRAND} erscheinen — die Dachmarke, unter der Enver Cetin neben
-  Nebenkosten-Ninja auch das Schwesterprodukt Vertragsklar betreibt (siehe Impressum).
+  ${PAYMENT_ACCOUNT_BRAND} erscheinen: Enver Cetin nutzt für Nebenkosten-Ninja
+  dasselbe Stripe-Konto wie für sein Schwesterprodukt Vertragsklar (siehe Impressum).
   An Ihrer Vertragspartnerin bzw. Ihrem Vertragspartner ändert das nichts:
   Vertragspartner bleibt Enver Cetin.
 </p>
@@ -236,7 +237,7 @@ const WIDERRUF = `
   Um Ihr Widerrufsrecht auszuüben, müssen Sie uns
 </p>
 <p>
-  Enver Cetin (${UMBRELLA_BRAND})<br />
+  Enver Cetin<br />
   Lärchenstraße 20C<br />
   84435 Lengdorf<br />
   Deutschland<br />
@@ -278,7 +279,7 @@ const WIDERRUF = `
 </p>
 <blockquote>
   <p>
-    An Enver Cetin (${UMBRELLA_BRAND}), Lärchenstraße 20C, 84435 Lengdorf,
+    An Enver Cetin, Lärchenstraße 20C, 84435 Lengdorf,
     kontakt@nebenkosten-ninja.de:
   </p>
   <p>

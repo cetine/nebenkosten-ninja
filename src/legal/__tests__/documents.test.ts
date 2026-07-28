@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEGAL_DOCUMENTS, legalDocument, UMBRELLA_BRAND } from '../documents';
+import { LEGAL_DOCUMENTS, legalDocument, PAYMENT_ACCOUNT_BRAND } from '../documents';
 
 describe('LEGAL_DOCUMENTS', () => {
   it('enthält genau die vier Pflichtdokumente', () => {
@@ -35,8 +35,8 @@ describe('LEGAL_DOCUMENTS', () => {
     expect(impressum.bodyHtml).toContain('§ 19 UStG');
   });
 
-  it('nennt die Dachmarke im Impressum', () => {
-    expect(legalDocument('impressum').bodyHtml).toContain(UMBRELLA_BRAND);
+  it('nennt den Namen des Zahlungs-Accounts im Impressum', () => {
+    expect(legalDocument('impressum').bodyHtml).toContain(PAYMENT_ACCOUNT_BRAND);
   });
 
   it('wirft bei unbekanntem Slug', () => {
