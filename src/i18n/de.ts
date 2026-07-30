@@ -71,6 +71,22 @@ export const de = {
     statusOk: 'Im normalen Bereich',
     statusWarning: 'Überdurchschnittlich',
     statusAlert: 'Deutlich überdurchschnittlich',
+    // Grund-Etikett je Regel für die noch gesperrten Befunde. Bewusst nur die
+    // KATEGORIE des Befunds, ohne Betrag, Paragraf oder Erklärung — die bleiben
+    // im Komplett-Report. Hintergrund (CRO-Audit, Leck 2+3): Nur der
+    // Schweregrad („Überdurchschnittlich") liest sich für Laien als „teuer,
+    // aber erlaubt" und verkauft damit das schwaechste Argument. Ausserdem
+    // erzeugen zwei verschiedene Regeln zur selben Position sonst zwei optisch
+    // identische Zeilen, was wie ein Doppelzaehl-Bug aussieht.
+    lockedReason: {
+      non_allocatable: 'nicht umlagefähig',
+      kabel: 'seit 07/2024 nicht umlagefähig',
+      deadline: 'Abrechnungsfrist überschritten',
+      billing_period: 'Zeitraum über 12 Monate',
+      sonstige: 'nur mit Vereinbarung umlagefähig',
+      heizkostenShare: 'Verbrauchsanteil zu niedrig',
+      co2Split: 'CO₂-Aufteilung fehlt',
+    } as Record<string, string>,
     alertCount: '{count} Auffälligkeiten',
     warningCount: '{count} Hinweise',
     noIssues: 'Keine Auffälligkeiten',
@@ -134,7 +150,7 @@ export const de = {
   ai: {
     title: 'KI-Analyse',
     subtitle: 'Optional im Komplett-Report: Ein KI-Sprachmodell liest deine PDF nach und formuliert deine Befunde verständlich aus. Die rechtliche Einordnung trifft weiterhin ausschließlich unsere Regel-Engine.',
-    consent: 'Ich willige ein, dass der Text meiner Abrechnung bzw. meine Prüfbefunde einmalig an unseren KI-Dienstleister Anthropic PBC (USA) übertragen werden. Details in der Datenschutzerklärung. Die Einwilligung ist freiwillig, der Report funktioniert auch ohne.',
+    consent: 'Ich willige ein, dass der Text meiner Abrechnung bzw. meine Prüfbefunde einmalig an unseren KI-Dienstleister OpenAI, L.L.C. (USA) übertragen werden. Details in der Datenschutzerklärung. Die Einwilligung ist freiwillig, der Report funktioniert auch ohne.',
     extractButton: 'PDF mit KI nachlesen',
     extractRunning: 'KI liest deine Abrechnung …',
     extractFound: '{count} Positionen erkannt – Ergebnis kann sich ändern.',
@@ -228,7 +244,7 @@ export const de = {
     ocrFailed: 'Die automatische Texterkennung hat nicht geklappt. Bitte gib die Positionen manuell ein.',
     ocrAiOffer: 'Der Text wurde erkannt, aber die Positionen ließen sich nicht automatisch zuordnen. Soll die KI es versuchen?',
     ocrAiButton: 'Positionen per KI erkennen',
-    ocrAiConsent: 'Dafür wird der erkannte Abrechnungstext einmalig an unseren KI-Dienstleister Anthropic PBC (USA) übertragen. Freiwillig; du kannst die Positionen auch manuell eingeben.',
+    ocrAiConsent: 'Dafür wird der erkannte Abrechnungstext einmalig an unseren KI-Dienstleister OpenAI, L.L.C. (USA) übertragen. Freiwillig; du kannst die Positionen auch manuell eingeben.',
     ocrAiRunning: 'KI erkennt die Positionen …',
     notAStatement: 'Das sieht nicht nach einer Nebenkostenabrechnung aus. Bitte lade deine Betriebs-/Nebenkostenabrechnung hoch – oder gib die Positionen unten manuell ein.',
     rateLimited: 'Du hast heute schon mehrere Abrechnungen automatisch auslesen lassen. Morgen geht es weiter — oder trag die Positionen unten von Hand ein, das funktioniert sofort.',
@@ -241,7 +257,7 @@ export const de = {
     visionUnavailable: 'Für Fotos ist die KI-Erkennung gerade nicht verfügbar. Bitte lade die Abrechnung als PDF oder Tabelle hoch, oder gib die Positionen unten manuell ein.',
     visionOffer: 'Aus Fotos lassen sich Positionen nur per KI auslesen. Jetzt versuchen?',
     visionButton: 'Foto per KI auslesen',
-    visionConsent: 'Dafür wird dein Foto einmalig an unseren KI-Dienstleister Anthropic PBC (USA) übertragen. Details in der Datenschutzerklärung. Freiwillig; du kannst die Positionen auch manuell eingeben.',
+    visionConsent: 'Dafür wird dein Foto einmalig an unseren KI-Dienstleister OpenAI, L.L.C. (USA) übertragen. Details in der Datenschutzerklärung. Freiwillig; du kannst die Positionen auch manuell eingeben.',
     visionRunning: 'KI liest dein Foto …',
     visionNoPositions: 'Auf dem Foto ließen sich keine Kostenpositionen erkennen. Bitte gib sie manuell ein.',
     visionFailed: 'Die KI konnte dein Foto gerade nicht auslesen. Bitte gib die Positionen manuell ein.',
@@ -271,6 +287,10 @@ export const de = {
     withinRange: '„{category}“ liegt im normalen Bereich.',
     totalAboveAverage: 'Deine Gesamtnebenkosten liegen {percent} % über dem zu erwartenden Durchschnitt.',
     totalWithinRange: 'Deine Gesamtnebenkosten liegen im normalen Bereich.',
+    // Nur ergänzend anzeigen, wenn die Gesamtsumme unauffällig ist, es aber
+    // Einzelbefunde gibt: Ohne diesen Zusatz steht direkt unter der strittigen
+    // Summe eine Entwarnung, die den Befund entkraeftet (CRO-Audit, Leck 1).
+    totalWithinRangeButFindings: 'Die Auffälligkeiten stecken in einzelnen Positionen – siehe unten.',
   },
   // BEFUND 3(b), golive-payment-report.md: shown as a standalone banner (independent
   // of the current view) when a Stripe return is detected but the pre-redirect form

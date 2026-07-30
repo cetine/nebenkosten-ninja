@@ -88,7 +88,7 @@ const DATENSCHUTZ = `
   automatisch zuordnen lassen, oder aus einem von Ihnen hochgeladenen Foto Ihrer
   Abrechnung –, und (2) im Komplett-Report zur verständlichen Ausformulierung
   Ihrer Befunde. In allen Fällen übertragen wir den betreffenden Text bzw. das Foto
-  einmalig verschlüsselt an Anthropic PBC (USA). Anthropic verarbeitet die Daten als
+  einmalig verschlüsselt an OpenAI, L.L.C. (USA). OpenAI verarbeitet die Daten als
   Auftragsverarbeiter und nutzt über die API übermittelte Inhalte nicht zum Training
   seiner Modelle; die Übermittlung ist durch EU-Standardvertragsklauseln abgesichert.
   Wir selbst speichern die übertragenen Inhalte nicht. Die Einwilligung ist freiwillig

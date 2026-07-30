@@ -74,6 +74,10 @@ function ScoreBlock({ score }: { score: number }) {
 function LockedFindingRow({ result }: { result: CheckResult }) {
   const label = FORMAL_LABELS[result.category] ?? result.category;
   const isAlert = result.status === 'alert';
+  // Grund statt Schweregrad, wo die Regel einen nennt (siehe de.results.lockedReason).
+  // per_sqm hat keinen Eintrag — dort IST der Schweregrad der Grund.
+  const reason = de.results.lockedReason[result.ruleId]
+    ?? (isAlert ? de.results.statusAlert : de.results.statusWarning);
 
   return (
     <div className="flex items-center gap-3.5 bg-surface border border-line rounded-card px-5 py-4">
@@ -82,7 +86,7 @@ function LockedFindingRow({ result }: { result: CheckResult }) {
         <div className="flex flex-wrap items-baseline gap-x-2.5 mb-0.5">
           <span className="text-sm font-body font-semibold text-ink">{label}</span>
           <span className={`font-mono text-[11px] ${isAlert ? 'text-alert' : 'text-warn'}`}>
-            {isAlert ? de.results.statusAlert : de.results.statusWarning}
+            {reason}
           </span>
         </div>
         {/* Locked content must NOT reach the DOM: a CSS blur over the real
@@ -236,6 +240,7 @@ export function ResultsDashboard({
         {totalResult && totalResult.actualPerSqm !== undefined && totalResult.benchmarkPerSqm !== undefined && (
           <p className="text-sm text-ink-soft font-body mt-6 pt-5 border-t border-line leading-relaxed tabular-nums">
             {totalResult.message} ({totalResult.actualPerSqm.toFixed(2)} {de.results.perSqmLabel}, {de.results.nationalAverage}: {totalResult.benchmarkPerSqm.toFixed(2)})
+            {totalResult.status === 'ok' && hasFindings && ` ${de.rules.totalWithinRangeButFindings}`}
           </p>
         )}
       </section>

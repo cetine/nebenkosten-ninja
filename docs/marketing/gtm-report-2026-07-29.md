@@ -443,7 +443,24 @@ Zitiert wird die falsche Fassung an **acht Stellen**, darunter die drei kritisch
 
 **Warum das ernst ist:** Auf diesem Paragrafen ruht deine gesamte „keine Rückerstattung"-Politik. Eine fehlerhafte Widerrufsbelehrung ist ein klassischer Abmahnanlass — und im Streitfall kann eine falsche Belehrung die Widerrufsfrist verlängern, statt das Widerrufsrecht zu beenden. Also genau das Gegenteil dessen, was der Passus bezwecken soll.
 
-**Was zu tun ist:** Die Fundstellen sind oben vollständig aufgelistet, die Änderung ist mechanisch (`Abs. 5` → `Abs. 6`, inklusive des Tests). ⚠️ **Aber:** Ich bin kein Anwalt, und hier hängt eine Zahlungspolitik dran. Lass die korrigierte Fassung einmal anwaltlich gegenlesen — das ist ohnehin der Punkt, an dem laut deinem eigenen Business-Case ein RDG-Kurzgutachten fällig wird. Beides in einem Termin erledigen.
+**Status: erledigt.** Alle acht Fundstellen sind auf `Abs. 6` korrigiert, die Rechtsseiten neu generiert, Tests/Lint/Build/SEO-Wächter grün. Committet in `ef00711`.
+
+> ⚠️ **Und dabei ist etwas aufgefallen, das kein Suchen-und-Ersetzen löst.**
+>
+> Absatz 6 hat eine Bedingung, die Absatz 5 in dieser Form **nicht** kennt. Der Wortlaut von § 356 Abs. 6 Nr. 2 BGB verlangt kumulativ:
+>
+> - a) der Unternehmer hat mit der Vertragserfüllung begonnen,
+> - b) der Verbraucher hat ausdrücklich zugestimmt,
+> - c) der Verbraucher hat seine Kenntnis vom Erlöschen bestätigt, **und**
+> - **d) der Unternehmer hat dem Verbraucher eine Bestätigung gemäß § 312f zur Verfügung gestellt.**
+>
+> **a) bis c) erfüllt ihr** über die Pflicht-Checkbox. **Zu d) konnte ich im Code nichts finden:** Die Stripe-Session in `api/_lib/core.ts` setzt weder `customer_email` noch eine Rechnungs-/Belegerstellung. Stripe Checkout erhebt die E-Mail-Adresse zwar selbst, aber **ob eine Bestätigung tatsächlich verschickt wird, ist eine Einstellung im Stripe-Dashboard** — die kann ich vom Repo aus nicht einsehen.
+>
+> Das ist nicht akademisch: Ohne lit. d greift das Erlöschen möglicherweise gar nicht — und genau darauf ruht die „keine Rückerstattung"-Politik.
+>
+> **Zu prüfen:** (1) Sind im Stripe-Dashboard die Beleg-E-Mails für erfolgreiche Zahlungen aktiviert? (2) Enthält diese Bestätigung die erteilte Zustimmung samt Kenntnis vom Verlust des Widerrufsrechts? Wenn nein, gehört beides ergänzt.
+>
+> Ich bin kein Anwalt, und hier hängt eine Zahlungspolitik dran. Lass die korrigierte Fassung samt lit.-d-Frage einmal anwaltlich gegenlesen — das ist ohnehin der Punkt, an dem laut eurem Business-Case ein RDG-Kurzgutachten fällig wird. Beides in einem Termin.
 
 ---
 
