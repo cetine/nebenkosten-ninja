@@ -89,7 +89,7 @@ export const de = {
     title: 'Komplett-Report freischalten',
     subtitle: 'Alle Befunde im Detail, das Einsparpotenzial pro Position und ein fertiger Widerspruchsbrief.',
     price: PRICE_LABEL,
-    priceNote: 'Einmalig. Kein Abo, keine Registrierung.',
+    priceNote: 'Einmalig, Endpreis. Kein Abo, keine Registrierung. Als Kleinunternehmer (§ 19 UStG) weisen wir keine Umsatzsteuer aus.',
     bullets: [
       'Jeder Befund mit Erklärung und Rechtsgrundlage',
       'Strittiger Betrag pro Position in Euro',
@@ -103,8 +103,8 @@ export const de = {
       { name: 'Online-Anwaltscheck', price: '64–94 €' },
     ],
     anchorSelf: { name: 'Nebenkosten-Ninja Komplett-Report', price: `${PRICE_LABEL} einmalig` },
-    cta: 'Report freischalten',
-    widerrufConsent: 'Ich verlange ausdrücklich, dass ihr vor Ablauf der Widerrufsfrist mit der Bereitstellung des Komplett-Reports beginnt. Mir ist bekannt, dass ich mit Beginn der Bereitstellung mein Widerrufsrecht verliere (§ 356 Abs. 5 BGB).',
+    cta: 'Jetzt zahlungspflichtig bestellen',
+    widerrufConsent: 'Ich verlange ausdrücklich, dass ihr vor Ablauf der Widerrufsfrist mit der Bereitstellung des Komplett-Reports beginnt. Mir ist bekannt, dass ich mit Beginn der Bereitstellung mein Widerrufsrecht verliere (§ 356 Abs. 6 BGB).',
     widerrufConsentRequired: 'Bitte bestätige das, damit wir den Report sofort freischalten dürfen.',
     processing: 'Weiterleitung zu Stripe …',
     securePayment: 'Sichere Zahlung über Stripe',
@@ -124,6 +124,12 @@ export const de = {
     promoCopy: 'Kopieren',
     promoCopied: 'Kopiert',
     promoDismiss: 'Schließen',
+    // BEFUND 3(c), golive-payment-report.md: shown instead of the Paywall when the
+    // Schnell-Check found nothing to contest — offering the Komplett-Report (and its
+    // Widerspruchsbrief) for a bill with zero findings would be a paid, undelivered
+    // product, so we don't ask for the sale at all in that case.
+    noFindingsTitle: 'Nichts zu beanstanden',
+    noFindingsText: 'Deine Abrechnung zeigt keine Auffälligkeiten gegenüber dem Betriebskostenspiegel und den gesetzlichen Vorgaben. Ein Widerspruchsbrief hätte hier nichts zu bestreiten – wir bieten den Komplett-Report deshalb für diese Abrechnung nicht an.',
   },
   ai: {
     title: 'KI-Analyse',
@@ -152,7 +158,7 @@ export const de = {
   },
   landing: {
     stats: [
-      { value: 'Jede 2.', label: 'Abrechnung gilt als fehlerhaft', source: 'Deutscher Mieterbund' },
+      { value: 'Jede 2.', label: 'Abrechnung gilt als fehlerhaft', source: 'Mietervereine · Finanztip 12/2025' },
       { value: '3,68 €/m²', label: 'Betriebskosten monatlich möglich – die „zweite Miete“', source: 'Betriebskostenspiegel 2024' },
       { value: '12 Monate', label: 'Abrechnungsfrist – danach sind Nachforderungen unwirksam', source: '§556 Abs. 3 BGB' },
     ],
@@ -183,6 +189,7 @@ export const de = {
     paidTier: {
       name: 'Komplett-Report',
       price: PRICE_LABEL,
+      priceNote: 'Endpreis, keine USt. ausgewiesen (Kleinunternehmer gem. § 19 UStG)',
       badge: 'Einmalig',
       bullets: ['Alles aus dem Schnell-Check', 'Jeder Befund mit Erklärung und Paragraf', 'Strittiger Betrag pro Position', 'Fertiger Widerspruchsbrief', 'Belegeinsicht-Anleitung (§259 BGB)'],
     },
@@ -206,7 +213,7 @@ export const de = {
       },
       {
         q: 'Lohnt sich das?',
-        a: `Laut Deutschem Mieterbund ist etwa jede zweite Abrechnung fehlerhaft; strittige Posten von 100–300 € sind typisch. Der Komplett-Report kostet ${PRICE_LABEL} – einmalig, ohne Abo.`,
+        a: `Nach einer Finanztip-Recherche bei mehreren Mietervereinen (Dezember 2025) ist etwa jede zweite Abrechnung fehlerhaft; strittige Posten von 100–300 € sind typisch. Der Komplett-Report kostet ${PRICE_LABEL} – einmalig, ohne Abo.`,
       },
     ],
   },
@@ -264,5 +271,18 @@ export const de = {
     withinRange: '„{category}“ liegt im normalen Bereich.',
     totalAboveAverage: 'Deine Gesamtnebenkosten liegen {percent} % über dem zu erwartenden Durchschnitt.',
     totalWithinRange: 'Deine Gesamtnebenkosten liegen im normalen Bereich.',
+  },
+  // BEFUND 3(b), golive-payment-report.md: shown as a standalone banner (independent
+  // of the current view) when a Stripe return is detected but the pre-redirect form
+  // snapshot is gone — iOS discarding the tab, or an Instagram/Facebook in-app browser
+  // opening the return in a fresh context, are the common causes. There is no report
+  // to restore, so the customer must be told what happened instead of landing on the
+  // marketing page with no explanation for a payment she just made.
+  paymentReturn: {
+    checking: 'Wir prüfen deine Zahlung …',
+    confirmedNoSnapshot: 'Deine Zahlung ist eingegangen. Nur deine Abrechnungsdaten sind auf dem Rückweg verlorengegangen – das passiert gelegentlich in Mail- oder Social-Media-Apps. Lade deine Abrechnung jetzt einfach noch einmal hoch: Dein Komplett-Report wird automatisch freigeschaltet, du zahlst nicht noch einmal.',
+    unclear: 'Wir konnten deine Zahlung gerade nicht bestätigen – das kann an einer kurzen Störung liegen und heißt nicht, dass etwas schiefgegangen ist. Dein Prüfbericht ist unten weiterhin da. Versuch es in einem Moment noch einmal; falls es dabei bleibt, melde dich bei kontakt@nebenkosten-ninja.de.',
+    unclearNoSnapshot: 'Wir konnten deine Zahlung nicht eindeutig bestätigen, und deine Abrechnungsdaten sind ebenfalls nicht mehr da. Falls Geld abgebucht wurde, melde dich bitte bei kontakt@nebenkosten-ninja.de. Andernfalls kannst du deine Abrechnung jederzeit neu hochladen.',
+    action: 'Abrechnung erneut hochladen',
   },
 } as const;

@@ -73,13 +73,35 @@ export type BumpFn = (rule: RateLimitRule, identifier: string) => Promise<number
  *  Telemetrie-Endpunkte. `visionGlobal` ist keine Pro-IP-Bremse, sondern eine über alle
  *  Aufrufer geteilte Notbremse für den Extremfall (siehe api/vision-extract.ts und
  *  GLOBAL_RATE_LIMIT_IDENTIFIER unten) — ein Pro-IP-Limit allein deckelt nur die Kosten je
- *  IP-Identität, nicht die Gesamtkosten gegen einen Angreifer mit rotierenden IPs. */
+ *  IP-Identität, nicht die Gesamtkosten gegen einen Angreifer mit rotierenden IPs.
+ *
+ *  `checkout` and `verify` (BEFUND 2 in
+ *  .superpowers/sdd/2026-07-28-handyfoto-delta/golive-payment-report.md): raised well above
+ *  the AI paths' limits, for reasons that don't apply to those cost-bounded endpoints —
+ *
+ *  - CGNAT: German mobile carriers (Telekom, Vodafone, O2) share a handful of IPv4 addresses
+ *    across thousands of customers. The advertised entry point is a phone photo of a bill, so
+ *    paid-ad traffic is mobile BY DEFINITION — a limit sized for "one person" throttles an
+ *    entire shared-IP population of simultaneous, unrelated, paying customers instead.
+ *  - `checkout`'s original motive (bounding stripe.promotionCodes.list brute-forcing of an
+ *    arbitrary code) is much weaker now that the only live promo is a publicly-advertised
+ *    percentage-off code (see the SOMMER20 banner/popup), not a secret 100 %-off one — guessing
+ *    it correctly nets nothing an attacker doesn't already have. 200/h still bounds Stripe
+ *    session-creation cost/abuse without that pressure.
+ *  - `verify` is read-only against Stripe (checks `payment_status`, changes nothing) and is
+ *    called far more than once per purchase: the initial post-redirect check, the app's own
+ *    retry-on-'unknown' path, and every later page load's confirmUnlock()/reconcileUnlock() for
+ *    an already-unlocked report. A tight limit here doesn't stop fraud (there is nothing to
+ *    defraud by reading Stripe) — it just locks out people who already paid, which is the exact
+ *    failure this rule exists to prevent (BEFUND 3a/3b in the same report: a retry must not
+ *    itself get rate-limited). 600/h leaves generous headroom for a CGNAT pool of legitimate
+ *    retries and reconciliations. */
 export const RATE_LIMITS = {
   vision: { bucket: 'vision', limit: 5, windowSeconds: 86_400 },
   visionGlobal: { bucket: 'vision_global', limit: 250, windowSeconds: 86_400 },
   ocr: { bucket: 'ocr', limit: 15, windowSeconds: 86_400 },
-  checkout: { bucket: 'checkout', limit: 20, windowSeconds: 3_600 },
-  verify: { bucket: 'verify', limit: 60, windowSeconds: 3_600 },
+  checkout: { bucket: 'checkout', limit: 200, windowSeconds: 3_600 },
+  verify: { bucket: 'verify', limit: 600, windowSeconds: 3_600 },
   track: { bucket: 'track', limit: 300, windowSeconds: 3_600 },
 } as const satisfies Record<string, RateLimitRule>;
 

@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   isUnlocked, rememberUnlock, getUnlockedSessionId, getSessionIdFor, forgetUnlock, confirmUnlock,
-  reconcileUnlock, migrateLegacyUnlock, runVisionExtract, RateLimitedError, ImagesTooLargeError, CapacityExhaustedError,
+  reconcileUnlock, migrateLegacyUnlock, verifyStripeReturn, runVisionExtract, RateLimitedError, ImagesTooLargeError,
+  CapacityExhaustedError,
 } from '../client';
 import type { PageImage } from '../../pdf/renderPages';
 
@@ -224,6 +225,55 @@ describe('per-document unlock store', () => {
       expect(status).toBe('denied');
       expect(isUnlocked('legacyKey')).toBe(false);
       expect(isUnlocked('newKey')).toBe(false);
+    });
+  });
+
+  describe('verifyStripeReturn (BEFUND 3a/3b: session id straight from the post-checkout redirect)', () => {
+    function stubVerify(response: { paid: boolean; reportKey?: string } | null) {
+      vi.stubGlobal('fetch', vi.fn(async () => ({
+        ok: response !== null,
+        json: async () => response ?? {},
+      })));
+    }
+
+    it("is 'confirmed' with the paid-for reportKey when the server says paid", async () => {
+      stubVerify({ paid: true, reportKey: 'reportA' });
+      expect(await verifyStripeReturn('cs_a')).toEqual({ status: 'confirmed', reportKey: 'reportA' });
+    });
+
+    it("is 'denied' when the server explicitly says not paid", async () => {
+      stubVerify({ paid: false });
+      expect(await verifyStripeReturn('cs_a')).toEqual({ status: 'denied', reportKey: undefined });
+    });
+
+    it("is 'unknown' — NOT 'denied' — on a non-2xx server response (e.g. a 502)", async () => {
+      stubVerify(null);
+      expect(await verifyStripeReturn('cs_a')).toEqual({ status: 'unknown' });
+    });
+
+    it("is 'unknown' — NOT 'denied' — when fetch itself throws (offline/WLAN drop)", async () => {
+      vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+      expect(await verifyStripeReturn('cs_a')).toEqual({ status: 'unknown' });
+    });
+
+    it("is 'unknown' when the response body isn't valid JSON", async () => {
+      vi.stubGlobal('fetch', vi.fn(async () => ({
+        ok: true,
+        json: async () => { throw new SyntaxError('Unexpected token'); },
+      })));
+      expect(await verifyStripeReturn('cs_a')).toEqual({ status: 'unknown' });
+    });
+
+    it('sends the session id as the request body', async () => {
+      const fetchMock = vi.fn(async (_url: string, _init: { body: string }) => ({
+        ok: true,
+        json: async () => ({ paid: true, reportKey: 'reportA' }),
+      }));
+      vi.stubGlobal('fetch', fetchMock);
+      await verifyStripeReturn('cs_direct_from_url');
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toBe('/api/verify');
+      expect(JSON.parse(init.body)).toEqual({ sessionId: 'cs_direct_from_url' });
     });
   });
 

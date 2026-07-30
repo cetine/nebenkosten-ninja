@@ -17,7 +17,7 @@ export function Paywall({ reportKey, onBeforeRedirect }: Props) {
   const [showPromo, setShowPromo] = useState(false);
   const [promoCode, setPromoCode] = useState('');
   const [applied, setApplied] = useState(false);
-  // § 356 Abs. 5 BGB double-declaration (Nr. 1 + 2), required before every
+  // § 356 Abs. 6 Nr. 2 BGB double-declaration (lit. b + c), required before every
   // purchase — deliberately plain component state, NOT persisted to
   // localStorage/sessionStorage: a confirmation that survives a page reload
   // or a later purchase would no longer be a confirmation, just a setting.

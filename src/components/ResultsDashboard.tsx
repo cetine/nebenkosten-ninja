@@ -3,6 +3,7 @@ import type { CheckResult, ResultSummary, UserInput } from '../engine/types';
 import type { ExtractedStatement } from '../pdf/parseStatementText';
 import type { Einwendungsfrist } from '../engine/dates';
 import { isEinwendungsfristAbgelaufen } from '../engine/dates';
+import { contestableFindings } from '../engine/contestableFindings';
 import { buildEinwendungsfristIcs } from '../calendar/buildIcs';
 import { downloadIcs } from '../calendar/downloadIcs';
 import { ResultCard } from './ResultCard';
@@ -105,10 +106,18 @@ export function ResultsDashboard({
   const formalResults = results.filter(r => r.category.startsWith('_') && r.category !== '_total');
   const infoResults = results.filter(r => r.ruleId === 'missing_category');
   const totalResult = results.find(r => r.category === '_total');
-  const hasFindings = summary.alertCount + summary.warningCount > 0;
+  // What the Widerspruchsbrief would actually contest (same predicate
+  // generateLetter uses) — NOT alertCount + warningCount, which over-counts:
+  // a missing_category hint is a warning but generates no letter bullet, so a
+  // statement whose only irregularity was a missing category would pass the
+  // old count while the letter comes back empty (BEFUND 3c, golive-payment-report.md).
+  const contestable = contestableFindings(results);
+  const hasFindings = contestable.length > 0;
 
-  const flagged = [...positionResults, ...formalResults]
-    .filter(r => r.status !== 'ok')
+  // A sorted COPY, not a sort-in-place of `contestable`: the AiReport findings
+  // prop below reuses `contestable` and must keep the rules' natural order
+  // (unrelated to display ranking), so `contestable` itself must stay untouched.
+  const flagged = [...contestable]
     .sort((a, b) => (b.savingPotentialEur ?? 0) - (a.savingPotentialEur ?? 0));
   const sampleFinding = flagged[0];
   const lockedFindings = flagged.slice(1);
@@ -254,7 +263,7 @@ export function ResultsDashboard({
           </div>
           {(hasFindings || statementText) && onAiApply && (
             <AiReport
-              findings={results.filter(r => r.status !== 'ok' && r.ruleId !== 'missing_category' && r.ruleId !== 'total')}
+              findings={contestable}
               input={input}
               statementText={statementText}
               onApply={statement => { setAiLetter(null); onAiApply(statement); }}
@@ -308,8 +317,19 @@ export function ResultsDashboard({
                   </button>
                 )}
               </div>
-            ) : (
+            ) : hasFindings ? (
               <Paywall reportKey={reportKey} onBeforeRedirect={onBeforeRedirect} />
+            ) : (
+              // BEFUND 3(c): a clean bill has nothing a Widerspruchsbrief could
+              // contest — the letter (see the `hasFindings` gate around
+              // LetterView above) would render empty. Selling the Komplett-Report
+              // anyway would be a paid, undelivered product (and a misleading
+              // commercial practice under the UWG), so we don't offer it at all
+              // rather than caveat it after the fact.
+              <div className="rounded-card bg-surface border border-line p-6 sm:p-7">
+                <p className="text-sm font-semibold text-green mb-2">{de.paywall.noFindingsTitle}</p>
+                <p className="text-sm text-ink font-body leading-relaxed">{de.paywall.noFindingsText}</p>
+              </div>
             )
           )}
         </>

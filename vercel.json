@@ -7,7 +7,27 @@
     "api/ocr-extract.ts": { "maxDuration": 60 },
     "api/vision-extract.ts": { "maxDuration": 60 }
   },
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.nebenkosten-ninja.de" }],
+      "destination": "https://nebenkosten-ninja.de/$1",
+      "permanent": true
+    }
+  ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/" }
+    { "source": "/check", "destination": "/" },
+    { "source": "/ergebnis", "destination": "/" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "geolocation=(), microphone=(), payment=(), interest-cohort=()" }
+      ]
+    }
   ]
 }

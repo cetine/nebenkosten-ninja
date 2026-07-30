@@ -65,55 +65,37 @@ export async function startCheckout(reportKey: string, promoCode?: string): Prom
   return data.url;
 }
 
-export type VerifyResult = { paid: boolean; reportKey?: string };
-
-/** Verifies a session with Stripe (server-side) and returns the report it paid for. */
-export async function verifyPayment(sessionId: string): Promise<VerifyResult> {
-  const res = await fetch('/api/verify', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ sessionId }),
-  });
-  if (!res.ok) return { paid: false };
-  const data: { paid?: boolean; reportKey?: string } = await res.json();
-  return {
-    paid: data.paid === true,
-    reportKey: typeof data.reportKey === 'string' ? data.reportKey : undefined,
-  };
-}
-
 /**
- * Outcome of re-verifying a local unlock claim against the server:
- *  - 'confirmed': the server has a paid Stripe session bound to exactly this
- *    report fingerprint.
+ * Outcome of verifying a Stripe checkout session against the server:
+ *  - 'confirmed': the server has a paid Stripe session (bound to exactly the
+ *    expected report fingerprint, when the caller checked one).
  *  - 'denied': the server was reachable and EXPLICITLY said the claim does not
  *    hold (not paid, or paid for a different report) — safe to forget.
  *  - 'unknown': the server could NOT be asked (network failure, non-2xx
  *    response, or an unparseable body). This is NOT a denial: callers must
- *    leave the local claim untouched. Previously `confirmUnlock` collapsed
- *    this into `false`, indistinguishable from 'denied', which caused a
- *    single failed request (e.g. a 502, or the WLAN dropping mid-request) to
- *    delete a paid unlock outright — see BEFUND 1 in
- *    .superpowers/sdd/2026-07-28-fristen-kalender/final-fix-report.md.
+ *    leave any local claim untouched and offer a retry. Collapsing this into
+ *    a plain boolean caused a single failed request (e.g. a 502, or the WLAN
+ *    dropping mid-request) to read as "not paid" — see BEFUND 1 in
+ *    .superpowers/sdd/2026-07-28-fristen-kalender/final-fix-report.md, and
+ *    BEFUND 3(a) in
+ *    .superpowers/sdd/2026-07-28-handyfoto-delta/golive-payment-report.md,
+ *    which found the exact same bug in the post-Stripe-redirect check this
+ *    module used to do via a since-removed `verifyPayment` (see
+ *    `verifyStripeReturn` below, which replaced it).
  */
 export type UnlockStatus = 'confirmed' | 'denied' | 'unknown';
 
-/**
- * Server-authoritative unlock check. A report is unlocked only if a Stripe
- * session exists that is BOTH paid AND bound to this exact report fingerprint.
- * This is what makes the per-document unlock tamper-resistant: a fabricated
- * localStorage claim has no valid paid session, and a session paid for another
- * bill carries a different reportKey, so neither confirms here.
- *
- * Deliberately does NOT reuse `verifyPayment`: that function collapses a
- * non-2xx response into `{ paid: false }`, which is indistinguishable from an
- * explicit "not paid" — exactly the ambiguity BEFUND 1 identified. This
- * function keeps "the server said no" and "we couldn't ask" apart.
- */
-export async function confirmUnlock(reportKey: string): Promise<UnlockStatus> {
-  const sessionId = getSessionIdFor(reportKey);
-  if (!sessionId) return 'denied'; // no local claim: nothing to confirm or lose
+type VerifyServerResult = { status: UnlockStatus; reportKey?: string };
 
+/**
+ * Low-level three-state `/api/verify` call shared by `confirmUnlock` (session
+ * id resolved from a stored local claim) and `verifyStripeReturn` (session id
+ * taken directly from the `session_id` query param on the post-checkout
+ * redirect, where there is no local claim yet — this IS how one gets
+ * created). Never throws; a network failure, non-2xx response, or
+ * unparseable body all resolve to 'unknown', never 'denied'.
+ */
+async function verifyServerSession(sessionId: string): Promise<VerifyServerResult> {
   let res: Response;
   try {
     res = await fetch('/api/verify', {
@@ -122,20 +104,37 @@ export async function confirmUnlock(reportKey: string): Promise<UnlockStatus> {
       body: JSON.stringify({ sessionId }),
     });
   } catch {
-    return 'unknown'; // network failure: we simply don't know
+    return { status: 'unknown' }; // network failure: we simply don't know
   }
-  if (!res.ok) return 'unknown'; // server unreachable/erroring: still don't know
+  if (!res.ok) return { status: 'unknown' }; // server unreachable/erroring: still don't know
 
   let data: { paid?: boolean; reportKey?: string };
   try {
     data = await res.json();
   } catch {
-    return 'unknown'; // malformed response body: treat as unknown, not denial
+    return { status: 'unknown' }; // malformed response body: treat as unknown, not denial
   }
 
-  const paid = data.paid === true;
-  const paidFor = typeof data.reportKey === 'string' ? data.reportKey : undefined;
-  return paid && paidFor === reportKey ? 'confirmed' : 'denied';
+  return {
+    status: data.paid === true ? 'confirmed' : 'denied',
+    reportKey: typeof data.reportKey === 'string' ? data.reportKey : undefined,
+  };
+}
+
+/**
+ * Server-authoritative unlock check. A report is unlocked only if a Stripe
+ * session exists that is BOTH paid AND bound to this exact report fingerprint.
+ * This is what makes the per-document unlock tamper-resistant: a fabricated
+ * localStorage claim has no valid paid session, and a session paid for another
+ * bill carries a different reportKey, so neither confirms here.
+ */
+export async function confirmUnlock(reportKey: string): Promise<UnlockStatus> {
+  const sessionId = getSessionIdFor(reportKey);
+  if (!sessionId) return 'denied'; // no local claim: nothing to confirm or lose
+
+  const { status, reportKey: paidFor } = await verifyServerSession(sessionId);
+  if (status !== 'confirmed') return status;
+  return paidFor === reportKey ? 'confirmed' : 'denied';
 }
 
 /**
@@ -148,6 +147,25 @@ export async function reconcileUnlock(reportKey: string): Promise<UnlockStatus> 
   const status = await confirmUnlock(reportKey);
   if (status === 'denied') forgetUnlock(reportKey);
   return status;
+}
+
+export type VerifyStripeReturnResult = VerifyServerResult;
+
+/**
+ * Verifies the Stripe checkout session id handed back in the `session_id`
+ * query param right after the redirect from Stripe. Same three-state contract
+ * as `confirmUnlock` (built on the same primitive, `verifyServerSession`), but
+ * the session id is passed in directly rather than looked up from a stored
+ * local claim.
+ *
+ * BEFUND 3(a)/(b) in
+ * .superpowers/sdd/2026-07-28-handyfoto-delta/golive-payment-report.md: the
+ * caller MUST treat 'unknown' as "ask again", never as "not paid" — a single
+ * inconclusive call here used to be the ONLY check ever made, with no retry
+ * and (once the URL's `session_id` was stripped) no way to make a second one.
+ */
+export async function verifyStripeReturn(sessionId: string): Promise<VerifyStripeReturnResult> {
+  return verifyServerSession(sessionId);
 }
 
 type UnlockRecord = { sessionId: string; at: string };

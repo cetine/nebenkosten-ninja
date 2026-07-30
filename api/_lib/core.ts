@@ -135,7 +135,7 @@ export async function createCheckout(origin: string, promoCode?: string, reportK
       submit: {
         message:
           'Mit dem Kauf stimmen Sie der sofortigen Bereitstellung des digitalen Inhalts zu; '
-          + 'Ihr Widerrufsrecht erlischt damit (§356 Abs. 5 BGB).',
+          + 'Ihr Widerrufsrecht erlischt damit (§356 Abs. 6 BGB).',
       },
     },
   });

@@ -56,7 +56,7 @@ describe('Widerrufsbelehrung', () => {
   });
 
   it('erklärt das vorzeitige Erlöschen bei digitalen Inhalten', () => {
-    expect(legalDocument('widerruf').bodyHtml).toContain('§ 356 Abs. 5 BGB');
+    expect(legalDocument('widerruf').bodyHtml).toContain('§ 356 Abs. 6 BGB');
   });
 
   it('verspricht keine Geld-zurück-Garantie, die aus der App entfernt wurde', () => {

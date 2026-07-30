@@ -42,12 +42,6 @@ const IMPRESSUM = `
 <p>Kleinunternehmer gemäß § 19 UStG – es wird keine Umsatzsteuer ausgewiesen.</p>
 <h3>Verantwortlich für den Inhalt gemäß § 18 Abs. 2 MStV</h3>
 <p>Enver Cetin (Anschrift wie oben)</p>
-<h3>EU-Streitschlichtung</h3>
-<p>
-  Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS)
-  bereit: <a href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noopener noreferrer">ec.europa.eu/consumers/odr</a>.
-  Unsere E-Mail-Adresse finden Sie oben.
-</p>
 <h3>Verbraucherstreitbeilegung</h3>
 <p>
   Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer
@@ -189,7 +183,7 @@ const AGB = `
   Datenträger geliefert wird, <strong>erlischt das Widerrufsrecht</strong>, wenn Sie
   ausdrücklich zustimmen, dass mit der Ausführung vor Ablauf der Widerrufsfrist begonnen
   wird, und Sie gesondert bestätigen, dass Sie dadurch Ihr Widerrufsrecht verlieren
-  (§ 356 Abs. 5 BGB). Beide Erklärungen holen wir vor jeder Zahlung über eine
+  (§ 356 Abs. 6 BGB). Beide Erklärungen holen wir vor jeder Zahlung über eine
   Pflicht-Checkbox auf unserer eigenen Bezahlseite ein – bevor Sie zur Zahlung bei Stripe
   weitergeleitet werden; ohne diese Bestätigung ist kein Kauf möglich. Die vollständige
   Widerrufsbelehrung samt Muster-Widerrufsformular finden Sie unter
@@ -267,7 +261,7 @@ const WIDERRUF = `
   Ausführung des Vertrags begonnen haben, nachdem Sie ausdrücklich zugestimmt haben, dass
   wir vor Ablauf der Widerrufsfrist mit der Ausführung beginnen, und Sie gesondert
   bestätigt haben, dass Sie durch diese Zustimmung mit Beginn der Ausführung Ihr
-  Widerrufsrecht verlieren (§ 356 Abs. 5 BGB). Beide Erklärungen holen wir über eine
+  Widerrufsrecht verlieren (§ 356 Abs. 6 BGB). Beide Erklärungen holen wir über eine
   Pflicht-Checkbox auf unserer eigenen Bezahlseite ein, bevor Sie zur Zahlung bei Stripe
   weitergeleitet werden; der Komplett-Report wird unmittelbar nach der Zahlungsbestätigung
   freigeschaltet.

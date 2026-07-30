@@ -13,11 +13,15 @@ import { summarize } from './engine/summarize';
 import { BENCHMARKS } from './engine/benchmarks';
 import { generateLetter } from './letter/generateLetter';
 import {
-  isUnlocked, rememberUnlock, getUnlockedSessionId, reconcileUnlock, migrateLegacyUnlock, verifyPayment,
+  isUnlocked, rememberUnlock, getUnlockedSessionId, reconcileUnlock, migrateLegacyUnlock, verifyStripeReturn,
   type UnlockStatus,
 } from './payment/client';
 import { reportKey, legacyReportKey } from './payment/reportKey';
-import { savePendingCheck, loadPendingCheck, clearPendingCheck, type FormSnapshot } from './state/persist';
+import {
+  savePendingCheck, loadPendingCheck, clearPendingCheck,
+  savePendingVerifySessionId, clearPendingVerifySessionId,
+  type FormSnapshot,
+} from './state/persist';
 import { preferExisting } from './state/preferExisting';
 import type { ExtractedStatement } from './pdf/parseStatementText';
 import { de } from './i18n/de';
@@ -127,7 +131,11 @@ function App() {
   // must say so instead of showing the Paywall as if nothing was ever paid
   // (BEFUND 1: a failed re-verification must never look like "you haven't paid").
   const [unlockUnverifiable, setUnlockUnverifiable] = useState(false);
-  const [payError, setPayError] = useState(false);
+  /** Outcome of a post-Stripe-return verification. Distinguishes a real denial
+   *  from an inconclusive call, and covers the case where the pre-redirect form
+   *  snapshot did not survive the redirect (BEFUND 3a/3b). */
+  type PayState = null | 'denied' | 'unclear' | 'unclearNoSnapshot' | 'confirmedNoSnapshot';
+  const [payState, setPayState] = useState<PayState>(null);
   // Set only in the rare case a payment is confirmed but the form snapshot was
   // lost across the redirect: grants the next analysed report a one-time unlock.
   const pendingSessionRef = useRef<string | null>(null);
@@ -294,34 +302,49 @@ function App() {
     }
 
     if (!sessionId) return;
-    clearPendingCheck();
+    // Keep the session id until the verification is DEFINITIVE. The URL is
+    // stripped above, so without this a single inconclusive call (offline, 5xx)
+    // would lose the only handle a retry could use — BEFUND 3(a).
+    savePendingVerifySessionId(sessionId);
     setVerifying(true);
     // The restored snapshot IS the bill the user paid for: bind the unlock to
     // that report's fingerprint so only this bill is freed, not future uploads.
     const paidKey = snapshot ? reportKey(buildInput(snapshot)) : null;
-    verifyPayment(sessionId)
-      .then(({ paid, reportKey: paidFor }) => {
-        if (!paid) {
-          setPayError(true);
+    verifyStripeReturn(sessionId)
+      .then(({ status, reportKey: paidFor }) => {
+        if (status === 'unknown') {
+          // Not a denial — the server never gave a verdict. Say so, keep the
+          // session id, and let the customer try again instead of telling her
+          // the payment failed.
+          setPayState(snapshot ? 'unclear' : 'unclearNoSnapshot');
+          return;
+        }
+        clearPendingVerifySessionId();
+        if (status === 'denied') {
+          setPayState('denied');
           return;
         }
         // The session must be bound to the bill we're restoring (legacy sessions
         // created before per-report binding carry no reportKey and are accepted).
         if (paidKey && paidFor && paidFor !== paidKey) {
-          setPayError(true);
+          setPayState('denied');
           return;
         }
+        clearPendingCheck();
         if (paidKey) {
           rememberUnlock(paidKey, sessionId);
           setUnlockedState(true);
         } else {
-          // Snapshot lost across the redirect: grant the next analysed report a
-          // one-time unlock so a paying user is never locked out of their report.
+          // Snapshot lost across the redirect (iOS tab recycling, in-app
+          // browsers): grant the next analysed report a one-time unlock, and
+          // tell her what happened rather than dropping her on the landing
+          // page after a payment — BEFUND 3(b).
           pendingSessionRef.current = sessionId;
+          setPayState('confirmedNoSnapshot');
         }
         track('purchase_completed');
       })
-      .catch(() => setPayError(true))
+      .catch(() => setPayState(snapshot ? 'unclear' : 'unclearNoSnapshot'))
       .finally(() => setVerifying(false));
   }, [buildInput, runAnalysis]);
 
@@ -390,7 +413,7 @@ function App() {
     setErrors([]);
     setResults([]);
     setLastInput(null);
-    setPayError(false);
+    setPayState(null);
     // Starting over means a new (possibly different) bill: lock until it is
     // either recognised as already paid for or purchased.
     setUnlockedState(false);
@@ -451,6 +474,37 @@ function App() {
 
   return (
     <Layout>
+      {/* Rendered outside the view switch on purpose: when the form snapshot is
+          lost across the Stripe redirect there is no report to show, so the view
+          falls back to 'landing'. Someone who just paid must not land on the
+          marketing page without a word about her payment (BEFUND 3b). */}
+      {payState && (
+        <div
+          role="status"
+          className={`rounded-input p-4 mb-5 text-sm font-body border ${
+            payState === 'confirmedNoSnapshot'
+              ? 'bg-surface border-green/30 text-ink'
+              : 'bg-surface border-alert/30 text-alert'
+          }`}
+        >
+          <p>
+            {payState === 'denied' && de.paywall.error}
+            {payState === 'unclear' && de.paymentReturn.unclear}
+            {payState === 'unclearNoSnapshot' && de.paymentReturn.unclearNoSnapshot}
+            {payState === 'confirmedNoSnapshot' && de.paymentReturn.confirmedNoSnapshot}
+          </p>
+          {(payState === 'confirmedNoSnapshot' || payState === 'unclearNoSnapshot') && (
+            <button
+              type="button"
+              onClick={() => { setPayState(null); setView('form'); }}
+              className="mt-3 font-mono text-[11px] uppercase tracking-[0.08em] underline decoration-line underline-offset-2 hover:text-ink transition-colors duration-150"
+            >
+              {de.paymentReturn.action}
+            </button>
+          )}
+        </div>
+      )}
+
       {view === 'landing' && <Landing onStart={() => { track('check_started'); setView('form'); }} />}
 
       {view === 'form' && (
@@ -504,11 +558,6 @@ function App() {
             <div className="flex items-center justify-center gap-2 bg-surface border border-line rounded-input p-4 mb-5 text-sm text-green font-body">
               <Loader2 size={15} className="animate-spin" aria-hidden="true" />
               {de.paywall.verifying}
-            </div>
-          )}
-          {payError && (
-            <div className="bg-surface border border-alert/30 rounded-input p-4 mb-5 text-sm text-alert font-body">
-              {de.paywall.error}
             </div>
           )}
           <ResultsDashboard

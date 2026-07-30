@@ -133,7 +133,7 @@ erneut gesetzt werden.
 
 ## Widerrufsverzicht — dauerhafter Datenträger (Deploy-Gate)
 
-§ 356 Abs. 5 BGB verlangt für das vorzeitige Erlöschen des Widerrufsrechts bei digitalen
+§ 356 Abs. 6 BGB verlangt für das vorzeitige Erlöschen des Widerrufsrechts bei digitalen
 Inhalten drei Dinge: (1) eine ausdrückliche Zustimmung zum vorzeitigen Beginn, (2) eine
 davon **getrennte** Bestätigung, dass die Kundin dadurch ihr Widerrufsrecht verliert, und
 (3) beides zusätzlich auf einem **dauerhaften Datenträger** (z. B. per E-Mail).

@@ -56,7 +56,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <p className="max-w-3xl">
               Nebenkosten Ninja prüft Nebenkostenabrechnungen regelbasiert gegen §2 BetrKV, §556 BGB,
               die HeizkostenV, das CO2KostAufG, die TKG-Novelle 2024 und den Betriebskostenspiegel des
-              Deutschen Mieterbunds (DMB). {de.app.disclaimer}
+              Deutschen Mieterbunds (DMB). Zwischen Nebenkosten Ninja und dem Deutschen Mieterbund e. V.
+              besteht keine Verbindung; dessen Betriebskostenspiegel wird lediglich als öffentlich
+              zugängliche Vergleichsgröße herangezogen. {de.app.disclaimer}
             </p>
 
             <p className="max-w-3xl">
