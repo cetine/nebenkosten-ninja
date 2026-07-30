@@ -1,4 +1,5 @@
 import type { CheckResult, UserInput } from '../engine/types';
+import { contestableFindings } from '../engine/contestableFindings';
 
 const eur = (n: number): string => n.toLocaleString('de-DE') + ' €';
 
@@ -15,9 +16,7 @@ function findingBullet(r: CheckResult): string {
  * Placeholders in [brackets] are filled in by the user.
  */
 export function generateLetter(input: UserInput, results: CheckResult[]): string {
-  const findings = results.filter(
-    r => r.status !== 'ok' && r.ruleId !== 'missing_category' && r.ruleId !== 'total'
-  );
+  const findings = contestableFindings(results);
   const deadlineFinding = findings.find(r => r.ruleId === 'deadline');
   const period = `${input.billingPeriodStart} – ${input.billingPeriodEnd}`;
 

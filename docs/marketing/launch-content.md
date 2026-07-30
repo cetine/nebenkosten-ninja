@@ -43,7 +43,7 @@ Ton: Du-Form auf Social, kein Marketing-Sprech auf Reddit.
 Moin! Laut Mieterbund ist etwa jede zweite Nebenkostenabrechnung fehlerhaft, und die wenigsten
 prüfen sie – Mieterverein kostet ~90 €/Jahr, Anwalt ab 200 €, Prüfdienste ~49 €.
 
-Ich habe deshalb einen kostenlosen Check gebaut: nebenkosten-ninja.vercel.app
+Ich habe deshalb einen kostenlosen Check gebaut: https://nebenkosten-ninja.de
 
 Was er prüft (10 Regeln, jede mit Paragraf):
 - 12-Monats-Abrechnungsfrist (§556 BGB – zu spät = Nachforderung meist unwirksam)
@@ -70,7 +70,7 @@ Feedback sehr willkommen, besonders: Welche Fehler habt ihr in euren Abrechnunge
 > „Instandhaltung" – die sind nicht umlagefähig (§1 BetrKV). (3) Vergleich die großen
 > Positionen in €/m²/Monat mit dem Betriebskostenspiegel (Heizung+Warmwasser Ø 1,32 €).
 > Du hast 12 Monate ab Erhalt Zeit für Einwendungen. Es gibt kostenlose Online-Checks
-> dafür (z. B. nebenkosten-ninja.vercel.app – läuft im Browser, ohne Upload) und für den
+> dafür (z. B. nebenkosten-ninja.de – läuft im Browser, ohne Upload) und für den
 > Streitfall den örtlichen Mieterverein.
 
 ## Data-PR-Vorlage (ab ~200 anonymisierten Checks, Q4)
