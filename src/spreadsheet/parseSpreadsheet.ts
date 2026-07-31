@@ -9,6 +9,12 @@ export type Cell = string | number | boolean | Date | null | undefined;
 
 const MAX_ROWS = 1000;
 
+/** Rows that describe the flat itself, not a cost. Used twice: to read the size
+ *  from such a row, and to keep that same row out of the cost positions — a
+ *  "Wohnfläche | 68" line otherwise becomes a phantom 68 EUR position that
+ *  silently inflates the per-m² comparison shown to the user. */
+const SIZE_LABEL = /(wohn|nutz)fl(ä|ae)che|^fl(ä|ae)che$|^qm$|^m2$|^gr(ö|oe)(ss|ß)e$/i;
+
 /** Header labels that identify the description and the amount columns. */
 const LABEL_HEADERS = ['bezeichnung', 'position', 'kostenart', 'kostenposition', 'beschreibung', 'kostenstelle', 'art'];
 const AMOUNT_HEADERS = ['betrag', 'summe', 'kosten', 'anteil', 'gesamt', '€', 'eur'];
@@ -146,6 +152,8 @@ export function rowsToStatement(rows: Cell[][]): ExtractedStatement {
 
     const lower = label.toLowerCase();
     if (SKIP_KEYWORDS.some(kw => lower.includes(kw))) continue;
+    // Not a cost: this row states the flat's size (see SIZE_LABEL).
+    if (SIZE_LABEL.test(label.trim())) continue;
 
     if (NON_ALLOCATABLE_KEYWORDS.some(kw => lower.includes(kw))) {
       customs.push({ category: '_custom', customLabel: label, amount });
@@ -213,9 +221,8 @@ export async function parseSpreadsheetFile(file: File): Promise<ExtractedStateme
  * Accepts the ASCII spellings too ("Wohnflaeche"), which exports produce often.
  */
 function sizeFromLabelledRow(rows: Cell[][]): number | undefined {
-  const LABEL = /(wohn|nutz)fl(ä|ae)che|^fl(ä|ae)che$|^qm$|^m2$/i;
   for (const row of rows) {
-    const labelIndex = row.findIndex(c => LABEL.test(cellText(c).trim()));
+    const labelIndex = row.findIndex(c => SIZE_LABEL.test(cellText(c).trim()));
     if (labelIndex === -1) continue;
     for (const cell of row.slice(labelIndex + 1)) {
       const value = cellAmount(cell);

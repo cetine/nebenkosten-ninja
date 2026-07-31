@@ -78,6 +78,18 @@ describe('echte .xlsx-Datei', () => {
     expect(summe).toBeUndefined();
   });
 
+  it('wertet die Wohnflächen-Zeile nicht zusätzlich als Kostenposition', async () => {
+    // Im Browser-Durchlauf tauchte "Wohnfläche 68" als Phantom-Position über
+    // 68 EUR auf und verschob die angezeigte Abweichung vom Durchschnitt
+    // von 46 % auf 51 % — für dieselbe Abrechnung.
+    const statement = await parseSpreadsheetFile(file());
+    const phantom = statement.positions.find(
+      (p) => (p.customLabel ?? p.category).toLowerCase().includes('wohnfl')
+    );
+    expect(phantom).toBeUndefined();
+    expect(statement.positions.some((p) => p.amount === 68)).toBe(false);
+  });
+
   it('liest die Wohnfläche aus dem Blatt', async () => {
     const statement = await parseSpreadsheetFile(file());
     expect(statement.sizeSqm).toBeCloseTo(68, 1);
