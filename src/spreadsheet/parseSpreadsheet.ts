@@ -165,13 +165,15 @@ export function rowsToStatement(rows: Cell[][]): ExtractedStatement {
   ];
 
   // Reuse the text parser purely for metadata detection (Wohnfläche, Zeitraum,
-  // Nachzahlung), scanning a flattened text view of the sheet.
+  // Nachzahlung), scanning a flattened text view of the sheet. Note it only
+  // finds a size when a unit follows the number ("68,0 m²") — see
+  // sizeFromLabelledRow below for why that is not enough here.
   const blob = usable.map(r => r.map(cellText).join(' ')).join('\n');
   const meta = parseStatementText(blob);
 
   return {
     positions,
-    sizeSqm: meta.sizeSqm,
+    sizeSqm: meta.sizeSqm ?? sizeFromLabelledRow(usable),
     periodStart: meta.periodStart,
     periodEnd: meta.periodEnd,
     nachzahlungEur: meta.nachzahlungEur,
@@ -198,4 +200,28 @@ export async function parseSpreadsheetFile(file: File): Promise<ExtractedStateme
   const { default: readXlsxFile } = await import('read-excel-file');
   const rows = await readXlsxFile(file);
   return rowsToStatement(rows as unknown as Cell[][]);
+}
+
+/**
+ * Finds the flat size from a labelled row like `["Wohnfläche", 68]`.
+ *
+ * The shared text parser (`detectSqm`) only matches a number that is followed by
+ * a unit — "68,0 m²" — which is how a PDF prints it. Spreadsheets routinely put
+ * the label in one cell and a bare number in the next, with the unit either in a
+ * separate column or missing entirely, so that parser finds nothing and the
+ * Prüfbogen comes back without the one field every per-m²-benchmark depends on.
+ * Accepts the ASCII spellings too ("Wohnflaeche"), which exports produce often.
+ */
+function sizeFromLabelledRow(rows: Cell[][]): number | undefined {
+  const LABEL = /(wohn|nutz)fl(ä|ae)che|^fl(ä|ae)che$|^qm$|^m2$/i;
+  for (const row of rows) {
+    const labelIndex = row.findIndex(c => LABEL.test(cellText(c).trim()));
+    if (labelIndex === -1) continue;
+    for (const cell of row.slice(labelIndex + 1)) {
+      const value = cellAmount(cell);
+      // Plausible living space: rules out year columns, unit prices and IDs.
+      if (value !== undefined && value >= 5 && value <= 2000) return value;
+    }
+  }
+  return undefined;
 }

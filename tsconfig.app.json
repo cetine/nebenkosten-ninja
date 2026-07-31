@@ -24,5 +24,8 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  /* Runs under Vitest in Node (reads real .xlsx/.pdf fixtures from disk), so it
+     needs Node types the browser project deliberately does not pull in. */
+  "exclude": ["src/__tests__/realFileUploads.test.ts"]
 }
