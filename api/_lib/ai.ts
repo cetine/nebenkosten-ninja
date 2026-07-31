@@ -110,6 +110,41 @@ const CATEGORIES = [
   'Hausmeister', 'Gemeinschaftsantenne/Kabel', 'Sonstige Betriebskosten',
 ] as const;
 
+/**
+ * Synonym guide for the extraction prompt. Real statements almost never use the
+ * canonical names above — "Kabelanschluss", "Hauswart", "Grundbesitzabgaben"
+ * are what landlords actually print. Without these hints the model falls back
+ * to `_custom`, and every rule keyed on the CATEGORY (not the label) silently
+ * stops firing: a `_custom` "Kabelanschluss" loses the TKG cable-ban finding,
+ * which is one of the largest single findings a 2024 statement can produce.
+ *
+ * Deliberately NOT listed here: Verwaltung, Instandhaltung, Reparaturen,
+ * Mietausfallwagnis, Leerstand. Those are non-allocatable under §2 BetrKV and
+ * MUST stay `_custom` with their original wording — nonAllocatableCheck matches
+ * on the label, so mapping them into a category would destroy the finding.
+ */
+const CATEGORY_SYNONYMS: Record<(typeof CATEGORIES)[number], string> = {
+  'Grundsteuer': 'Grundabgaben, Grundbesitzabgaben',
+  'Warmwasser': 'Warmwasserversorgung, Erwärmung von Wasser, Wassererwärmung',
+  'Heizkosten': 'Heizung, Wärmelieferung, Fernwärme, Brennstoffkosten, Heizöl, Gas',
+  'Wasser/Abwasser': 'Kaltwasser, Frischwasser, Wasserversorgung, Entwässerung, Kanalgebühren, Niederschlagswasser, Schmutzwasser',
+  'Straßenreinigung': 'Winterdienst, Schneeräumung, Straßenreinigungsgebühren',
+  'Gebäudereinigung': 'Hausreinigung, Treppenhausreinigung, Glasreinigung',
+  'Müllabfuhr': 'Müllbeseitigung, Abfallentsorgung, Restmüll, Biotonne, Müllgebühren',
+  'Gartenpflege': 'Grünanlagenpflege, Außenanlagen, Gartenarbeiten',
+  'Aufzug': 'Fahrstuhl, Lift, Aufzugswartung, Aufzugsanlage',
+  'Beleuchtung (Allgemeinflächen)': 'Allgemeinstrom, Hausstrom, Flurbeleuchtung, Strom Allgemeinfläche',
+  'Schornsteinfeger': 'Kaminkehrer, Schornsteinreinigung, Kehrgebühren',
+  'Versicherungen': 'Gebäudeversicherung, Haftpflichtversicherung, Sach- und Haftpflichtversicherung, Feuerversicherung, Elementarschadenversicherung',
+  'Hausmeister': 'Hauswart, Hausmeisterdienst, Hauswartkosten (NICHT Hausverwaltung — das ist Verwaltung)',
+  'Gemeinschaftsantenne/Kabel': 'Kabelanschluss, Kabelfernsehen, Kabel-TV, Breitbandanschluss, Antennenanlage, BK-Gebühren, Multimediaversorgung',
+  'Sonstige Betriebskosten': 'sonstige Kosten, weitere Betriebskosten',
+};
+
+const CATEGORY_GUIDE = CATEGORIES
+  .map((c) => `- ${c} (auch: ${CATEGORY_SYNONYMS[c]})`)
+  .join('\n');
+
 export type AiExtractedStatement = {
   positions: Array<{ category: string; customLabel?: string; amount: number }>;
   sizeSqm?: number;
@@ -481,9 +516,17 @@ export async function aiExtractPositions(statementText: string): Promise<AiExtra
       'Erfasse nur die auf den Mieter umgelegten Kostenpositionen (den Mieteranteil, falls',
       'ausgewiesen, sonst den Gesamtbetrag der Position).',
       'Überspringe Summenzeilen, Zwischensummen, Vorauszahlungen, Guthaben und Salden.',
-      `Ordne jede Position einer dieser Kategorien zu: ${CATEGORIES.join(' | ')}.`,
-      'Passt keine Kategorie, verwende category="_custom" und setze customLabel auf die',
-      'Original-Bezeichnung. Beträge als Zahl in Euro (Punkt als Dezimaltrenner).',
+      'Ordne jede Position einer dieser Kategorien zu — die Klammern nennen gängige',
+      `Schreibweisen derselben Sache:\n${CATEGORY_GUIDE}\n`,
+      'Bevorzuge immer eine dieser Kategorien, wenn die Position inhaltlich passt;',
+      '_custom ist nur der letzte Ausweg. Nennt eine Zeile mehrere Arten zugleich',
+      '(z. B. "Straßenreinigung und Müllabfuhr"), nimm die zuerst genannte.',
+      'AUSNAHME, wichtig: Verwaltungskosten, Hausverwaltung, Instandhaltung,',
+      'Instandsetzung, Reparaturen, Mietausfallwagnis, Leerstandskosten und',
+      'Bankgebühren NIEMALS in eine der Kategorien einsortieren. Diese Posten immer',
+      'mit category="_custom" und der Original-Bezeichnung in customLabel erfassen.',
+      'Passt sonst keine Kategorie, ebenfalls category="_custom" mit customLabel.',
+      'Beträge als Zahl in Euro (Punkt als Dezimaltrenner).',
       'Daten (Zeitraum von/bis, Zugangsdatum) im Format TT.MM.JJJJ. Lass Felder weg, die im',
       'Text nicht eindeutig vorkommen — rate nichts.',
     ].join(' '),
@@ -514,9 +557,17 @@ export async function aiExtractPositionsFromImages(images: ToolCallImage[]): Pro
       'Erfasse nur die auf den Mieter umgelegten Kostenpositionen (den Mieteranteil, falls',
       'ausgewiesen, sonst den Gesamtbetrag der Position).',
       'Überspringe Summenzeilen, Zwischensummen, Vorauszahlungen, Guthaben und Salden.',
-      `Ordne jede Position einer dieser Kategorien zu: ${CATEGORIES.join(' | ')}.`,
-      'Passt keine Kategorie, verwende category="_custom" und setze customLabel auf die',
-      'Original-Bezeichnung. Beträge als Zahl in Euro (Punkt als Dezimaltrenner).',
+      'Ordne jede Position einer dieser Kategorien zu — die Klammern nennen gängige',
+      `Schreibweisen derselben Sache:\n${CATEGORY_GUIDE}\n`,
+      'Bevorzuge immer eine dieser Kategorien, wenn die Position inhaltlich passt;',
+      '_custom ist nur der letzte Ausweg. Nennt eine Zeile mehrere Arten zugleich',
+      '(z. B. "Straßenreinigung und Müllabfuhr"), nimm die zuerst genannte.',
+      'AUSNAHME, wichtig: Verwaltungskosten, Hausverwaltung, Instandhaltung,',
+      'Instandsetzung, Reparaturen, Mietausfallwagnis, Leerstandskosten und',
+      'Bankgebühren NIEMALS in eine der Kategorien einsortieren. Diese Posten immer',
+      'mit category="_custom" und der Original-Bezeichnung in customLabel erfassen.',
+      'Passt sonst keine Kategorie, ebenfalls category="_custom" mit customLabel.',
+      'Beträge als Zahl in Euro (Punkt als Dezimaltrenner).',
       'Daten (Zeitraum von/bis, Zugangsdatum) im Format TT.MM.JJJJ. Lass Felder weg, die auf den',
       'Fotos nicht eindeutig erkennbar sind — rate nichts. Sind mehrere Fotos beigefügt, gehören',
       'sie zur selben Abrechnung; führe die erkannten Positionen zu einem Ergebnis zusammen.',
