@@ -21,7 +21,6 @@
   ],
   "headers": [
     {
-      "comment": "Assets tragen einen Content-Hash im Dateinamen, sind also unveraenderlich. Ohne diese Regel liefert Vercel sie mit max-age=0, must-revalidate aus: jeder Wiederbesuch revalidiert rund 400 KB. Bewusst NICHT fuer /fonts/*, deren Dateinamen keinen Hash tragen.",
       "source": "/assets/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
