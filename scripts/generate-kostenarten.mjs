@@ -10,12 +10,14 @@
  * sitemap lastmod and the visible "Zuletzt aktualisiert" line only move when
  * the content hash actually changed; datePublished is carried over (recovered
  * from the existing file's JSON-LD when the hash store is missing an entry,
- * see carriedDatePublished) and never changes once set. The 5 hand-written
- * pillar pages and the SPA root are hash-gated on their file content for
- * sitemap lastmod purposes; the pillar pages additionally get their
+ * see carriedDatePublished) and never changes once set. The hand-written pages
+ * (PILLARS + THEMEN, see HANDGESCHRIEBEN) and the SPA root are hash-gated on
+ * their file content for sitemap lastmod purposes; they additionally get their
  * <footer class="site"> block re-synced from the current template on every
  * run (see syncPillarFooter), so footer-only template changes (e.g. the legal
- * links) propagate without a manual patch of those 5 files.
+ * links) propagate without a manual patch of each file. A hand-written page whose
+ * file does not exist yet is skipped everywhere with a warning, so the sitemap
+ * never advertises a URL that would answer 404.
  *
  * Run: npm run generate:seo   (re-run after changing data or template)
  */
@@ -42,10 +44,46 @@ const MIN_READ_MINUTES = 2;
 const PILLARS = [
   { slug: 'nebenkostenabrechnung-pruefen', title: 'Nebenkostenabrechnung prüfen: die Anleitung' },
   { slug: 'nebenkostenabrechnung-frist', title: 'Fristen der Nebenkostenabrechnung (§556 BGB)' },
-  { slug: 'nicht-umlagefaehige-nebenkosten', title: 'Diese Kosten darf Ihr Vermieter nicht umlegen' },
-  { slug: 'nebenkosten-pro-qm', title: 'Nebenkosten pro m²: alle Vergleichswerte 2024' },
+  { slug: 'nicht-umlagefaehige-nebenkosten', title: 'Diese Kosten darf dein Vermieter nicht umlegen' },
+  { slug: 'nebenkosten-pro-qm', title: 'Nebenkosten pro m²: alle Vergleichswerte' },
   { slug: 'widerspruch-nebenkostenabrechnung', title: 'Widerspruch gegen die Nebenkostenabrechnung' },
 ];
+
+/**
+ * Handgeschriebene Vertiefungsseiten. Wie die Pillar-Seiten wird ihr <main> nicht generiert;
+ * sie bekommen von hier aus Footer-Sync, Sitemap-Eintrag, Hash-Gating und den Hub-Eintrag.
+ * Bewusst getrennt von PILLARS: die fünf Grundlagen stehen als "Weiterlesen"-Block auf jeder
+ * Kostenart-Seite, neun Links wären dort keine Empfehlung mehr, sondern eine Linkliste.
+ */
+const THEMEN = [
+  { slug: 'formelle-fehler-nebenkostenabrechnung', title: 'Formelle Fehler: wann die ganze Abrechnung kippt' },
+  { slug: 'nachzahlung-nebenkosten', title: 'Nachzahlung gefordert: was jetzt zu tun ist' },
+  { slug: 'heizkosten-kuerzen-15-prozent', title: 'Heizkosten um 15 % kürzen (§12 HeizkostenV)' },
+  { slug: 'verwaltungskosten', title: 'Verwaltungskosten: nicht umlagefähig' },
+];
+
+/** Alle Seiten mit handgepflegtem <main>, unabhängig davon, ob die Datei schon existiert.
+ *  Dient der Validierung von `related`: ein Tippfehler soll weiterhin auffallen. */
+const HANDGESCHRIEBEN_ALLE = [...PILLARS, ...THEMEN];
+
+/**
+ * Davon die, deren Datei wirklich existiert. Eine Sitemap, die eine noch nicht geschriebene
+ * Seite listet, meldet Google einen 404 an, und ein Hub mit toten Links ist schlimmer als
+ * einer ohne den Eintrag. Fehlende Seiten werden laut gemeldet, nicht still geschluckt.
+ */
+const HANDGESCHRIEBEN = HANDGESCHRIEBEN_ALLE.filter((p) => {
+  const vorhanden = existsSync(join(OUT_DIR, `${p.slug}.html`));
+  if (!vorhanden) console.warn(`  ! ${p.slug}.html fehlt: nicht in Sitemap, Hub und Verlinkung aufgenommen`);
+  return vorhanden;
+});
+const VERFUEGBAR = new Set(HANDGESCHRIEBEN.map((p) => p.slug));
+
+/** Abrechnungsjahr des Betriebskostenspiegels, auf den sich JEDER Vergleichswert bezieht.
+ *  Der DMB veröffentlicht den nächsten Spiegel voraussichtlich Mitte Dezember 2026; dann wandert
+ *  diese eine Konstante weiter und alle Seiten, der Hub und das Schema ziehen mit.
+ *  Bewusst NICHT im <title>: ein Titel mit "2024" wirkt im Jahr 2026 veraltet, ein Titel mit
+ *  "2026" wäre eine irreführende Angabe (§5 UWG) — es gibt keinen 2026er Vergleichswert. */
+const SPIEGEL_JAHR = 2024;
 
 const template = readFileSync(join(ROOT, 'docs', 'seo', 'template.html'), 'utf8');
 
@@ -56,6 +94,51 @@ const jsonldScript = (obj) =>
   `<script type="application/ld+json">\n${JSON.stringify(obj, null, 2)}\n  </script>`;
 
 const ORG = { '@type': 'Organization', name: 'Nebenkosten Ninja', url: `${BASE_URL}/` };
+
+/** Bei einem YMYL-Thema will sowohl Google als auch ein LLM wissen, wer das geschrieben hat.
+ *  Ehrlich bleiben: kein Juristentitel, die Rolle ist die des Entwicklers der Prüf-Engine. */
+const AUTHOR = {
+  '@type': 'Person',
+  name: 'Enver Cetin',
+  url: `${BASE_URL}/impressum`,
+  jobTitle: 'Entwickler der Prüf-Engine',
+  worksFor: { '@id': `${BASE_URL}/#org` },
+};
+
+/** Primärquellen. Ohne diese Links behauptet die Seite Recht, ohne es belegbar zu machen —
+ *  und genau die Belegbarkeit ist der einzige Sichtbarkeitshebel, der nicht am Domainalter hängt. */
+const GESETZ = {
+  'BetrKV §1': 'https://www.gesetze-im-internet.de/betrkv/__1.html',
+  'BetrKV §2': 'https://www.gesetze-im-internet.de/betrkv/__2.html',
+  '§556 BGB': 'https://www.gesetze-im-internet.de/bgb/__556.html',
+  '§259 BGB': 'https://www.gesetze-im-internet.de/bgb/__259.html',
+  '§7 HeizkostenV': 'https://www.gesetze-im-internet.de/heizkostenv/__7.html',
+  '§12 HeizkostenV': 'https://www.gesetze-im-internet.de/heizkostenv/__12.html',
+};
+
+const gesetzLink = (key, label = key) => {
+  const href = GESETZ[key];
+  if (!href) throw new Error(`Unbekannte Primärquelle: ${key}`);
+  return `<a href="${href}" rel="noopener">${label}</a>`;
+};
+
+/**
+ * Verlinkt den Paragrafenteil einer legalRef-Angabe ("BetrKV §2 Nr. 4a") auf den Gesetzestext
+ * und lässt die Nummer als Klartext stehen. Wirft, wenn ein neuer legalRef-Präfix auftaucht,
+ * damit eine nicht verlinkte Fundstelle nicht still durchrutscht.
+ */
+function linkLegalRef(legalRef) {
+  const match = legalRef.match(/^(BetrKV §\d+)(.*)$/);
+  if (!match) throw new Error(`legalRef ohne bekannte Primärquelle: ${legalRef}`);
+  return gesetzLink(match[1]) + match[2];
+}
+
+/** Sichtbarer Brotkrumenpfad, deckungsgleich mit der BreadcrumbList-JSON-LD. */
+function breadcrumbHtml(leafName) {
+  return `<nav class="crumb" aria-label="Brotkrumenpfad">
+      <a href="/">Start</a><span class="sep">›</span><a href="/ratgeber/">Ratgeber</a><span class="sep">›</span><span aria-current="page">${esc(leafName)}</span>
+    </nav>`;
+}
 
 /** ISO date (YYYY-MM-DD) to German numeric date (TT.MM.JJJJ) for the doc-meta line */
 const formatDateDe = (iso) => {
@@ -133,16 +216,20 @@ function breadcrumb(leafName) {
 
 function buildFaq(k) {
   const heightAnswer = k.faqHeightAnswer
-    ?? `Der Betriebskostenspiegel des Deutschen Mieterbunds (Abrechnungsjahr 2024) weist im Bundesschnitt ${eur(k.avgPerSqm)} €/m²/Monat aus. Liegt Ihr Wert mehr als etwa 30 % darüber, lohnt eine genauere Prüfung – regionale Unterschiede sind aber möglich.`;
+    ?? `Der Betriebskostenspiegel des Deutschen Mieterbunds (Abrechnungsjahr ${SPIEGEL_JAHR}) weist im Bundesschnitt ${eur(k.avgPerSqm)} €/m²/Monat aus. Liegt dein Wert mehr als etwa 30 % darüber, lohnt eine genauere Prüfung; regionale Unterschiede sind aber möglich.`;
   return [
     { q: `Wie hoch dürfen ${k.name} sein?`, a: heightAnswer },
     {
+      // Frueher wurde hier der erste Buchstabe des Listeneintrags kleingeschrieben, um ihn in
+      // den Satz zu ziehen. Das erzeugte auf 15 Seiten "zum Beispiel brennstoffkosten" und
+      // "unter anderem: reparaturen" — also einen Grammatikfehler nach erkennbarem Schema,
+      // sichtbar UND im FAQPage-JSON-LD. Jetzt beginnt nach dem Doppelpunkt ein neuer Satz.
       q: `Sind ${k.name} umlagefähig?`,
-      a: `Die laufenden Betriebskosten grundsätzlich ja (${k.legalRef}) – zum Beispiel ${k.umlagefaehig[0].charAt(0).toLowerCase() + k.umlagefaehig[0].slice(1)}. Nicht umlagefähig sind dagegen unter anderem: ${k.nichtUmlagefaehig[0].charAt(0).toLowerCase() + k.nichtUmlagefaehig[0].slice(1)}.`,
+      a: `Die laufenden Betriebskosten grundsätzlich ja (${k.legalRef}). Dazu zählt zum Beispiel: ${k.umlagefaehig[0]}. Nicht umlagefähig ist dagegen unter anderem: ${k.nichtUmlagefaehig[0]}.`,
     },
     {
       q: 'Was kann ich tun, wenn die Position zu hoch wirkt?',
-      a: 'Mieter haben Anspruch auf Einsicht in die Originalbelege (§259 BGB) und können innerhalb von 12 Monaten nach Zugang der Abrechnung Einwendungen erheben (§556 Abs. 3 S. 5 BGB). Ein guter erster Schritt ist ein kostenloser Online-Check, der die Position gegen die Vergleichswerte prüft.',
+      a: 'Du hast Anspruch auf Einsicht in die Originalbelege (§259 BGB) und kannst innerhalb von 12 Monaten nach Zugang der Abrechnung Einwendungen erheben (§556 Abs. 3 S. 5 BGB). Ein guter erster Schritt ist ein kostenloser Online-Check, der die Position gegen die Vergleichswerte prüft.',
     },
   ];
 }
@@ -152,11 +239,11 @@ function articleBody(k) {
   return `
       <div class="callout">
         <p class="callout-label">Vergleichswert: ${eur(k.avgPerSqm)} €/m²/Monat</p>
-        <p>So viel kosten ${k.name} laut Betriebskostenspiegel des Deutschen Mieterbunds im Bundesschnitt (Abrechnungsjahr 2024). Rechnen Sie Ihre Abrechnung um: Jahresbetrag der Position ÷ Wohnfläche ÷ 12. Werte deutlich darüber sind ein Prüfsignal – kein Beweis, aber ein guter Grund für Belegeinsicht.</p>
-        <p class="legal-ref">${k.legalRef} · DMB Betriebskostenspiegel 2024</p>
+        <p>So viel kosten ${k.name} laut Betriebskostenspiegel des Deutschen Mieterbunds im Bundesschnitt (Abrechnungsjahr ${SPIEGEL_JAHR}). Rechne deine Abrechnung um: Jahresbetrag der Position ÷ Wohnfläche ÷ 12. Werte deutlich darüber sind ein Prüfsignal, kein Beweis, aber ein guter Grund für Belegeinsicht.</p>
+        <p class="legal-ref">${linkLegalRef(k.legalRef)} · DMB Betriebskostenspiegel ${SPIEGEL_JAHR}</p>
       </div>
 
-      <h2>Was Ihr Vermieter umlegen darf</h2>
+      <h2>Was dein Vermieter umlegen darf</h2>
       <ul>
         ${li(k.umlagefaehig)}
       </ul>
@@ -168,27 +255,59 @@ function articleBody(k) {
         </ul>
       </div>
 
-      <h2>Worauf Sie besonders achten sollten</h2>
+      <h2>Worauf du besonders achten solltest</h2>
       <p>${k.streitpunkte}</p>
 
-      <h2>So prüfen Sie die Position in 3 Schritten</h2>
+      <h2>So prüfst du die Position in 3 Schritten</h2>
       <ol>
-        <li><strong>Umrechnen:</strong> Jahresbetrag ÷ Wohnfläche ÷ 12 = Ihr Wert in €/m²/Monat.</li>
+        <li><strong>Umrechnen:</strong> Jahresbetrag ÷ Wohnfläche ÷ 12 = dein Wert in €/m²/Monat.</li>
         <li><strong>Vergleichen:</strong> Bundesschnitt für ${k.name}: ${eur(k.avgPerSqm)} €/m²/Monat. Mehr als ~30 % darüber? ${inlineCta}</li>
-        <li><strong>Belege einsehen:</strong> Nach §259 BGB können Sie die Originalrechnungen einsehen – bis dahin besteht in der Regel ein Zurückbehaltungsrecht an einer Nachzahlung.</li>
+        <li><strong>Belege einsehen:</strong> Nach ${gesetzLink('§259 BGB')} kannst du die Originalrechnungen einsehen; bis dahin besteht in der Regel ein Zurückbehaltungsrecht an einer Nachzahlung.</li>
       </ol>`;
+}
+
+/**
+ * Geschwister-Links. Bis hierher hatte jede Kostenart-Seite genau einen internen Inbound
+ * (aus dem Hub) und null Links auf verwandte Kostenarten — der Cluster war eine Sackgasse.
+ * `related` ist redaktionell gepflegt, weil "Heizkosten → Warmwasser" eine inhaltliche
+ * Nachbarschaft ist und keine, die sich aus der Reihenfolge im Array ableiten ließe.
+ * Fallback auf die Nachbarn im Array, damit eine neue Kostenart nie ohne Links dasteht.
+ */
+function siblingsOf(k) {
+  const registry = new Map([
+    ...KOSTENARTEN.map((x) => [x.slug, { slug: x.slug, title: x.name }]),
+    ...HANDGESCHRIEBEN_ALLE.map((x) => [x.slug, x]),
+  ]);
+  const picked = (k.related ?? []).flatMap((slug) => {
+    const sibling = registry.get(slug);
+    if (!sibling) throw new Error(`${k.slug}: related verweist auf unbekannten Slug "${slug}"`);
+    if (slug === k.slug) throw new Error(`${k.slug}: related verweist auf sich selbst`);
+    // Bekannt, aber noch nicht geschrieben: überspringen statt tot verlinken (schon gewarnt).
+    const istHandgeschrieben = HANDGESCHRIEBEN_ALLE.some((p) => p.slug === slug);
+    return istHandgeschrieben && !VERFUEGBAR.has(slug) ? [] : [sibling];
+  });
+  if (picked.length > 0) return picked;
+  const i = KOSTENARTEN.findIndex((x) => x.slug === k.slug);
+  return [1, 2, 3].map((offset) => {
+    const n = KOSTENARTEN[(i + offset) % KOSTENARTEN.length];
+    return { slug: n.slug, title: n.name };
+  });
 }
 
 function renderPage(k, { updated, readMin, dateModified }) {
   const faq = buildFaq(k);
   const url = `${BASE_URL}/ratgeber/${k.slug}`;
-  const title = `${k.name}: umlagefähig? Vergleichswert 2024`;
-  const h1 = `${k.name}: Was Ihr Vermieter umlegen darf – und was nicht`;
-  const metaDesc = `${k.name} in der Nebenkostenabrechnung: Bundesschnitt ${eur(k.avgPerSqm)} €/m²/Monat, was umlagefähig ist (${k.legalRef}) und wie Sie die Position kostenlos prüfen.`;
-  const related = PILLARS
-    .filter((p) => p.slug !== 'nebenkostenabrechnung-frist')
-    .map((p) => `<li><a href="/ratgeber/${p.slug}">${p.title}</a></li>`)
-    .join('\n        ');
+  const title = `${k.name}: umlagefähig? Vergleichswert je m²`;
+  const h1 = `${k.name}: Was dein Vermieter umlegen darf und was nicht`;
+  const metaDesc = `${k.name} in der Nebenkostenabrechnung: Bundesschnitt ${eur(k.avgPerSqm)} €/m²/Monat (Betriebskostenspiegel ${SPIEGEL_JAHR}), was umlagefähig ist (${k.legalRef}) und wie du die Position kostenlos prüfst.`;
+  const linkList = (items) =>
+    `<ul>\n        ${items.map((i) => `<li><a href="/ratgeber/${i.slug}">${esc(i.title)}</a></li>`).join('\n        ')}\n      </ul>`;
+  const related = [
+    '<h3>Grundlagen</h3>',
+    linkList(PILLARS),
+    '<h3>Passend dazu</h3>',
+    linkList(siblingsOf(k)),
+  ].join('\n      ');
 
   const jsonldBlocks = [
     jsonldScript({
@@ -210,7 +329,7 @@ function renderPage(k, { updated, readMin, dateModified }) {
       image: `${BASE_URL}/og.png`,
       datePublished: k.datePublished,
       dateModified,
-      author: ORG,
+      author: AUTHOR,
       publisher: ORG,
     }),
     jsonldScript(breadcrumb(k.name)),
@@ -226,13 +345,14 @@ function renderPage(k, { updated, readMin, dateModified }) {
     .replaceAll('{{TITLE}}', esc(title))
     .replaceAll('{{META_DESCRIPTION}}', esc(metaDesc))
     .replace('{{JSONLD_BLOCKS}}', jsonldBlocks)
+    .replace('{{BREADCRUMB}}', breadcrumbHtml(k.name))
     .replace('{{H1}}', h1)
     .replace('{{LEDE}}', esc(k.intro))
     .replace('{{UPDATED}}', updated)
     .replace('{{READ_MIN}}', String(readMin))
     .replace('{{ARTICLE_BODY}}', articleBody(k))
-    .replace('{{CTA_TITLE}}', `Sind Ihre ${k.name} zu hoch?`)
-    .replace('{{CTA_TEXT}}', `Der kostenlose Check vergleicht ${k.name} und alle anderen Positionen Ihrer Abrechnung in 60 Sekunden mit dem Betriebskostenspiegel – inklusive Fristen-Check nach §556 BGB.`)
+    .replace('{{CTA_TITLE}}', `Zahlst du bei ${k.name} zu viel?`)
+    .replace('{{CTA_TEXT}}', `Der kostenlose Check vergleicht ${k.name} und alle anderen Positionen deiner Abrechnung in 60 Sekunden mit dem Betriebskostenspiegel, inklusive Fristen-Check nach §556 BGB.`)
     .replace('{{FAQ_HTML}}', faqHtml)
     .replace('{{RELATED_LINKS}}', related);
 }
@@ -240,8 +360,8 @@ function renderPage(k, { updated, readMin, dateModified }) {
 /** /ratgeber/ hub: reuses the template shell (head + header + footer), custom main */
 function renderHub({ updated }) {
   const url = `${BASE_URL}/ratgeber/`;
-  const title = 'Nebenkosten-Ratgeber: Anleitungen & Vergleichswerte 2024';
-  const metaDesc = `Alle Ratgeber zur Nebenkostenabrechnung: Schritt-für-Schritt-Prüfung, Fristen nach §556 BGB, nicht umlagefähige Kosten und Vergleichswerte für ${KOSTENARTEN.length} Kostenarten (Betriebskostenspiegel 2024).`;
+  const title = 'Nebenkosten-Ratgeber: Anleitungen & Vergleichswerte';
+  const metaDesc = `Alle Ratgeber zur Nebenkostenabrechnung: Schritt-für-Schritt-Prüfung, Fristen nach §556 BGB, nicht umlagefähige Kosten und Vergleichswerte für ${KOSTENARTEN.length} Kostenarten (Betriebskostenspiegel ${SPIEGEL_JAHR}).`;
 
   const shellTop = template.slice(0, template.indexOf('<main>'));
   const shellBottom = template.slice(template.indexOf('</main>') + '</main>'.length);
@@ -256,8 +376,8 @@ function renderHub({ updated }) {
       inLanguage: 'de-DE',
       isPartOf: { '@type': 'WebSite', name: 'Nebenkosten Ninja', url: `${BASE_URL}/` },
       hasPart: [
-        ...PILLARS.map((p) => ({ '@type': 'Article', headline: p.title, url: `${BASE_URL}/ratgeber/${p.slug}` })),
-        ...KOSTENARTEN.map((k) => ({ '@type': 'Article', headline: `${k.name}: umlagefähig? Vergleichswert 2024`, url: `${BASE_URL}/ratgeber/${k.slug}` })),
+        ...HANDGESCHRIEBEN.map((p) => ({ '@type': 'Article', headline: p.title, url: `${BASE_URL}/ratgeber/${p.slug}` })),
+        ...KOSTENARTEN.map((k) => ({ '@type': 'Article', headline: `${k.name}: umlagefähig? Vergleichswert je m²`, url: `${BASE_URL}/ratgeber/${k.slug}` })),
       ],
     }),
     jsonldScript({
@@ -270,29 +390,49 @@ function renderHub({ updated }) {
     }),
   ].join('\n  ');
 
-  const pillarLinks = PILLARS
-    .map((p) => `<li><a href="/ratgeber/${p.slug}">${p.title}</a></li>`)
+  const listOf = (items) => items
+    .map((p) => `<li><a href="/ratgeber/${p.slug}">${esc(p.title)}</a></li>`)
     .join('\n        ');
+
+  /** Die Statusspalte ist kein Beiwerk: eine Tabelle, die Kabel-TV mit 0,07 €/m² listet, ohne
+   *  den Wegfall zum 01.07.2024 zu nennen, führt genau die Leser in die Irre, die sie prüfen. */
+  const STATUS_LABEL = {
+    umlagefaehig: 'umlagefähig',
+    bedingt: 'nur bei Nennung im Mietvertrag',
+    entfallen: 'seit 01.07.2024 nicht mehr',
+  };
   const kostenartenRows = KOSTENARTEN
-    .map((k) => `<tr><td><a href="/ratgeber/${k.slug}">${k.name}</a></td><td class="num">${eur(k.avgPerSqm)}</td></tr>`)
+    .map((k) => `<tr><td><a href="/ratgeber/${k.slug}">${esc(k.name)}</a></td><td class="num">${eur(k.avgPerSqm)}</td><td>${STATUS_LABEL[k.status ?? 'umlagefaehig']}</td></tr>`)
     .join('\n            ');
 
+  const themen = THEMEN.filter((t) => VERFUEGBAR.has(t.slug));
+  const themenSektion = themen.length === 0 ? '' : `<h2>Häufige Streitfälle</h2>
+      <ul class="pillar-list">
+        ${listOf(themen)}
+      </ul>
+`;
+
   const main = `<main>
+    <nav class="crumb" aria-label="Brotkrumenpfad">
+      <a href="/">Start</a><span class="sep">›</span><span aria-current="page">Ratgeber</span>
+    </nav>
     <h1 class="hero">Nebenkosten-Ratgeber</h1>
-    <p class="lede">Anleitungen zur Prüfung Ihrer Nebenkostenabrechnung und Vergleichswerte für alle Kostenarten – auf Basis des Betriebskostenspiegels des Deutschen Mieterbunds (Abrechnungsjahr 2024), der BetrKV und des BGB.</p>
-    <p class="updated">Zuletzt aktualisiert: ${updated} · ${PILLARS.length + KOSTENARTEN.length} Artikel</p>
+    <p class="lede">Anleitungen zur Prüfung deiner Nebenkostenabrechnung und Vergleichswerte für alle Kostenarten – auf Basis des Betriebskostenspiegels des Deutschen Mieterbunds (Abrechnungsjahr ${SPIEGEL_JAHR}), der BetrKV und des BGB.</p>
+    <p class="updated">Zuletzt aktualisiert: ${updated} · ${HANDGESCHRIEBEN.length + KOSTENARTEN.length} Artikel</p>
 
     <article>
       <h2>Grundlagen</h2>
       <ul class="pillar-list">
-        ${pillarLinks}
+        ${listOf(PILLARS)}
       </ul>
 
+      ${themenSektion}
       <h2>Kostenarten: Vergleichswerte &amp; Umlagefähigkeit</h2>
+      <p>Die Vergleichswerte stammen aus dem Betriebskostenspiegel des Deutschen Mieterbunds für das Abrechnungsjahr ${SPIEGEL_JAHR}. Heizung und Warmwasser weist der Spiegel zusätzlich als Kombiwert von 1,32 €/m²/Monat aus; hier stehen sie getrennt, weil deine Abrechnung sie in der Regel auch getrennt ausweist.</p>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Kostenart</th><th class="num">Ø €/m²/Monat</th></tr>
+            <tr><th>Kostenart</th><th class="num">Ø €/m²/Monat</th><th>Umlagefähig?</th></tr>
           </thead>
           <tbody>
             ${kostenartenRows}
@@ -303,9 +443,9 @@ function renderHub({ updated }) {
 
     <div class="cta-band">
       <h2>Abrechnung direkt prüfen statt lesen?</h2>
-      <p>Der kostenlose Check vergleicht alle Positionen Ihrer Abrechnung in 60 Sekunden mit dem Betriebskostenspiegel – inklusive Fristen-Check nach §556 BGB.</p>
+      <p>Der kostenlose Check vergleicht alle Positionen deiner Abrechnung in 60 Sekunden mit dem Betriebskostenspiegel, inklusive Fristen-Check nach §556 BGB.</p>
       <a class="btn" href="/?utm_source=ratgeber&utm_campaign=ratgeber-index">Abrechnung kostenlos prüfen</a>
-      <p class="cta-sub">Kostenlos · ohne Registrierung · Prüfung läuft in Ihrem Browser</p>
+      <p class="cta-sub">Kostenlos · ohne Registrierung · Prüfung läuft in deinem Browser</p>
     </div>
   </main>`;
 
@@ -375,7 +515,7 @@ function renderSitemap(entries) {
   const urls = [
     { loc: `${BASE_URL}/`, prio: '1.0', freq: 'weekly', lastmod: entries.root.lastmod },
     { loc: `${BASE_URL}/ratgeber/`, prio: '0.8', freq: 'weekly', lastmod: entries['ratgeber-index'].lastmod },
-    ...PILLARS.map((p, i) => ({
+    ...HANDGESCHRIEBEN.map((p, i) => ({
       loc: `${BASE_URL}/ratgeber/${p.slug}`, prio: i === 0 ? '0.9' : '0.8', freq: 'monthly',
       lastmod: entries[p.slug].lastmod,
     })),
@@ -464,7 +604,7 @@ for (const doc of LEGAL_DOCUMENTS) {
 // hash the file content so their sitemap lastmod only moves when the file
 // changes. The footer is synced from the current template on every run, so
 // footer changes (e.g. the legal links) propagate without a manual re-patch.
-for (const p of PILLARS) {
+for (const p of HANDGESCHRIEBEN) {
   const file = join(OUT_DIR, `${p.slug}.html`);
   let content = p.slug;
   if (existsSync(file)) {
@@ -487,5 +627,5 @@ writeFileSync(HASHES_PATH, `${JSON.stringify(entries, null, 2)}\n`);
 console.log(
   `Generated ${KOSTENARTEN.length} Kostenarten pages + /ratgeber/ hub + sitemap.xml ` +
   `+ ${LEGAL_DOCUMENTS.length} Rechtsseiten ` +
-  `(${KOSTENARTEN.length + PILLARS.length + 2 + LEGAL_DOCUMENTS.length} URLs), ${bumped} lastmod bump(s)`,
+  `(${KOSTENARTEN.length + HANDGESCHRIEBEN.length + 2 + LEGAL_DOCUMENTS.length} URLs), ${bumped} lastmod bump(s)`,
 );

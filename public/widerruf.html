@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f2f5f2" />
-  <title>Widerrufsbelehrung | Nebenkosten-Ninja</title>
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <title>Widerrufsbelehrung | Nebenkosten Ninja</title>
   <meta name="description" content="Widerrufsbelehrung und Muster-Widerrufsformular für den Komplett-Report von Nebenkosten-Ninja." />
   <link rel="canonical" href="https://nebenkosten-ninja.de/widerruf" />
   <meta property="og:title" content="Widerrufsbelehrung" />
@@ -91,6 +94,17 @@
 
     main { max-width: 720px; margin: 0 auto; padding: 56px 24px 40px; }
     main h1.hero { font-size: clamp(30px, 5.5vw, 42px); font-weight: 800; margin-bottom: 16px; }
+
+    /* Sichtbarer Brotkrumenpfad: deckt die BreadcrumbList-JSON-LD mit echtem Markup
+       und liefert jeder Kostenart-Seite den fehlenden statischen Link auf /ratgeber/. */
+    nav.crumb {
+      font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint);
+      text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 18px;
+    }
+    nav.crumb a { color: var(--ink-faint); text-decoration: none; }
+    nav.crumb a:hover { color: var(--green); text-decoration: underline; }
+    nav.crumb span[aria-current] { color: var(--ink-soft); }
+    nav.crumb .sep { padding: 0 6px; }
     .lede { font-size: 17px; color: var(--ink-soft); margin-bottom: 14px; }
     .updated {
       font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint);
@@ -158,8 +172,20 @@
     .faq details { border-bottom: 1px solid var(--line); padding: 14px 0; }
     .faq summary { cursor: pointer; font-weight: 600; font-size: 15px; }
     .faq details p { margin-top: 10px; color: var(--ink-soft); }
-    .related ul { list-style: none; margin: 10px 0 0; }
+    .related ul { list-style: none; margin: 10px 0 18px; }
     .related li { margin-bottom: 8px; }
+    .related h3 {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--ink-faint);
+      text-transform: uppercase; letter-spacing: 0.06em; margin: 18px 0 0;
+    }
+
+    /* Autorenzeile: YMYL-Thema, also gehoert sichtbar hin, wer das schreibt. */
+    .author {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+      margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line);
+      font-size: 12px; color: var(--ink-faint); line-height: 1.7;
+    }
+    .author strong { color: var(--ink-soft); font-weight: 600; }
 
     /* Kolophon */
     footer.site { border-top: 1px solid var(--line); padding: 36px 24px; margin-top: 64px; }
@@ -277,6 +303,15 @@
       <p class="foot-body">Nebenkosten Ninja ist eine unverbindliche, automatisierte Ersteinschätzung und keine Rechtsberatung im Sinne des RDG. Ergebnisse sind heuristisch und ohne Gewähr. Bei konkreten Streitfällen wende dich an einen Mieterverein oder eine Anwältin. Nebenkosten Ninja steht in keiner Verbindung zum Deutschen Mieterbund e. V.; dessen Betriebskostenspiegel wird lediglich als öffentlich zugängliche Vergleichsgröße herangezogen.</p>
       <p class="foot-links">Datengrundlage: Betriebskostenspiegel des Deutschen Mieterbunds (Abrechnungsjahr 2024) · BetrKV · §§ 556, 259 BGB · HeizkostenV · CO2KostAufG · TKG-Novelle 2024 · <a href="/">Zum kostenlosen Check</a></p>
       <p class="foot-links"><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/agb">AGB</a> · <a href="/widerruf">Widerrufsbelehrung</a></p>
+      <p class="author">
+        <span><strong>Enver Cetin</strong> entwickelt die Prüf-Engine hinter Nebenkosten Ninja und schreibt diese Ratgeber.</span>
+        <span>Kein Jurist, keine Rechtsberatung: jede Aussage nennt ihre Rechtsgrundlage, damit du sie selbst nachlesen kannst. <a href="/impressum">Impressum und Kontakt</a></span>
+      </p>
+      <!-- Reichweitenmessung: cookielos und ohne personenbezogene Kennungen, so wie es die
+           Datenschutzerklaerung unter "Reichweitenmessung" zusagt. Der Block sitzt bewusst im
+           Footer, weil syncPillarFooter ihn damit auch in die handgepflegten Pillar-Seiten
+           traegt (siehe scripts/generate-kostenarten.mjs) und er nicht 21-mal driften kann. -->
+      <script defer src="/_vercel/insights/script.js"></script>
     </div>
   </footer>
 </body>

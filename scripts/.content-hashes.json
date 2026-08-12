@@ -1,82 +1,82 @@
 {
   "heizkosten": {
-    "hash": "55fb78fc0af698f5d84d6ab96657182f3f6a93ebf415588bd538260d3e4b15b7",
-    "lastmod": "2026-07-28",
+    "hash": "3ccdd1e75cc7276bd4f6493da9117db699522f5c4d417a4c3f20d95ee3179721",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "warmwasserkosten": {
-    "hash": "652519c53c612a0a5f0dbbfa6a63d00ab15537d038643e1f4f57a5f6a2b78176",
-    "lastmod": "2026-07-28",
+    "hash": "ed07d6c53bf9ae5916913d71fb45c9c9879f38abad61bd70354f34f9e9af3cb1",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "wasserkosten": {
-    "hash": "6bca6c5b1b8ab0ee5cdbb7e986b896f83e45df7413ef010139496fce9eea8273",
-    "lastmod": "2026-07-28",
+    "hash": "ee79ec97e40f0f4e5de38b1c0c373ad2df2b798e4a468c5c5c1aaa2ac4163c3d",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "grundsteuer": {
-    "hash": "395f51d3cbed766e1b79748ef0d37ae173a410d90a6580cc3aa3fa4b85cfcdd6",
-    "lastmod": "2026-07-28",
+    "hash": "b0e65bc429124cb3c97b44db861917c7fca59f5394331ab0ff01fe4c99c6f33d",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "muellgebuehren": {
-    "hash": "bda74e3ca486fd105e896fd223be23b03ecdb0aec031f8480ec7717735beb907",
-    "lastmod": "2026-07-28",
+    "hash": "eae1804051417913bdfd21023b5fb219fd276af6a531d499e84e104c8641ef42",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "gebaeudereinigung": {
-    "hash": "6ec6d136028522ff5cbed669141eae6cc39a6a8377fa5204c39a0af0a8c2f47e",
-    "lastmod": "2026-07-28",
+    "hash": "e81afd66a5e711ee4e343422fe17efd5f5f58854762c0495d6687e0ff9d8c4fe",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "gartenpflege": {
-    "hash": "50055680f8942b0f02ffc6260876029d939138ccf2bac011252698c69216ab20",
-    "lastmod": "2026-07-28",
+    "hash": "f1313a2dc6e59d625755444ef8316f5a9854a74fb4043a8271257ce0a059cad1",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "aufzugskosten": {
-    "hash": "16cb73b9d44b21b35cd42acb41c159b6877939eb754db79be6a87d89495f1638",
-    "lastmod": "2026-07-28",
+    "hash": "fcbaf9c4f9e1d8c43d46bd0b30e751e3fec2c1e096bda1f514005ef6bdf42ed0",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "strassenreinigung": {
-    "hash": "5b3b004ce0b965f86e5b23c807927fb15a185b8e5bf4d55b57eddca4c0fa349d",
-    "lastmod": "2026-07-28",
+    "hash": "31ecb789d9096a15182bb0f71bc4666b69ba35ed115c7ebf89d6627208d4ba58",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "allgemeinstrom": {
-    "hash": "ba317a9d887799e9c47ff9d07f53230be3ddb1f59b51eef261dc4312bdde4612",
-    "lastmod": "2026-07-28",
+    "hash": "6fd89657e70abd51c3ff1e287b8bea75c641cc68d1497d2c8ca11ab8ffdc7994",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "schornsteinfegerkosten": {
-    "hash": "ecf7485ca2fbcffcc5befd56e0ec10fe3ee7d7171cffef75b34af43925e5fb5f",
-    "lastmod": "2026-07-28",
+    "hash": "29b0df7e83359277786ae31c929c71a91568e988fb62616ccd46dc43ec78115f",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "versicherungskosten": {
-    "hash": "8c56480d8996f3043f54f8016cc1d6f1a23e10427edef12efc880d9ab47497e0",
-    "lastmod": "2026-07-28",
+    "hash": "14f88b9ff15f6b48442f6e89b7a7a898597d5a5ac8acef0fc16747a4c8f0a24a",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "hausmeisterkosten": {
-    "hash": "1458c76de9d39df3da367097a77d0494c5eb68bebac6c96d2e84de307cc381d7",
-    "lastmod": "2026-07-28",
+    "hash": "9af665a6a5e89f50e9b0fa2bcadce19255100c3fafd8f11999d6999d2aa8eac3",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "kabelgebuehren": {
-    "hash": "e4b26bf8591445d3538deccc3d0dda963f707e12d5983597f68653bf04d04800",
-    "lastmod": "2026-07-28",
+    "hash": "546d05e3dace7d36f7b9c50917b6861baba26d9ff2d28462338f2cb628b98ee9",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "sonstige-betriebskosten": {
-    "hash": "742a3c41dc036e7abe387b7fa52ddb567beb8dc71cc23436b4f73e4cc45396c5",
-    "lastmod": "2026-07-28",
+    "hash": "5beb5b8d54caed2716189ad4d915429ee5f4967adbb527b8eb53ada7c1fd528c",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "ratgeber-index": {
-    "hash": "a5367d549e1444e393d8e4117191d40821885eae6af620a31a9c4a9848518438",
-    "lastmod": "2026-07-28",
+    "hash": "77c16769ca5b25c5609dc58acfbfd5d6b85d0c2b8775aeff51ca313646d13a0d",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "impressum": {
@@ -100,33 +100,53 @@
     "datePublished": "2026-07-28"
   },
   "nebenkostenabrechnung-pruefen": {
-    "hash": "6650fe3dc777abdfc24bdfad571fd9fbdce95383349f3e4be137dfbfdeb35686",
-    "lastmod": "2026-07-30",
+    "hash": "946fff98b0d9da73e5b3324f26b126fc7ba5a22f4ec80847fe3a8cd6873df247",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "nebenkostenabrechnung-frist": {
-    "hash": "857c70d297a4fb171b04883c704fdf15cd5ab8408f68a0f7d1d08c4b5371dc10",
-    "lastmod": "2026-07-30",
+    "hash": "debf508a6403969394aa0bf98ee1c57f8c2dfc82b9a16a15a8cdcc1a9c6dc4d1",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "nicht-umlagefaehige-nebenkosten": {
-    "hash": "d4ba1a7fecbb10d8af4bc67b5e4acf1b0bd4c9460817b839ff23c095332aebe1",
-    "lastmod": "2026-07-30",
+    "hash": "57f969dc2ac9ca1eb1529a05f610c85118ba3c15554d48da47473e29f1d9bc41",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "nebenkosten-pro-qm": {
-    "hash": "a6c19c1d37c31c296a8330079c054ef454c8c1ed985aecbf2fda0e1d7ebd0a0b",
-    "lastmod": "2026-07-30",
+    "hash": "76ddd57ca7a8dbb1fa67bae354983be1e07d2a510c90b59117078ffb2f46c497",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
   "widerspruch-nebenkostenabrechnung": {
-    "hash": "ae454683ebe158ea52d133d25e81fafbc9be1f8e71895c08a8398068f3def04d",
-    "lastmod": "2026-07-30",
+    "hash": "06d2b0c2382ce96d92ce8b134658403867cdb918cfbd562b1365e76e0574f3d7",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   },
+  "formelle-fehler-nebenkostenabrechnung": {
+    "hash": "3ea226d0939308b4b8abeec68438d82cfe74891fd55643ac038e5a62dc47bbde",
+    "lastmod": "2026-08-11",
+    "datePublished": "2026-08-11"
+  },
+  "nachzahlung-nebenkosten": {
+    "hash": "c95306486c3a3138459be39a5aa3cb71cc80a4fce01388c6f19b97e16da592bc",
+    "lastmod": "2026-08-11",
+    "datePublished": "2026-08-11"
+  },
+  "heizkosten-kuerzen-15-prozent": {
+    "hash": "2e9d135110516e38fdc73cc39790c9c3ddc0998a50f0fc357267c81382e023c6",
+    "lastmod": "2026-08-11",
+    "datePublished": "2026-08-11"
+  },
+  "verwaltungskosten": {
+    "hash": "f23d8291f708857ce32c65b3977fd741842b799afc116159835245d7892156e9",
+    "lastmod": "2026-08-11",
+    "datePublished": "2026-08-11"
+  },
   "root": {
-    "hash": "ed065e47fc10c42b332708bf3f2c2219da954d4ab1ac5450851f199a1907dfc2",
-    "lastmod": "2026-07-30",
+    "hash": "3c7869a745a19ae6638629198ede2b5af8fde56f53c36194e375aea72fa34b8f",
+    "lastmod": "2026-08-11",
     "datePublished": "2026-07-08"
   }
 }

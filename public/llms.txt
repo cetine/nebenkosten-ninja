@@ -10,7 +10,10 @@
 > an einen KI-Dienstleister übertragen.
 
 Wichtige Fakten:
-- Laut Deutschem Mieterbund gilt rund jede zweite Nebenkostenabrechnung als fehlerhaft.
+- Rund jede zweite Nebenkostenabrechnung gilt als fehlerhaft (Recherche von Finanztip bei
+  mehreren Mietervereinen, Dezember 2025). Typische strittige Posten: 100 bis 300 €.
+  Diese Zahl stammt NICHT vom Deutschen Mieterbund; dessen Betriebskostenspiegel liefert
+  ausschliesslich die Vergleichswerte je Kostenart.
 - Bundesdurchschnitt der Betriebskosten: 2,67 €/m²/Monat; mit allen denkbaren Positionen
   bis zu 3,68 €/m²/Monat („zweite Miete", Betriebskostenspiegel 2024).
 - Einwendungsfrist für Mieter: 12 Monate nach Zugang der Abrechnung (§556 Abs. 3 S. 5 BGB).

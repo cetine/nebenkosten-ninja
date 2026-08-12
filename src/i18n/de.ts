@@ -2,7 +2,7 @@ import { PRICE_LABEL } from '../../api/_lib/pricing';
 
 export const de = {
   app: {
-    title: 'Nebenkosten-Ninja',
+    title: 'Nebenkosten Ninja',
     subtitle: 'Nebenkostenabrechnung prüfen',
     heroText: 'Prüfe deine Abrechnung in 60 Sekunden – gegen den Betriebskostenspiegel des Deutschen Mieterbunds, die Betriebskostenverordnung und die Fristen des BGB. Kostenlos, ohne Registrierung. Deine Abrechnung verlässt dein Gerät nur, wenn du ausdrücklich eine unserer optionalen KI-Funktionen nutzt.',
     disclaimer: 'Unverbindliche, automatisierte Ersteinschätzung – keine Rechtsberatung im Sinne des RDG. Ergebnisse sind heuristisch und ohne Gewähr. Bei konkreten Streitfällen wende dich an einen Mieterverein oder eine Anwältin.',
@@ -118,7 +118,7 @@ export const de = {
       { name: 'Anwaltliche Prüfung', price: 'ab 200 €' },
       { name: 'Online-Anwaltscheck', price: '64–94 €' },
     ],
-    anchorSelf: { name: 'Nebenkosten-Ninja Komplett-Report', price: `${PRICE_LABEL} einmalig` },
+    anchorSelf: { name: 'Nebenkosten Ninja Komplett-Report', price: `${PRICE_LABEL} einmalig` },
     cta: 'Jetzt zahlungspflichtig bestellen',
     widerrufConsent: 'Ich verlange ausdrücklich, dass ihr vor Ablauf der Widerrufsfrist mit der Bereitstellung des Komplett-Reports beginnt. Mir ist bekannt, dass ich mit Beginn der Bereitstellung mein Widerrufsrecht verliere (§ 356 Abs. 6 BGB).',
     widerrufConsentRequired: 'Bitte bestätige das, damit wir den Report sofort freischalten dürfen.',
@@ -221,7 +221,7 @@ export const de = {
       },
       {
         q: 'Ist das eine Rechtsberatung?',
-        a: 'Nein. Nebenkosten-Ninja ist eine automatisierte Plausibilitätsprüfung und ersetzt keine Rechtsberatung. Für verbindliche Auskünfte wende dich an einen Mieterverein oder eine Anwältin – der Report ist dafür eine gut vorbereitete Grundlage.',
+        a: 'Nein. Nebenkosten Ninja ist eine automatisierte Plausibilitätsprüfung und ersetzt keine Rechtsberatung. Für verbindliche Auskünfte wende dich an einen Mieterverein oder eine Anwältin – der Report ist dafür eine gut vorbereitete Grundlage.',
       },
       {
         q: `Was bekomme ich für ${PRICE_LABEL}?`,
