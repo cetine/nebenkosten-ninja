@@ -2,12 +2,20 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23007742'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='20' font-weight='800' fill='%23f9fcfa' font-family='system-ui, -apple-system, sans-serif'%3EN%3C/text%3E%3C/svg%3E" />
+    <!-- Echte Dateien statt Data-URI: Google indexiert das SERP-Favicon nur von einer
+         crawlbaren URL, eine eingebettete Data-URI wird dafuer nicht ausgewertet. -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f0f4f2" />
 
-    <title>Nebenkostenabrechnung prüfen: kostenloser Sofort-Check | Nebenkosten Ninja</title>
-    <meta name="description" content="Nebenkostenabrechnung kostenlos prüfen: Vergleich mit dem Betriebskostenspiegel 2024, §2 BetrKV, 12-Monats-Frist, Heizkosten-Check. In 60 Sekunden im Browser, ohne Registrierung." />
+    <!-- Startseite und /ratgeber/nebenkostenabrechnung-pruefen führten beide mit
+         "Nebenkostenabrechnung prüfen" und konkurrierten damit um dieselbe Suchanfrage.
+         Die Startseite zielt jetzt auf die Handlungsabsicht ("prüfen lassen", hochladen),
+         der Ratgeber auf die Informationsabsicht ("wie prüfe ich selbst"). -->
+    <title>Nebenkostenabrechnung prüfen lassen: Sofort-Check | Nebenkosten Ninja</title>
+    <meta name="description" content="Nebenkostenabrechnung hochladen und kostenlos prüfen lassen: Vergleich mit dem Betriebskostenspiegel 2024, §2 BetrKV, 12-Monats-Frist, Heizkosten-Check. 60 Sekunden, ohne Registrierung." />
     <link rel="canonical" href="https://nebenkosten-ninja.de/" />
 
     <meta property="og:title" content="Jede zweite Nebenkostenabrechnung ist falsch. Deine auch?" />
@@ -111,7 +119,7 @@
               "name": "Ist das eine Rechtsberatung?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Nein. Nebenkosten-Ninja ist eine automatisierte Plausibilitätsprüfung und ersetzt keine Rechtsberatung. Für verbindliche Auskünfte wende dich an einen Mieterverein oder eine Anwältin – der Report ist dafür eine gut vorbereitete Grundlage."
+                "text": "Nein. Nebenkosten Ninja ist eine automatisierte Plausibilitätsprüfung und ersetzt keine Rechtsberatung. Für verbindliche Auskünfte wende dich an einen Mieterverein oder eine Anwältin – der Report ist dafür eine gut vorbereitete Grundlage."
               }
             },
             {
@@ -124,10 +132,10 @@
             },
             {
               "@type": "Question",
-              "name": "Lohnt sich die Prüfung der Nebenkostenabrechnung?",
+              "name": "Lohnt sich das?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Laut Deutschem Mieterbund ist etwa jede zweite Abrechnung fehlerhaft; strittige Posten von 100–300 € sind typisch. Der Komplett-Report kostet 9,90 € – einmalig, ohne Abo."
+                "text": "Nach einer Finanztip-Recherche bei mehreren Mietervereinen (Dezember 2025) ist etwa jede zweite Abrechnung fehlerhaft; strittige Posten von 100–300 € sind typisch. Der Komplett-Report kostet 9,90 € – einmalig, ohne Abo."
               }
             }
           ]
@@ -138,18 +146,17 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Der Seiteninhalt selbst steht seit dem Build-Zeit-Prerendering (scripts/prerender.mjs)
+         bereits in #root und ist ohne JavaScript lesbar. Hier bleibt nur noch der Hinweis auf
+         das, was ohne JavaScript wirklich nicht geht: der interaktive Check. -->
     <noscript>
-      <main style="max-width:640px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6">
-        <h1>Nebenkostenabrechnung prüfen – Nebenkosten Ninja</h1>
-        <p>Kostenloser Sofort-Check deiner Nebenkostenabrechnung gegen den Betriebskostenspiegel des
-        Deutschen Mieterbunds, §2 BetrKV und die Fristen des §556 BGB. Prüfung und Regel-Engine
-        laufen im Browser; zwei optionale, ausdrücklich einwilligungspflichtige KI-Funktionen
-        übertragen auf Wunsch Daten an unseren KI-Dienstleister. Die Nutzung benötigt JavaScript.</p>
-        <p>Ohne JavaScript erreichbar: <a href="/ratgeber/">alle Ratgeber-Artikel</a>, z.&nbsp;B.
+      <p style="max-width:640px;margin:24px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6">
+        Der Prüf-Assistent benötigt JavaScript. Ohne JavaScript kannst du hier weiterlesen:
         <a href="/ratgeber/nebenkostenabrechnung-pruefen">Nebenkostenabrechnung prüfen: die Anleitung</a>,
-        <a href="/ratgeber/nicht-umlagefaehige-nebenkosten">nicht umlagefähige Kosten</a> und
-        <a href="/ratgeber/nebenkosten-pro-qm">Vergleichswerte pro m²</a>.</p>
-      </main>
+        <a href="/ratgeber/nicht-umlagefaehige-nebenkosten">nicht umlagefähige Kosten</a>,
+        <a href="/ratgeber/nebenkosten-pro-qm">Vergleichswerte pro m²</a> oder
+        <a href="/ratgeber/">alle Ratgeber-Artikel</a>.
+      </p>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
