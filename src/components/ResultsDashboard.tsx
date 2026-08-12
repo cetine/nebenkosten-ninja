@@ -247,10 +247,14 @@ export function ResultsDashboard({
 
       {unlocked ? (
         <>
-          <p className="flex items-center gap-2 mb-5 text-sm font-semibold text-green">
+          <p className="flex items-center gap-2 mb-2 text-sm font-semibold text-green">
             <span aria-hidden="true" className="w-2 h-2 rounded-[2px] bg-green" />
             {de.paywall.unlocked}
           </p>
+          {/* Die Freischaltung endet mit dem Tab (siehe `store()` in payment/client.ts). Wer das
+              erst nach dem Schliessen merkt, fordert zu Recht sein Geld zurueck - der Hinweis
+              gehoert deshalb dorthin, wo der Report auftaucht, nicht nur in die AGB. */}
+          <p className="mb-5 text-sm font-body text-ink-soft">{de.paywall.unlockedSaveHint}</p>
           <div className="space-y-2.5">
             {formalResults.map((r, i) => <ResultCard key={`formal-${i}`} result={r} />)}
             {positionResults.length > 0 && (

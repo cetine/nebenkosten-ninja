@@ -12,7 +12,7 @@ export const PRICE_LABEL = `${(PRICE_EUR_CENTS / 100).toLocaleString('de-DE', {
 
 export const PRODUCT_NAME = 'Nebenkosten-Ninja Komplett-Report';
 export const PRODUCT_DESCRIPTION =
-  'Vollständiger Prüfbericht Ihrer Nebenkostenabrechnung inkl. Widerspruchsbrief';
+  'Vollständiger Prüfbericht einer Nebenkostenabrechnung inkl. Widerspruchsbrief (eine Auswertung)';
 
 /**
  * Time-limited launch promo. The matching Stripe coupon (same code, percent_off, expiry) is the

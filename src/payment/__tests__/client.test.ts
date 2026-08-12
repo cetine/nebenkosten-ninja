@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   isUnlocked, rememberUnlock, getUnlockedSessionId, getSessionIdFor, forgetUnlock, confirmUnlock,
-  reconcileUnlock, migrateLegacyUnlock, verifyStripeReturn, runVisionExtract, RateLimitedError, ImagesTooLargeError,
+  reconcileUnlock, verifyStripeReturn, purgeLegacyDeviceUnlocks, runVisionExtract, RateLimitedError, ImagesTooLargeError,
   CapacityExhaustedError,
 } from '../client';
 import type { PageImage } from '../../pdf/renderPages';
 
-function makeLocalStorage() {
+function makeStorage() {
   const store = new Map<string, string>();
   return {
     getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
@@ -19,7 +19,35 @@ function makeLocalStorage() {
 const KEY = 'nn_unlocked';
 
 beforeEach(() => {
-  vi.stubGlobal('localStorage', makeLocalStorage());
+  // Freischaltungen leben in sessionStorage: bezahlt wird eine Auswertung, kein dauerhafter
+  // Zugang (siehe Kommentar an `store()` in client.ts). localStorage wird nur noch geleert.
+  vi.stubGlobal('sessionStorage', makeStorage());
+  vi.stubGlobal('localStorage', makeStorage());
+});
+
+describe('Freischaltung ist an die Sitzung gebunden, nicht an das Geraet', () => {
+  it('schreibt eine bezahlte Freischaltung NICHT in localStorage', () => {
+    rememberUnlock('reportA', 'cs_test_1');
+    // Der Kern des Geschaeftsmodells: bezahlt wird eine Auswertung, kein dauerhafter Zugang.
+    // Landete der Anspruch wieder in localStorage, waere jeder spaetere Besuch stillschweigend
+    // wieder gratis - ohne dass ein Test anschlaegt.
+    expect(localStorage.getItem(KEY)).toBeNull();
+    expect(sessionStorage.getItem(KEY)).not.toBeNull();
+  });
+
+  it('sieht eine Freischaltung aus einer frueheren Sitzung nicht', () => {
+    rememberUnlock('reportA', 'cs_test_1');
+    expect(isUnlocked('reportA')).toBe(true);
+    // Neuer Tab: sessionStorage startet leer, localStorage bliebe bestehen.
+    vi.stubGlobal('sessionStorage', makeStorage());
+    expect(isUnlocked('reportA')).toBe(false);
+  });
+
+  it('raeumt Freischaltungen aus der Zeit der geraetedauerhaften Speicherung ab', () => {
+    localStorage.setItem(KEY, JSON.stringify({ reportA: { sessionId: 'cs_alt', at: '2026-07-01T00:00:00.000Z' } }));
+    purgeLegacyDeviceUnlocks();
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
 });
 
 describe('per-document unlock store', () => {
@@ -45,12 +73,12 @@ describe('per-document unlock store', () => {
 
   it('ignores a legacy global-flag value (pre per-report unlocks)', () => {
     // Old format was a single { sessionId, at } object with no report keys.
-    localStorage.setItem(KEY, JSON.stringify({ sessionId: 'cs_old', at: '2026-01-01T00:00:00.000Z' }));
+    sessionStorage.setItem(KEY, JSON.stringify({ sessionId: 'cs_old', at: '2026-01-01T00:00:00.000Z' }));
     expect(isUnlocked('reportA')).toBe(false);
   });
 
   it('survives corrupt storage without throwing', () => {
-    localStorage.setItem(KEY, '{not json');
+    sessionStorage.setItem(KEY, '{not json');
     expect(isUnlocked('reportA')).toBe(false);
     expect(getUnlockedSessionId()).toBeNull();
   });
@@ -61,7 +89,7 @@ describe('per-document unlock store', () => {
     });
 
     it('returns the most recently paid session', () => {
-      localStorage.setItem(KEY, JSON.stringify({
+      sessionStorage.setItem(KEY, JSON.stringify({
         reportA: { sessionId: 'cs_old', at: '2026-01-01T00:00:00.000Z' },
         reportB: { sessionId: 'cs_new', at: '2026-06-01T00:00:00.000Z' },
       }));
@@ -107,14 +135,14 @@ describe('per-document unlock store', () => {
     });
 
     it("is 'denied' for a payment bound to a different bill (reuse blocked)", async () => {
-      // localStorage claims reportB is paid, but the session actually paid reportA.
-      localStorage.setItem(KEY, JSON.stringify({ reportB: { sessionId: 'cs_a', at: '2026-06-01T00:00:00.000Z' } }));
+      // sessionStorage claims reportB is paid, but the session actually paid reportA.
+      sessionStorage.setItem(KEY, JSON.stringify({ reportB: { sessionId: 'cs_a', at: '2026-06-01T00:00:00.000Z' } }));
       stubVerify({ paid: true, reportKey: 'reportA' });
       expect(await confirmUnlock('reportB')).toBe('denied');
     });
 
     it("is 'denied' when the server explicitly says not paid (fabricated claim)", async () => {
-      localStorage.setItem(KEY, JSON.stringify({ reportA: { sessionId: 'forged', at: '2026-06-01T00:00:00.000Z' } }));
+      sessionStorage.setItem(KEY, JSON.stringify({ reportA: { sessionId: 'forged', at: '2026-06-01T00:00:00.000Z' } }));
       stubVerify({ paid: false });
       expect(await confirmUnlock('reportA')).toBe('denied');
     });
@@ -182,49 +210,6 @@ describe('per-document unlock store', () => {
       const status = await reconcileUnlock('reportA');
       expect(status).toBe('confirmed');
       expect(isUnlocked('reportA')).toBe(true);
-    });
-  });
-
-  describe('migrateLegacyUnlock (BEFUND 2: fingerprint migration)', () => {
-    function stubVerify(response: { paid: boolean; reportKey?: string } | null) {
-      vi.stubGlobal('fetch', vi.fn(async () => ({
-        ok: response !== null,
-        json: async () => response ?? {},
-      })));
-    }
-
-    it('re-stores a confirmed legacy claim under the new key and drops the old one', async () => {
-      rememberUnlock('legacyKey', 'cs_old');
-      stubVerify({ paid: true, reportKey: 'legacyKey' }); // Stripe metadata still has the OLD key
-
-      const status = await migrateLegacyUnlock('newKey', 'legacyKey');
-
-      expect(status).toBe('confirmed');
-      expect(isUnlocked('newKey')).toBe(true);
-      expect(getSessionIdFor('newKey')).toBe('cs_old');
-      expect(isUnlocked('legacyKey')).toBe(false); // migrated away
-    });
-
-    it('a network error during migration leaves the legacy claim untouched (and does not create the new one)', async () => {
-      rememberUnlock('legacyKey', 'cs_old');
-      vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
-
-      const status = await migrateLegacyUnlock('newKey', 'legacyKey');
-
-      expect(status).toBe('unknown');
-      expect(isUnlocked('legacyKey')).toBe(true);
-      expect(isUnlocked('newKey')).toBe(false);
-    });
-
-    it('an explicit denial forgets the legacy claim without creating a new one', async () => {
-      rememberUnlock('legacyKey', 'cs_old');
-      stubVerify({ paid: false });
-
-      const status = await migrateLegacyUnlock('newKey', 'legacyKey');
-
-      expect(status).toBe('denied');
-      expect(isUnlocked('legacyKey')).toBe(false);
-      expect(isUnlocked('newKey')).toBe(false);
     });
   });
 

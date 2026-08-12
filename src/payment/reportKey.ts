@@ -5,11 +5,11 @@ import type { UserInput } from '../engine/types';
  * SAME statement (identical figures) yield the same key; a different statement
  * yields a different key.
  *
- * This is what binds a paid unlock to ONE specific report: the entitlement is
- * stored under this key, so re-analysing the same bill stays free while a newly
- * uploaded (different) bill produces a new key that is not yet paid for. It is
- * not a security boundary — the report gate is client-side — only a reliable
- * identity for "the same bill".
+ * This is what binds a paid unlock to ONE specific report: the entitlement is stored under
+ * this key FOR THE CURRENT SESSION, so re-analysing the same bill stays free while the tab is
+ * open, while a newly uploaded (different) bill produces a new key that is not yet paid for.
+ * It is not a security boundary — the report gate is client-side — only a reliable identity
+ * for "the same bill".
  *
  * `receivedDate` (Zugangsdatum) is deliberately NOT part of the fingerprint: it
  * answers "wann kam die Abrechnung an", not "welche Abrechnung ist das" — the
@@ -33,41 +33,6 @@ export function reportKey(input: UserInput): string {
     input.persons,
     input.billingPeriodStart,
     input.billingPeriodEnd,
-    input.nachzahlungEur ?? '',
-    input.heatingConsumptionSharePercent ?? '',
-    input.co2SplitShown ?? '',
-  ].join('~');
-
-  return cyrb53(canonical).toString(36);
-}
-
-/**
- * Pre-migration fingerprint formula, kept ONLY to recognise unlocks purchased
- * before `receivedDate` was removed from `reportKey` (commit f129d08). It
- * joins the SAME nine slots the original formula always joined with `~` —
- * `receivedDate ?? ''` sits between `billingPeriodEnd` and `nachzahlungEur`
- * even when there is no date — so every position after it shifts, and the
- * resulting hash differs from the current `reportKey` for ALL bills, not only
- * the ones that happen to have a Zugangsdatum. See migrateLegacyUnlock() in
- * payment/client.ts, and BEFUND 2 in
- * .superpowers/sdd/2026-07-28-fristen-kalender/final-fix-report.md.
- *
- * @deprecated Delete alongside migrateLegacyUnlock() once telemetry shows
- * legacy keys are no longer hit.
- */
-export function legacyReportKey(input: UserInput): string {
-  const positions = input.positions
-    .map(p => `${p.id}:${p.category}:${p.customLabel ?? ''}:${p.amount}`)
-    .sort()
-    .join('|');
-
-  const canonical = [
-    positions,
-    input.apartmentSizeSqm,
-    input.persons,
-    input.billingPeriodStart,
-    input.billingPeriodEnd,
-    input.receivedDate ?? '',
     input.nachzahlungEur ?? '',
     input.heatingConsumptionSharePercent ?? '',
     input.co2SplitShown ?? '',

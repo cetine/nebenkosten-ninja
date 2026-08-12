@@ -2,6 +2,45 @@ import type { PageImage } from '../pdf/renderPages';
 
 const UNLOCK_KEY = 'nn_unlocked';
 
+/**
+ * Freischaltungen liegen in sessionStorage, nicht in localStorage.
+ *
+ * Das ist eine Produktentscheidung, keine technische: Bezahlt wird eine Auswertung, kein
+ * dauerhafter Zugang. sessionStorage ueberlebt ein Neuladen und den Ruecksprung von Stripe
+ * (gleicher Tab, gleicher Origin), endet aber mit dem Tab. Wer spaeter wiederkommt, sieht
+ * die Paywall - auch fuer dieselbe Abrechnung.
+ *
+ * Bewusst nicht in-memory: Der Ruecksprung von Stripe ist selbst ein Seitenaufruf. Eine
+ * Freischaltung, die nur im Arbeitsspeicher lebt, waere genau in dem Moment weg, in dem sie
+ * entsteht, und jedes versehentliche Neuladen direkt nach dem Kauf haette 9,90 Euro
+ * vernichtet - der kuerzeste Weg zu Erstattungsforderungen und Chargebacks.
+ *
+ * Die serverseitige Pruefung bleibt unveraendert: Eine Freischaltung gilt nur, wenn Stripe
+ * eine bezahlte Session bestaetigt, die an genau diesen reportKey gebunden ist. sessionStorage
+ * ist wie localStorage vom Nutzer manipulierbar und war nie die Sicherheitsgrenze.
+ */
+const store = (): Storage | null => {
+  try {
+    return globalThis.sessionStorage ?? null;
+  } catch {
+    return null; // z. B. blockierter Speicher: Freischaltung bleibt rein im Arbeitsspeicher
+  }
+};
+
+/**
+ * Loescht Freischaltungen aus der Zeit der geraetedauerhaften Speicherung.
+ * Ohne das blieben sie unbegrenzt auf dem Geraet liegen, ohne je wieder gelesen zu werden -
+ * totes Datum auf fremden Geraeten, und das passt nicht zu einem Produkt, dessen Versprechen
+ * Datensparsamkeit ist. Einmal beim Start aufrufen.
+ */
+export function purgeLegacyDeviceUnlocks(): void {
+  try {
+    globalThis.localStorage?.removeItem(UNLOCK_KEY); // derselbe Name, anderer Speicher
+  } catch {
+    // Speicher nicht verfuegbar: nichts zu loeschen
+  }
+}
+
 /** Raised when the server rejected the entered promo code (HTTP 400 invalid_promo). */
 export class InvalidPromoError extends Error {
   constructor() {
@@ -124,9 +163,9 @@ async function verifyServerSession(sessionId: string): Promise<VerifyServerResul
 /**
  * Server-authoritative unlock check. A report is unlocked only if a Stripe
  * session exists that is BOTH paid AND bound to this exact report fingerprint.
- * This is what makes the per-document unlock tamper-resistant: a fabricated
- * localStorage claim has no valid paid session, and a session paid for another
- * bill carries a different reportKey, so neither confirms here.
+ * This is what makes the unlock tamper-resistant: a fabricated sessionStorage
+ * claim has no valid paid session, and a session paid for another bill carries
+ * a different reportKey, so neither confirms here.
  */
 export async function confirmUnlock(reportKey: string): Promise<UnlockStatus> {
   const sessionId = getSessionIdFor(reportKey);
@@ -172,14 +211,14 @@ type UnlockRecord = { sessionId: string; at: string };
 type UnlockMap = Record<string, UnlockRecord>;
 
 /**
- * Reads the map of paid report fingerprints. Each unlock is bound to ONE report
- * (see reportKey.ts), so a paid bill stays unlocked while a newly uploaded bill
- * is locked until it too is paid for. Legacy single-flag values (from before
- * per-report unlocks) don't match any report key and are simply ignored.
+ * Reads the map of paid report fingerprints for THIS browser session. Each unlock is bound
+ * to ONE report (see reportKey.ts) and lives only as long as the tab: a paid bill stays
+ * unlocked while the visitor keeps working, a newly uploaded bill is locked until it too is
+ * paid for, and nothing survives into a later visit.
  */
 function readUnlockMap(): UnlockMap {
   try {
-    const raw = localStorage.getItem(UNLOCK_KEY);
+    const raw = store()?.getItem(UNLOCK_KEY);
     if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
@@ -199,9 +238,9 @@ export function isUnlocked(reportKey: string): boolean {
 export function rememberUnlock(reportKey: string, sessionId: string): void {
   try {
     const map = readUnlockMap();
-    localStorage.setItem(UNLOCK_KEY, JSON.stringify({ ...map, [reportKey]: { sessionId, at: new Date().toISOString() } }));
+    store()?.setItem(UNLOCK_KEY, JSON.stringify({ ...map, [reportKey]: { sessionId, at: new Date().toISOString() } }));
   } catch {
-    // storage unavailable (private mode): unlock stays session-only in memory
+    // Speicher blockiert: Freischaltung bleibt nur im Arbeitsspeicher dieser Ansicht
   }
 }
 
@@ -217,41 +256,10 @@ export function forgetUnlock(reportKey: string): void {
     const map = readUnlockMap();
     if (!(reportKey in map)) return;
     const next = Object.fromEntries(Object.entries(map).filter(([k]) => k !== reportKey));
-    localStorage.setItem(UNLOCK_KEY, JSON.stringify(next));
+    store()?.setItem(UNLOCK_KEY, JSON.stringify(next));
   } catch {
     // ignore
   }
-}
-
-/**
- * Migrates a pre-per-document-unlock claim stored under the OLD fingerprint
- * formula (see `legacyReportKey` in reportKey.ts, which still includes
- * receivedDate) to the current one.
- *
- * Every unlock purchased before the fingerprint migration is unreachable
- * under `key`: `isUnlocked(key)` fails, and naively re-verifying `key` against
- * the server would ALSO fail (Stripe's session metadata still carries the OLD
- * key) and then get forgotten as a false "denied" — deleting a paid unlock
- * that was never actually invalid. Instead this verifies against `legacyKey`,
- * which does match what Stripe has on file, and re-stores the unlock under
- * the current `key` on success (BEFUND 2).
- *
- * Caller is expected to only invoke this when a legacy claim actually exists
- * (`isUnlocked(legacyKey)`); it does not re-check that itself.
- *
- * Delete alongside `legacyReportKey` once telemetry shows legacy keys are no
- * longer hit (see .superpowers/sdd/2026-07-28-fristen-kalender/final-fix-report.md).
- */
-export async function migrateLegacyUnlock(key: string, legacyKey: string): Promise<UnlockStatus> {
-  const status = await reconcileUnlock(legacyKey);
-  if (status === 'confirmed') {
-    const sessionId = getSessionIdFor(legacyKey);
-    if (sessionId) {
-      rememberUnlock(key, sessionId);
-      forgetUnlock(legacyKey); // migrated: the legacy entry is now redundant
-    }
-  }
-  return status;
 }
 
 /**

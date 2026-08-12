@@ -27,7 +27,8 @@ Wichtige Fakten:
 Produkt:
 - Schnell-Check: kostenlos, ohne Registrierung — Ninja-Score, Zahl der Auffälligkeiten,
   strittige Gesamtsumme, größter Befund im Detail.
-- Komplett-Report: 9,90 € einmalig — alle Befunde mit Rechtsgrundlage, strittiger Betrag pro
+- Komplett-Report: 9,90 € je Auswertung (kein Abo, kein dauerhafter Zugang) — alle Befunde mit
+  Rechtsgrundlage, strittiger Betrag pro
   Position, fertiger Widerspruchsbrief, Belegeinsicht-Anleitung (§259 BGB).
 - Methodik: feste, nachvollziehbare Regeln entscheiden über jeden Befund; Prüfung, Regel-Engine,
   PDF-Texterkennung, Tabellen-Import und On-Device-OCR laufen im Browser. Zwei Ausnahmen mit

@@ -13,10 +13,11 @@ import { summarize } from './engine/summarize';
 import { BENCHMARKS } from './engine/benchmarks';
 import { generateLetter } from './letter/generateLetter';
 import {
-  isUnlocked, rememberUnlock, getUnlockedSessionId, reconcileUnlock, migrateLegacyUnlock, verifyStripeReturn,
+  isUnlocked, rememberUnlock, getUnlockedSessionId, reconcileUnlock, verifyStripeReturn,
+  purgeLegacyDeviceUnlocks,
   type UnlockStatus,
 } from './payment/client';
-import { reportKey, legacyReportKey } from './payment/reportKey';
+import { reportKey } from './payment/reportKey';
 import {
   savePendingCheck, loadPendingCheck, clearPendingCheck,
   savePendingVerifySessionId, clearPendingVerifySessionId,
@@ -207,19 +208,16 @@ function App() {
   }, []);
 
   /**
-   * Re-verifies a local unlock claim for `input`'s report against the server.
-   * Checks the current fingerprint first, then falls back to the pre-migration
-   * fingerprint (BEFUND 2) so unlocks purchased before receivedDate was
-   * dropped from reportKey keep working after this deploy.
+   * Re-verifies an unlock claim from THIS session against the server before revealing
+   * anything. Es gibt keinen Rueckfall auf eine aeltere Fingerabdruck-Formel mehr: Ansprueche
+   * leben nur noch so lange wie der Tab, koennen also keinen Formelwechsel ueberdauern.
    */
   const verifyExistingUnlock = useCallback((input: UserInput) => {
     const key = reportKey(input);
-    const legacyKey = legacyReportKey(input);
     setUnlockedState(false);
     setUnlockUnverifiable(false);
     setVerifying(true);
-    const task = isUnlocked(key) ? reconcileUnlock(key) : migrateLegacyUnlock(key, legacyKey);
-    task.then(applyUnlockStatus).finally(() => setVerifying(false));
+    reconcileUnlock(key).then(applyUnlockStatus).finally(() => setVerifying(false));
   }, [applyUnlockStatus]);
 
   const runAnalysis = useCallback((input: UserInput, options?: { track?: boolean; keepUnlock?: boolean }): boolean => {
@@ -248,12 +246,11 @@ function App() {
       rememberUnlock(key, pendingSessionRef.current);
       pendingSessionRef.current = null;
       setUnlockedState(true);
-    } else if (isUnlocked(key) || isUnlocked(legacyReportKey(input))) {
-      // A local unlock claim exists for this bill (current or pre-migration
-      // fingerprint, BEFUND 2). Re-verify it with the server (a paid Stripe
-      // session bound to THIS report) before revealing anything — so a
-      // hand-edited localStorage claim or a payment for another bill can't
-      // unlock this one. Content stays hidden until the server confirms.
+    } else if (isUnlocked(key)) {
+      // In dieser Sitzung wurde fuer genau diese Abrechnung bezahlt. Trotzdem beim Server
+      // rueckfragen (bezahlte Stripe-Session, an DIESEN reportKey gebunden), bevor irgendetwas
+      // sichtbar wird - ein von Hand gesetzter Eintrag oder eine Zahlung fuer eine andere
+      // Abrechnung darf diese hier nicht freischalten.
       verifyExistingUnlock(input);
     } else {
       // A freshly analysed, never-paid bill.
@@ -276,6 +273,12 @@ function App() {
     }
     return true;
   }, [verifyExistingUnlock]);
+
+  // Freischaltungen aus der Zeit der geraetedauerhaften Speicherung liegen sonst unbegrenzt
+  // auf fremden Geraeten, ohne je wieder gelesen zu werden. Einmal pro Seitenaufruf, billig.
+  useEffect(() => {
+    purgeLegacyDeviceUnlocks();
+  }, []);
 
   // Restore form + results after returning from the Stripe redirect
   useEffect(() => {

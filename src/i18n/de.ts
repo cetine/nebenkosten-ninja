@@ -105,7 +105,7 @@ export const de = {
     title: 'Komplett-Report freischalten',
     subtitle: 'Alle Befunde im Detail, das Einsparpotenzial pro Position und ein fertiger Widerspruchsbrief.',
     price: PRICE_LABEL,
-    priceNote: 'Einmalig, Endpreis. Kein Abo, keine Registrierung. Als Kleinunternehmer (§ 19 UStG) weisen wir keine Umsatzsteuer aus.',
+    priceNote: 'Endpreis für diese eine Auswertung. Kein Abo, keine Registrierung. Der Report bleibt offen, solange du diesen Browser-Tab geöffnet lässt; für eine weitere Auswertung fällt der Preis erneut an. Als Kleinunternehmer (§ 19 UStG) weisen wir keine Umsatzsteuer aus.',
     bullets: [
       'Jeder Befund mit Erklärung und Rechtsgrundlage',
       'Strittiger Betrag pro Position in Euro',
@@ -118,13 +118,14 @@ export const de = {
       { name: 'Anwaltliche Prüfung', price: 'ab 200 €' },
       { name: 'Online-Anwaltscheck', price: '64–94 €' },
     ],
-    anchorSelf: { name: 'Nebenkosten Ninja Komplett-Report', price: `${PRICE_LABEL} einmalig` },
+    anchorSelf: { name: 'Nebenkosten Ninja Komplett-Report', price: `${PRICE_LABEL} je Auswertung` },
     cta: 'Jetzt zahlungspflichtig bestellen',
     widerrufConsent: 'Ich verlange ausdrücklich, dass ihr vor Ablauf der Widerrufsfrist mit der Bereitstellung des Komplett-Reports beginnt. Mir ist bekannt, dass ich mit Beginn der Bereitstellung mein Widerrufsrecht verliere (§ 356 Abs. 6 BGB).',
     widerrufConsentRequired: 'Bitte bestätige das, damit wir den Report sofort freischalten dürfen.',
     processing: 'Weiterleitung zu Stripe …',
     securePayment: 'Sichere Zahlung über Stripe',
     unlocked: 'Komplett-Report freigeschaltet',
+    unlockedSaveHint: 'Speichere dir den Report und den Widerspruchsbrief jetzt: Die Freischaltung gilt für diese eine Auswertung und endet, wenn du diesen Browser-Tab schließt.',
     verifying: 'Zahlung wird geprüft …',
     error: 'Die Zahlung konnte nicht bestätigt werden. Bitte versuche es erneut oder schreib uns.',
     unverifiable: 'Wir konnten deine Freischaltung gerade nicht bestätigen – das liegt an einem vorübergehenden Verbindungsproblem, nicht an deiner Zahlung. Dein Kauf ist nicht verloren.',
@@ -195,7 +196,7 @@ export const de = {
     steps: [
       { title: 'Hochladen oder eingeben', text: 'Lade die Abrechnung als PDF, Tabelle oder Foto hoch oder trage die Positionen ein. Prüfung, Regel-Engine, PDF-Textextraktion, Tabellen-Import und die On-Device-OCR laufen vollständig in deinem Browser. Zwei Ausnahmen erfordern deine ausdrückliche Einwilligung: die KI-Erkennung, wenn die automatische Zuordnung scheitert oder ein Foto hochgeladen wird, und die KI-Ausformulierung im Komplett-Report.' },
       { title: 'Sofort-Ergebnis lesen', text: 'Du siehst kostenlos deinen Ninja-Score, die Zahl der Auffälligkeiten, die strittige Gesamtsumme – und deinen größten Befund komplett im Detail.' },
-      { title: 'Widerspruch einlegen', text: `Der Komplett-Report (${PRICE_LABEL} einmalig) enthält alle Befunde mit Rechtsgrundlage und einen fertigen Widerspruchsbrief für deinen Vermieter.` },
+      { title: 'Widerspruch einlegen', text: `Der Komplett-Report (${PRICE_LABEL} je Auswertung) enthält alle Befunde mit Rechtsgrundlage und einen fertigen Widerspruchsbrief für deinen Vermieter.` },
     ],
     pricingTitle: 'Transparente Preise',
     freeTier: {
@@ -206,8 +207,8 @@ export const de = {
     paidTier: {
       name: 'Komplett-Report',
       price: PRICE_LABEL,
-      priceNote: 'Endpreis, keine USt. ausgewiesen (Kleinunternehmer gem. § 19 UStG)',
-      badge: 'Einmalig',
+      priceNote: 'Endpreis je Auswertung, kein Abo. Keine USt. ausgewiesen (Kleinunternehmer gem. § 19 UStG)',
+      badge: 'Je Auswertung',
       bullets: ['Alles aus dem Schnell-Check', 'Jeder Befund mit Erklärung und Paragraf', 'Strittiger Betrag pro Position', 'Fertiger Widerspruchsbrief', 'Belegeinsicht-Anleitung (§259 BGB)'],
     },
     faqTitle: 'Häufige Fragen',
@@ -230,7 +231,7 @@ export const de = {
       },
       {
         q: 'Lohnt sich das?',
-        a: `Nach einer Finanztip-Recherche bei mehreren Mietervereinen (Dezember 2025) ist etwa jede zweite Abrechnung fehlerhaft; strittige Posten von 100–300 € sind typisch. Der Komplett-Report kostet ${PRICE_LABEL} – einmalig, ohne Abo.`,
+        a: `Nach einer Finanztip-Recherche bei mehreren Mietervereinen (Dezember 2025) ist etwa jede zweite Abrechnung fehlerhaft; strittige Posten von 100–300 € sind typisch. Der Komplett-Report kostet ${PRICE_LABEL} je Auswertung, ohne Abo.`,
       },
     ],
   },
