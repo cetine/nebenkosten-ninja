@@ -16,7 +16,20 @@ export function Paywall({ reportKey, onBeforeRedirect }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [showPromo, setShowPromo] = useState(false);
   const [promoCode, setPromoCode] = useState('');
-  const [applied, setApplied] = useState(false);
+  /**
+   * Was der Client ueber den eingegebenen Code sagen kann:
+   *   'keiner'    nichts eingegeben oder noch nicht uebernommen
+   *   'bekannt'   der beworbene Aktionscode, Rabatt und Endpreis sind hier berechenbar
+   *   'unbekannt' irgendein anderer Code, ueber den nur Stripe entscheiden kann
+   *
+   * Frueher gab es nur applied=true|false, und false hiess "ungueltig". Damit erklaerte
+   * die Oberflaeche jeden serverseitig angelegten Gutschein fuer ungueltig, obwohl der
+   * Kauf mit ihm funktioniert haette: `resolvePromotionCode` in api/_lib/core.ts fragt
+   * die Stripe-API nach ALLEN aktiven Codes, waehrend der Client nur den einen kennt,
+   * der in pricing.ts steht. Ueber Codes, die er nicht kennen kann, urteilt er jetzt
+   * nicht mehr - das tut beim Bezahlen die Instanz, die es tatsaechlich weiss.
+   */
+  const [codeStatus, setCodeStatus] = useState<'keiner' | 'bekannt' | 'unbekannt'>('keiner');
   // § 356 Abs. 6 Nr. 2 BGB double-declaration (lit. b + c), required before every
   // purchase — deliberately plain component state, NOT persisted to
   // localStorage/sessionStorage: a confirmation that survives a page reload
@@ -24,13 +37,12 @@ export function Paywall({ reportKey, onBeforeRedirect }: Props) {
   const [widerrufConsent, setWiderrufConsent] = useState(false);
 
   const handleApply = () => {
-    if (matchesPromoCode(promoCode) && isPromoActive(new Date())) {
-      setApplied(true);
-      setError(null);
-    } else {
-      setApplied(false);
-      setError(de.paywall.promoInvalid);
+    setError(null);
+    if (!promoCode.trim()) {
+      setCodeStatus('keiner');
+      return;
     }
+    setCodeStatus(matchesPromoCode(promoCode) && isPromoActive(new Date()) ? 'bekannt' : 'unbekannt');
   };
 
   useEffect(() => {
@@ -113,7 +125,7 @@ export function Paywall({ reportKey, onBeforeRedirect }: Props) {
             }`}
           >
             {busy ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : null}
-            {busy ? de.paywall.processing : `${de.paywall.cta} – ${applied ? PROMO_PRICE_LABEL : de.paywall.price}`}
+            {busy ? de.paywall.processing : `${de.paywall.cta} – ${codeStatus === 'bekannt' ? PROMO_PRICE_LABEL : de.paywall.price}`}
           </button>
           <p className="text-xs text-ink-faint font-body mt-3">{de.paywall.priceNote}</p>
 
@@ -132,7 +144,7 @@ export function Paywall({ reportKey, onBeforeRedirect }: Props) {
                   id="promo-code"
                   name="promo-code"
                   value={promoCode}
-                  onChange={e => { setPromoCode(e.target.value); setApplied(false); setError(null); }}
+                  onChange={e => { setPromoCode(e.target.value); setCodeStatus('keiner'); setError(null); }}
                   placeholder={de.paywall.promoPlaceholder}
                   autoCapitalize="characters"
                   className="bg-surface border border-line-strong rounded-input px-3 py-2 text-base sm:text-sm font-mono text-ink uppercase placeholder:normal-case placeholder:font-body placeholder:text-ink-faint focus:outline-none focus:border-green focus:ring-2 focus:ring-green/25 transition-[border-color] duration-150 w-40"
@@ -145,7 +157,7 @@ export function Paywall({ reportKey, onBeforeRedirect }: Props) {
                   {de.paywall.promoApply}
                 </button>
               </div>
-              {applied && (
+              {codeStatus === 'bekannt' && (
                 <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-body text-ink">
                   <span className="flex items-center gap-1.5">
                     <Check size={14} className="text-green" strokeWidth={2.5} aria-hidden="true" />
@@ -154,6 +166,9 @@ export function Paywall({ reportKey, onBeforeRedirect }: Props) {
                   <span className="font-semibold">{PROMO_PRICE_LABEL}</span>
                   <span className="text-ink-faint line-through">{de.paywall.price}</span>
                 </p>
+              )}
+              {codeStatus === 'unbekannt' && (
+                <p className="mt-2 text-sm font-body text-ink-soft">{de.paywall.promoDeferred}</p>
               )}
             </div>
           ) : (

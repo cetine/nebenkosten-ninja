@@ -133,6 +133,7 @@ export const de = {
     promoLabel: 'Gutscheincode',
     promoPlaceholder: 'Code eingeben',
     promoInvalid: 'Dieser Gutscheincode ist ungültig.',
+    promoDeferred: 'Wird beim Bezahlen geprüft.',
     promoApply: 'Übernehmen',
     promoApplied: 'Rabatt aktiv',
     promoPopupTitle: '20 % Rabatt für dich',
